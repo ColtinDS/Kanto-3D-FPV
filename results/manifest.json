@@ -1,0 +1,38 @@
+[
+  {
+    "id": "BPGE 1.1",
+    "core": 16352,
+    "state": 28,
+    "aux": 1648,
+    "packed": 18028,
+    "core_sha256": "588be11d390ebb889f81a217c7ff5f502a3a69e5e628ec7f0863233d88b816a2",
+    "aux_sha256": "fbb367805a5bde4f31a34123583668efaeedc972f5ef22cbbce6efb6bda239ea"
+  },
+  {
+    "id": "BPRE 1.0",
+    "core": 16352,
+    "state": 28,
+    "aux": 1648,
+    "packed": 18024,
+    "core_sha256": "153606e729cfa3ffdf58c3850229a757a7cc121510b4480a0c4739d4356039cf",
+    "aux_sha256": "569442cadc794e888ec480bc4a83ef94ddcfdb66aa5fcf69d71a9d204dee0425"
+  },
+  {
+    "id": "BPRE 1.1",
+    "core": 16352,
+    "state": 28,
+    "aux": 1648,
+    "packed": 18024,
+    "core_sha256": "622605096b439dd2cf2e392a944192653ba2aab9770588ab0410b66e6ecffee5",
+    "aux_sha256": "b56a874682bb608caf7ba58ea59206c9b61e8c4110452cecb02c4407d053ed0c"
+  },
+  {
+    "id": "BPGE 1.0",
+    "core": 16352,
+    "state": 28,
+    "aux": 1648,
+    "packed": 18028,
+    "core_sha256": "071c1430beb787e19ba1d46e8054eaa48fcaf8b00e6128310f5562b74c8b9768",
+    "aux_sha256": "d9d4a6182812dfad8bdade82bb7b8bcb91cb22b9445dfb1b31a67a65aa86b2ef"
+  }
+]

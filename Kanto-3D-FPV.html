@@ -1,0 +1,2093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data:">
+<title>Kanto 3D FPV · v1.0.0 · FireRed &amp; LeafGreen · GB-Link</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f4eb;color:#173a32;font:16px/1.5 "Segoe UI",Arial,sans-serif;margin:0}
+main{max-width:1000px;margin:0 auto;padding:25px 28px 50px}
+header,footer,.flex{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header,footer,.label,#percent{font:bold 12px/1.35 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
+header strong{font-family:"Segoe UI",sans-serif;letter-spacing:1.7px}
+header b{display:inline-block;background:#175f4a;color:#e5f9af;padding:4px 7px;border-radius:5px;margin-right:7px}
+.hero{margin:18px 0 21px;overflow:hidden;border-radius:18px;color:#f8ffe9;background:#103d34;position:relative}
+.copy{position:relative;z-index:1;padding:32px 35px;width:max-content}
+h1{margin:1px 0 5px;font-size:clamp(45px,6vw,72px);letter-spacing:-.06em;line-height:1.1}
+h1 span{color:#d2ef72}.copy p{margin:8px 0 0;color:#d7ece0;max-width:330px;text-wrap:balance}.copy .label{color:#d2ef72}
+svg{height:100%;width:auto;position:absolute;right:0;top:0}
+.columns{display:grid;grid-template-columns:1.04fr 1fr;align-items:start;gap:20px}
+article{border:1px solid #d3dacf;border-radius:18px;background:#fffefa;padding:25px 27px}
+h2{font-size:21px;letter-spacing:-.5px;margin:0 0 17px}
+p{margin:8px 0 0}p,li,td{color:#445f55}
+label{display:block;margin-bottom:7px;color:#39594d;font-weight:600;font-size:14px}
+button,select{display:block;width:100%;border-radius:10px;font:inherit;padding:12px 14px}
+select{color:#183b32;background:#f9faf5;border:1px solid #bbc9bd}
+button{font-weight:700;background:#14644d;color:white;border:0;cursor:pointer;margin-top:13px}
+button:hover{background:#104d3c}button:disabled{opacity:.55;cursor:default}
+.secondary{background:#dfebe2;color:#103d34}.secondary:hover{background:#cfdfd3}
+#panel{margin-top:19px;border-radius:12px;background:#f1f5eb;padding:16px;--light:#39875b}
+#title{font-weight:650;font-size:16px}
+#panel[data-state=bad]{--light:#b52c11;background:#fff1eb}
+#panel[data-state=idle]{--light:#839388}
+#panel[data-state=ok]{--light:#1e8650;background:#e2f6d1}
+#title:before{display:inline-block;content:"";width:9px;height:9px;border-radius:50%;background:var(--light);margin-right:9px}
+progress{width:100%;border:0;appearance:none;height:7px;border-radius:5px;overflow:hidden;display:block;margin-top:13px;background:#d9e3d6}
+progress::-webkit-progress-bar{background:#d9e3d6}progress::-webkit-progress-value{background:var(--light)}
+#note,details,li,td,th,.tip{font-size:14px}
+#note{min-height:42px}
+details{margin-top:14px}summary{font-weight:600;cursor:pointer}pre{font:12px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:155px;overflow:auto;margin-bottom:0}
+ol{padding-left:21px;margin:0}li{padding-left:5px;margin-bottom:11px}li::marker{font-weight:700;color:#167c51}
+h3{font-size:16px;margin:20px 0 5px;border-top:1px solid #dde3da;padding-top:15px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 0}
+tr+tr{border-top:1px solid #edf0e8}th{width:42%}td{line-height:1.35}kbd{background:#f0f3eb;border:1px solid #c8d0c4;border-bottom-width:2px;border-radius:5px;font:bold 12px/1.9 Consolas,monospace;padding:2px 6px}
+.tip{margin:17px 0 0;padding:12px 14px;background:#fff3d9;border-radius:10px;color:#664f26}
+.ident{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;margin:14px 0;background:#edf3e9;border-radius:8px;color:#335248;font-size:13px}.ident strong{text-align:right;overflow-wrap:anywhere}.copy{max-width:100%}
+footer a{color:inherit;text-underline-offset:3px}footer{color:#52675c;margin:20px 0 0;font-size:11px}
+@media(max-width:850px){.columns{grid-template-columns:1fr}svg{right:-75px}.copy{background:linear-gradient(90deg,#103d34 65%,transparent);padding:27px 24px 27px 27px}}
+@media(max-width:610px){main{padding:18px 14px 30px}article{padding:21px}.copy{padding:24px 18px;background:linear-gradient(90deg,#103d34 44%,#103d34af 85%,transparent)}.copy p{max-width:205px;font-size:14px}h1{font-size:clamp(32px,10vw,49px)}.copy .label{font-size:10px}th{width:44%}kbd{padding-inline:4px}svg{right:-120px;opacity:.8}footer,header{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong><b>GB</b> Link sender</strong><span>English · 1.0 &amp; 1.1</span></header>
+<div class="hero">
+<svg viewBox="0 0 240 88" aria-hidden="true" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#479c90"/><stop offset="1" stop-color="#d9eba0"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#103d34"/><stop offset="1" stop-color="#103d34" stop-opacity="0"/></linearGradient>
+<path id="pine" d="M0 0h2v4h2v4h2v2H4v2h3v4H5v2h3v4H2v4H0v-4h-6v-4h3v-2h-2v-4h3v-2h-2V8h2V4h2z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h240v60H0z"/>
+<path fill="#ffe09a" d="M150 11h10v2h4v3h3v4h2v10h-2v4h-3v3h-4v2h-10v-2h-4v-3h-3v-4h-2V20h2v-4h3v-3h4z"/>
+<path fill="#dcf1cd" d="M62 20h10v-3h6v-2h12v3h4v2h10v2H62zM180 14h12v-3h6v-2h10v2h6v3h9v2h-43zM122 29h11v-3h7v-1h10v3h4v2h-32z"/>
+<path fill="#5e9d81" d="M0 45l45-21 12 7 23-8 18 12 15-15 21 20 11-6 17 9 26-20 29 21 23-10v27H0z"/>
+<path fill="#a7cea1" d="M113 20l-17 17 15-9 3 3 4-2 6 2zM188 23l-15 12 10-4 4 2 5-3 9 3z"/>
+<path fill="#377d67" d="M0 55l64-14 23-7 31 11 13-3 27 9 25-10 9 1 34-15 14 5v40H0z"/>
+<path fill="#62b6a4" d="M0 53h240v35H0z"/>
+<path fill="#b8dca6" d="M90 57h43v1H90zM144 55h28v1h-28zM150 58h29v1h-29zM111 62h42v1h-42zM159 66h30v1h-30zM141 72h13v1h-13z"/>
+<g fill="#265f4c"><path d="M0 42l71 2 34 10 14 5v2H0zm240 0l-38 9-10 5h48z"/><use href="#pine" x="72" y="26"/><use href="#pine" x="88" y="32"/><use href="#pine" x="211" y="29"/><use href="#pine" x="222" y="22"/></g>
+<path d="M0 43h52l40 15 32 9 30 12 36-16 50-14v39H0z" fill="#66a751"/>
+<path d="M0 55h63l50 16 36 11 57-16 34-9v31H0z" fill="#307554"/>
+<path d="M0 55l80 6 53 17 26 7 39-10 42-15v28H0z" fill="#103d34"/>
+<g fill="#103d34"><use href="#pine" x="103" y="55"/><use href="#pine" x="119" y="60"/><use href="#pine" x="196" y="51"/><use href="#pine" transform="translate(215 35) scale(1.8)"/><use href="#pine" transform="translate(235 18) scale(2.5)"/></g>
+<path fill="url(#fade)" d="M0 0h96v88H0z"/>
+</svg>
+<div class="copy"><div class="label">FireRed + LeafGreen &nbsp; / &nbsp; v1.0.0</div><h1>Kanto 3D <span>FPV</span></h1><p>Explore Kanto and the Sevii Islands in first person.</p></div>
+</div>
+<div class="columns">
+<article>
+<h2>Send FPV to your GBA</h2>
+<p><b>Tested and verified on English releases only.</b> The sender automatically detects FireRed or LeafGreen and selects the matching version (1.0 or 1.1).</p>
+<div class="ident"><span>Cartridge</span><strong id="cart">Waiting for game</strong></div>
+<button id="connect">Connect GB-Link</button>
+<div id="panel" role="status" aria-live="polite" data-state="idle">
+<div class="flex"><span id="title">Ready to connect</span><span id="percent">0%</span></div>
+<progress value="0" max="100" id="bar" aria-label="FPV transfer progress"></progress>
+<p id="note">Close other GB-Link tabs before connecting. Keep this page open during transfer.</p>
+</div>
+<details><summary>Connection log</summary><pre id="log"></pre></details>
+<p class="tip"><strong>Back up your save before testing.</strong> Try FPV without saving first. Cancel any prompt to discard a Wonder Card. FPV runs in RAM and clears when you reset or power off.</p>
+</article>
+<article>
+<h2>Start playing in first person</h2>
+<ol>
+<li>Connect your GBA to GB-Link with a <b>Game Boy Color link cable</b>. Plug GB-Link into your computer and select <b>Connect GB-Link</b>.</li>
+<li>On your GBA, open <b>Mystery Gift → Wonder Cards</b>. Choose <b>Receive</b> if shown, then <b>Wireless Communication</b>.</li>
+<li>Check the detected game and version. After the automatic restart, choose <b>Continue</b> and finish any recap.</li>
+<li>Stand still on the map. Hold <b>R</b>, tap <b>SELECT</b> and release both. Repeat to return to the overhead view.</li>
+</ol>
+<h3>FPV controls</h3>
+<table aria-label="First-person controls">
+<tr><th scope="row"><kbd>R</kbd> + <kbd>SELECT</kbd></th><td>Toggle first-person view</td></tr>
+<tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>Turn left or right</td></tr>
+<tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd></th><td>Walk forward or backward</td></tr>
+<tr><th scope="row"><kbd>L</kbd> <kbd>R</kbd></th><td>Step sideways</td></tr>
+<tr><th scope="row"><kbd>A</kbd></th><td>Talk, read or interact</td></tr>
+<tr><th scope="row"><kbd>START</kbd></th><td>Open the menu</td></tr>
+</table>
+<details><summary>Exploring in first person</summary><p>Signs, conversations, route names and the Start menu appear over the first-person view. Press B to close the menu. You keep facing the same direction when crossing connected routes.</p></details>
+<details><summary>Battles and full-screen menus</summary><p>Battles use the game’s original view, controls and animations. FPV returns when you regain control on the map. Full-screen menus and some scripted scenes also pause FPV.</p></details>
+<details><summary>Session limits</summary><p>Help is disabled while FPV is loaded. The view may update more slowly than the game. To use FPV after a reset or power-off, send it again. Never reset or disconnect power during a save.</p></details>
+</article>
+</div>
+<footer><span>GB-Link firmware 3.0.0+</span><span>FPV · v1.0.0</span><a href="https://github.com/ColtinDS/Kanto-3D-FPV/tree/v1.0.0" rel="noopener noreferrer" target="_blank">Source &amp; credits</a></footer>
+</main>
+<script>'use strict';
+// sender/link/gblink.js
+const mod2=(()=>{
+// RAM edition opens only the selected adapter.
+// GB-Link adapter over WebUSB, or WebSerial where WebUSB is missing. Three
+// channels: commands out, link status in, data both ways. Command replies
+// come back on the data channel, led by the command byte.
+
+// GB-Link firmware before 3.0.0, then 3.0.0 and newer
+const USB_FILTERS = [{ vendorId: 0x2fe3 }, { vendorId: 0x1209, productId: 0xb011 }];
+const SERIAL_FILTERS = [{ usbVendorId: 0x2fe3 }, { usbVendorId: 0x1209, usbProductId: 0xb011 }];
+const PACKET_BYTES = 64;
+const SERIAL_SYNC = [0x47, 0x42];
+const CHANNEL = { COMMAND: 0, DATA: 1, STATUS: 2 };
+
+const COMMAND = {
+  SET_MODE: 0x00,
+  CANCEL: 0x01,
+  FIRMWARE_INFO: 0x0f,
+  SET_VOLTAGE_3V3: 0x40,
+};
+
+const STATUS = {
+  AWAIT_MODE: 0xff02,
+  LINK_CONNECTED: 0xff05,
+  LINK_RECONNECTING: 0xff06,
+  LINK_CLOSED: 0xff07,
+  DEVICE_READY: 0xff08,
+};
+
+function isTransportAvailable() {
+  return typeof navigator !== 'undefined' && Boolean(navigator.usb || navigator.serial);
+}
+
+class GbLink {
+  constructor() {
+    this.onData = null;
+    this.onStatus = null;
+    this.onDisconnect = null;
+    this.waiters = [];
+    this.statusWaiters = [];
+    this.closed = false;
+  }
+
+  deliverData(payload) {
+    if (payload.length < PACKET_BYTES) {
+      const at = this.waiters.findIndex((w) => w.command === payload[0]);
+      if (at >= 0) {
+        const [waiter] = this.waiters.splice(at, 1);
+        clearTimeout(waiter.timer);
+        waiter.resolve(payload);
+        return;
+      }
+    }
+    this.onData?.(payload);
+  }
+
+  deliverStatus(code) {
+    for (const waiter of this.statusWaiters.filter((w) => w.code === code)) {
+      clearTimeout(waiter.timer);
+      waiter.resolve(code);
+    }
+    this.statusWaiters = this.statusWaiters.filter((w) => w.code !== code);
+    this.onStatus?.(code);
+  }
+
+  lost() {
+    if (this.closed) return;
+    this.closed = true;
+    for (const w of this.waiters) {
+      clearTimeout(w.timer);
+      w.resolve(null);
+    }
+    for (const w of this.statusWaiters) {
+      clearTimeout(w.timer);
+      w.resolve(null);
+    }
+    this.waiters = [];
+    this.statusWaiters = [];
+    this.onDisconnect?.();
+  }
+
+  // Sends a command and resolves with its reply, or null after the timeout.
+  request(bytes, timeoutMs = 800) {
+    return new Promise((resolve) => {
+      const waiter = { command: bytes[0], resolve, timer: 0 };
+      waiter.timer = setTimeout(() => {
+        this.waiters = this.waiters.filter((w) => w !== waiter);
+        resolve(null);
+      }, timeoutMs);
+      this.waiters.push(waiter);
+      this.sendCommand(bytes).catch(() => {});
+    });
+  }
+
+  waitStatus(code, timeoutMs) {
+    return new Promise((resolve) => {
+      const waiter = { code, resolve, timer: 0 };
+      waiter.timer = setTimeout(() => {
+        this.statusWaiters = this.statusWaiters.filter((w) => w !== waiter);
+        resolve(null);
+      }, timeoutMs);
+      this.statusWaiters.push(waiter);
+    });
+  }
+
+  // Data longer than a packet goes out in consecutive packets.
+  sendData(bytes) {
+    let last = Promise.resolve();
+    for (let at = 0; at < bytes.length; at += PACKET_BYTES) {
+      last = this.write(CHANNEL.DATA, bytes.subarray(at, Math.min(bytes.length, at + PACKET_BYTES)));
+    }
+    return last;
+  }
+
+  sendCommand(bytes) {
+    return this.write(CHANNEL.COMMAND, Uint8Array.from(bytes));
+  }
+}
+
+class GbLinkUsb extends GbLink {
+  constructor(device, endpoints) {
+    super();
+    this.device = device;
+    this.endpoints = endpoints;
+    this.outbound = Promise.resolve();
+    this.onUsbDisconnect = (event) => {
+      if (event.device === this.device) this.lost();
+    };
+    navigator.usb.addEventListener('disconnect', this.onUsbDisconnect);
+    this.readLoop(endpoints.dataIn, (payload) => this.deliverData(payload));
+    this.readLoop(endpoints.statusIn, (payload) => {
+      if (payload.length >= 2) this.deliverStatus(payload[0] | (payload[1] << 8));
+    });
+  }
+
+  // Always keep a transfer pending: the adapter waits on every packet it
+  // sends until the host takes it.
+  async readLoop(endpoint, deliver) {
+    try {
+      while (!this.closed) {
+        const result = await this.device.transferIn(endpoint, PACKET_BYTES);
+        if (result.status === 'stall') {
+          await this.device.clearHalt('in', endpoint);
+          continue;
+        }
+        if (result.data?.byteLength) {
+          deliver(new Uint8Array(result.data.buffer, result.data.byteOffset, result.data.byteLength));
+        }
+      }
+    } catch {
+      this.lost();
+    }
+  }
+
+  write(channel, payload) {
+    const endpoint = channel === CHANNEL.COMMAND ? this.endpoints.commandOut : this.endpoints.dataOut;
+    const result = this.outbound.then(() => {
+      if (this.closed) throw new Error('GB-Link disconnected.');
+      return this.device.transferOut(endpoint, payload);
+    });
+    this.outbound = result.catch(() => {});
+    return result;
+  }
+
+  async close() {
+    this.closed = true;
+    navigator.usb.removeEventListener('disconnect', this.onUsbDisconnect);
+    try { await this.device.close(); } catch { }
+  }
+}
+
+class GbLinkSerial extends GbLink {
+  constructor(port, reader, writer) {
+    super();
+    this.port = port;
+    this.reader = reader;
+    this.writer = writer;
+    this.rx = { state: 0, channel: 0, length: 0, payload: null, at: 0 };
+    this.readLoop();
+  }
+
+  async readLoop() {
+    try {
+      while (!this.closed) {
+        const { value, done } = await this.reader.read();
+        if (done) break;
+        if (value) for (const b of value) this.feed(b);
+      }
+    } catch {
+      // Unplugged, or close() cancelled the read.
+    }
+    this.lost();
+  }
+
+  // "GB", channel, length (LE16), payload.
+  feed(b) {
+    const rx = this.rx;
+    switch (rx.state) {
+      case 0:
+        if (b === SERIAL_SYNC[0]) rx.state = 1;
+        break;
+      case 1:
+        rx.state = b === SERIAL_SYNC[1] ? 2 : b === SERIAL_SYNC[0] ? 1 : 0;
+        break;
+      case 2:
+        rx.channel = b;
+        rx.state = 3;
+        break;
+      case 3:
+        rx.length = b;
+        rx.state = 4;
+        break;
+      case 4:
+        rx.length |= b << 8;
+        rx.at = 0;
+        rx.payload = new Uint8Array(rx.length);
+        if (rx.length > PACKET_BYTES) rx.state = 0;
+        else if (rx.length === 0) this.frame();
+        else rx.state = 5;
+        break;
+      default:
+        rx.payload[rx.at++] = b;
+        if (rx.at === rx.length) this.frame();
+        break;
+    }
+  }
+
+  frame() {
+    const { channel, payload } = this.rx;
+    this.rx.state = 0;
+    if (channel === CHANNEL.DATA) this.deliverData(payload);
+    else if (channel === CHANNEL.STATUS && payload.length >= 2) this.deliverStatus(payload[0] | (payload[1] << 8));
+  }
+
+  write(channel, payload) {
+    if (this.closed) return Promise.reject(new Error('GB-Link disconnected.'));
+    const frame = new Uint8Array(5 + payload.length);
+    frame.set(SERIAL_SYNC);
+    frame[2] = channel;
+    frame[3] = payload.length & 0xff;
+    frame[4] = payload.length >> 8;
+    frame.set(payload, 5);
+    return this.writer.write(frame);
+  }
+
+  async close() {
+    this.closed = true;
+    try { await this.reader.cancel(); } catch { }
+    try { this.reader.releaseLock(); } catch { }
+    try { this.writer.releaseLock(); } catch { }
+    try { await this.port.close(); } catch { }
+  }
+}
+
+// Lower endpoint pair: commands out, status in. Upper pair: data.
+function findEndpoints(device) {
+  for (const iface of device.configuration?.interfaces ?? []) {
+    for (const alternate of iface.alternates) {
+      if (alternate.interfaceClass !== 0xff) continue;
+      const numbers = (direction) => alternate.endpoints
+        .filter((e) => e.direction === direction)
+        .map((e) => e.endpointNumber)
+        .sort((a, b) => a - b);
+      const ins = numbers('in');
+      const outs = numbers('out');
+      if (ins.length < 2 || outs.length < 2) continue;
+      return {
+        interfaceNumber: iface.interfaceNumber,
+        commandOut: outs[0],
+        statusIn: ins[0],
+        dataOut: outs[outs.length - 1],
+        dataIn: ins[ins.length - 1],
+      };
+    }
+  }
+  return null;
+}
+
+// Asks the browser for the adapter; must run from a user gesture.
+async function openGbLink() {
+  if (navigator.usb) {
+    const device = await navigator.usb.requestDevice({ filters: USB_FILTERS });
+    await device.open();
+    if (!device.configuration) await device.selectConfiguration(1);
+    const endpoints = findEndpoints(device);
+    if (!endpoints) throw new Error('This device is not a GB-Link adapter.');
+    await device.claimInterface(endpoints.interfaceNumber);
+    return new GbLinkUsb(device, endpoints);
+  }
+  if (navigator.serial) {
+    const port = await navigator.serial.requestPort({ filters: SERIAL_FILTERS });
+    await port.open({ baudRate: 115200 });
+    const link = new GbLinkSerial(port, port.readable.getReader(), port.writable.getWriter());
+    port.addEventListener?.('disconnect', () => link.lost());
+    return link;
+  }
+  throw new Error('This browser cannot reach USB devices. Use Chrome, Edge, or Firefox 151 or newer.');
+}
+
+return {COMMAND,STATUS,isTransportAvailable,openGbLink};
+})();
+// sender/link/rfu1.js
+const mod3=(()=>{
+// Adapter-level frames the GB-Link wireless mode exchanges with its host:
+// "RFU1", type and header (both big-endian), then a payload whose size is
+// fixed by the type, so the stream frames itself across 64-byte packets.
+
+const MAGIC = [0x52, 0x46, 0x55, 0x31];
+
+const RFU1 = {
+  BROADCAST: 0,
+  CONNECT_REQ: 1,
+  CONNECT_ACK: 2,
+  CONNECT_NACK: 3,
+  DISCONNECT: 4,
+  HOST_SEND: 5,
+  CLIENT_SEND: 6,
+  CLIENT_ACK: 7,
+  FLOWCTL: 8,
+};
+
+const MAX_SEND_BYTES = 92;
+
+function frameSize(type) {
+  if (type === RFU1.BROADCAST) return 36;
+  if (type === RFU1.HOST_SEND || type === RFU1.CLIENT_SEND) return 104;
+  if (type >= RFU1.CONNECT_REQ && type <= RFU1.FLOWCTL) return 16;
+  return -1;
+}
+
+function put32be(bytes, at, value) {
+  bytes[at] = value >>> 24;
+  bytes[at + 1] = (value >>> 16) & 0xff;
+  bytes[at + 2] = (value >>> 8) & 0xff;
+  bytes[at + 3] = value & 0xff;
+}
+
+function get32be(bytes, at) {
+  return ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
+}
+
+function emptyFrame(type, header) {
+  const frame = new Uint8Array(frameSize(type));
+  frame.set(MAGIC);
+  put32be(frame, 4, type);
+  put32be(frame, 8, header >>> 0);
+  return frame;
+}
+
+function commandFrame(type, header) {
+  return emptyFrame(type, header);
+}
+
+// The game writes its six broadcast words little-endian; the frame carries
+// them as big-endian words.
+function broadcastFrame(header, data) {
+  const frame = emptyFrame(RFU1.BROADCAST, header);
+  for (let i = 0; i < 6; i++) {
+    const at = i * 4;
+    const word = (data[at] | (data[at + 1] << 8) | (data[at + 2] << 16) | (data[at + 3] << 24)) >>> 0;
+    put32be(frame, 12 + at, word);
+  }
+  return frame;
+}
+
+function broadcastData(frame) {
+  const data = new Uint8Array(24);
+  for (let i = 0; i < 6; i++) {
+    const word = get32be(frame, 12 + i * 4);
+    data[i * 4] = word & 0xff;
+    data[i * 4 + 1] = (word >>> 8) & 0xff;
+    data[i * 4 + 2] = (word >>> 16) & 0xff;
+    data[i * 4 + 3] = word >>> 24;
+  }
+  return data;
+}
+
+function hostSendFrame(payload) {
+  const length = Math.min(payload.length, MAX_SEND_BYTES);
+  const frame = emptyFrame(RFU1.HOST_SEND, length);
+  frame.set(payload.subarray(0, length), 12);
+  return frame;
+}
+
+function clientSendFrame(header, payload) {
+  const frame = emptyFrame(RFU1.CLIENT_SEND, header);
+  frame.set(payload.subarray(0, MAX_SEND_BYTES), 12);
+  return frame;
+}
+
+function hostPayload(frame) {
+  const length = Math.min(frame[11] & 0x7f, MAX_SEND_BYTES);
+  return frame.slice(12, 12 + length);
+}
+
+// A child's send length is the header's top byte.
+function clientPayload(frame) {
+  const length = Math.min(frame[8], MAX_SEND_BYTES);
+  return frame.slice(12, 12 + length);
+}
+
+class Rfu1Reader {
+  constructor() {
+    this.buffer = new Uint8Array(0);
+  }
+
+  push(bytes) {
+    const joined = new Uint8Array(this.buffer.length + bytes.length);
+    joined.set(this.buffer);
+    joined.set(bytes, this.buffer.length);
+    const frames = [];
+    let at = 0;
+    while (joined.length - at >= 12) {
+      if (joined[at] !== MAGIC[0] || joined[at + 1] !== MAGIC[1]
+        || joined[at + 2] !== MAGIC[2] || joined[at + 3] !== MAGIC[3]) {
+        at++;
+        continue;
+      }
+      const type = get32be(joined, at + 4);
+      const size = frameSize(type);
+      if (size < 0) {
+        at++;
+        continue;
+      }
+      if (joined.length - at < size) break;
+      frames.push({ type, header: get32be(joined, at + 8), frame: joined.slice(at, at + size) });
+      at += size;
+    }
+    this.buffer = joined.slice(at);
+    return frames;
+  }
+}
+
+return {RFU1,MAX_SEND_BYTES,frameSize,commandFrame,broadcastFrame,broadcastData,hostSendFrame,clientSendFrame,hostPayload,clientPayload,Rfu1Reader};
+})();
+// sender/link/ticker.js
+const mod4=(()=>{
+// The GBA frame clock (59.7275 Hz) for the link. It runs in a worker because
+// browsers throttle timers in background tabs; a late tick is skipped, never
+// made up with a burst the adapter would have to queue.
+
+const WORKER_SOURCE = `
+const PERIOD = 1000 / 59.7275;
+let next = 0;
+let timer = 0;
+function loop() {
+  const now = performance.now();
+  if (now >= next) {
+    postMessage(0);
+    next += PERIOD;
+    if (next <= now) next = now + PERIOD;
+  }
+  timer = setTimeout(loop, Math.max(0, next - performance.now()));
+}
+onmessage = (event) => {
+  clearTimeout(timer);
+  if (event.data === 'start') {
+    next = performance.now() + PERIOD;
+    loop();
+  }
+};
+`;
+
+function startTicker(onTick) {
+  if (typeof Worker !== 'undefined') {
+    try {
+      const url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }));
+      const worker = new Worker(url);
+      worker.onmessage = () => onTick();
+      worker.postMessage('start');
+      return () => {
+        worker.terminate();
+        URL.revokeObjectURL(url);
+      };
+    } catch {
+      // Fall back to the page's own timer.
+    }
+  }
+  const timer = setInterval(onTick, 1000 / 59.7275);
+  return () => clearInterval(timer);
+}
+
+return {startTicker};
+})();
+// sender/link/distributor.js
+const mod6=(()=>{
+// A librfu parent with one child in slot 0, run through GB-Link wireless mode.
+// It can show a searching GBA more than one parent (a beacon each, under its
+// own device id); the GBA links with the one it looks for.
+//
+// Parent frames start with a 3-byte header (size 0-6, phase 9-10, n 11-12,
+// ack 13, state 14-17, slot bitmap 18-21); once linked they carry five 14-byte
+// command slots: slot 0 is the parent's command, slot 1 echoes a command of the
+// child's. Child frames start with a 2-byte header (size 0-4,
+// phase 5-6, n 7-8, ack 9, state 10-13) and carry one slot.
+//
+// The child takes its own commands back from slot 1: a block it sends completes
+// only once every fragment came back, and when its last fragment comes back
+// with others missing, it sends those again. An adapter packet can carry
+// several of the child's frames, so each distinct command is queued for
+// echoing; a repeat still waiting is not queued twice.
+
+const {
+  RFU1,
+  broadcastFrame,
+  clientPayload,
+  commandFrame,
+  hostSendFrame,
+}=mod3;
+
+const STATE = { NULL: 0, NI_START: 1, NI: 2, NI_END: 3, UNI: 4 };
+const CHILD_SLOT = 1 << 18;
+const SLOT_BYTES = 14;
+const SLOT_COUNT = 5;
+const FRAGMENT_BYTES = 12;
+const MAX_FRAGMENTS = 24;
+const BEACON_TICKS = 30;
+// Ticks before a child's INIT or whole block's last fragment goes back again;
+// the same for the last fragment with fragments missing.
+const ECHO_RETRY = 16;
+const ECHO_RETRY_MISSING = 48;
+// The adapter asks for a pause while its queue toward the GBA runs deep; it
+// repeats the request every 150 ms, so a hold lapses on its own.
+const FLOW_HOLD_TICKS = 18;
+
+const CMD = {
+  READY_CLOSE_LINK: 0x5f00,
+  READY_EXIT_STANDBY: 0x6600,
+  SEND_PLAYER_IDS: 0x7700,
+  SEND_BLOCK_INIT: 0x8800,
+  SEND_BLOCK: 0x8900,
+  SEND_BLOCK_REQ: 0xa100,
+};
+
+const RFU_SERIAL_WONDER_DISTRIBUTOR = 0x7f7d;
+// The Japanese games' distributor (their Joy Spot), the only one they look for.
+const RFU_SERIAL_JOY_SPOT = 0x7f7f;
+
+function randomId() {
+  return 1 + Math.floor(Math.random() * 0xfffe);
+}
+
+function parentHeader(state, n, phase, size, ack) {
+  const h = CHILD_SLOT | (state << 14) | (ack ? 1 << 13 : 0) | (n << 11) | (phase << 9) | size;
+  return [h & 0xff, (h >> 8) & 0xff, (h >> 16) & 0xff];
+}
+
+function parentFrame(state, n, phase, payload = [], ack = false) {
+  return Uint8Array.from([...parentHeader(state, n, phase, payload.length, ack), ...payload]);
+}
+
+// The join answer: librfu's NI send of the one-byte JOIN_GROUP_OK status (5),
+// its 7-byte control block split across two NI_START frames, then the status,
+// then NI_END. Each step repeats until the child acks it.
+const JOIN_OK = [
+  { state: STATE.NI_START, n: 1, frame: parentFrame(STATE.NI_START, 1, 0, [0x00, 0x05, 0x00, 0x01, 0x00]) },
+  { state: STATE.NI_START, n: 2, frame: parentFrame(STATE.NI_START, 2, 0, [0x00, 0x00]) },
+  { state: STATE.NI, n: 1, frame: parentFrame(STATE.NI, 1, 0, [0x05]) },
+  { state: STATE.NI_END, n: 0, frame: parentFrame(STATE.NI_END, 0, 0, []) },
+];
+const IDLE_NULL = parentFrame(STATE.NULL, 1, 0);
+
+// Broadcast data (librfu rfu_REQ_configGameData): serial with the multiboot
+// flag in bit 15, the 13-byte game data, a checksum, the 8-byte user name.
+function beaconData({ serialNo, mbootFlag = 0, gnameBytes, unameBytes }) {
+  const b = new Uint8Array(24);
+  const serial = (serialNo & 0x7fff) | (mbootFlag ? 0x8000 : 0);
+  b[0] = serial & 0xff;
+  b[1] = serial >> 8;
+  b.set(gnameBytes.subarray(0, 13), 2);
+  b.set(unameBytes.subarray(0, 8), 16);
+  let sum = 0;
+  for (let i = 0; i < 8; i++) sum += b[2 + i] + b[16 + i];
+  b[15] = ~sum & 0xff;
+  return b;
+}
+
+function slotWords(slot) {
+  const words = [];
+  for (let i = 0; i < 7; i++) words.push(slot[i * 2] | (slot[i * 2 + 1] << 8));
+  return words;
+}
+
+function isZero(bytes) {
+  for (const b of bytes) if (b) return false;
+  return true;
+}
+
+class Distributor {
+  constructor({ send, log = () => {} }) {
+    this.send = send;
+    this.log = log;
+    this.hosts = [];             // { devid, beacon } for each parent shown
+    this.state = 'idle';
+    this.ticks = 0;
+    this.onConnect = null;
+    this.onLinked = null;
+    this.onCommand = null;
+    this.onBlockStart = null;
+    this.onBlock = null;
+    this.onClosed = null;
+    this.resetLink();
+  }
+
+  resetLink() {
+    this.childDevid = 0;
+    this.childFrames = [];
+    this.nameDone = false;
+    this.niAck = null;
+    this.joinStep = 0;
+    this.idleNull = 0;
+    this.own = [];
+    this.echoes = [];
+    this.recv = null;
+    this.hold = 0;
+    this.silentTicks = 0;
+  }
+
+  // Opens the group, or updates what it advertises: a beacon for each parent
+  // to show, each keeping its device id.
+  open(beacons) {
+    this.hosts = beacons.map((beacon, i) => ({ devid: this.hosts[i]?.devid ?? randomId(), beacon }));
+    if (this.state === 'idle' || this.state === 'closed') this.state = 'open';
+    this.broadcast();
+  }
+
+  close() {
+    if (this.childDevid) this.send(commandFrame(RFU1.DISCONNECT, this.childDevid));
+    this.resetLink();
+    this.state = 'closed';
+  }
+
+  broadcast() {
+    const slot = this.state === 'open' ? 0 : 0xff;
+    for (const { devid, beacon } of this.hosts) this.send(broadcastFrame(devid | (slot << 16), beacon));
+  }
+
+  receive({ type, header, frame }) {
+    switch (type) {
+      case RFU1.CONNECT_REQ:
+        this.connectRequest(header);
+        break;
+      case RFU1.DISCONNECT:
+        if (this.childDevid && (header & 0xffff) === this.childDevid) this.lost();
+        break;
+      case RFU1.CLIENT_SEND:
+        // All zeros is the adapter keeping the radio busy while the GBA is
+        // quiet; every frame the GBA itself sends has a header.
+        if (this.childDevid && (header & 0xffff) === this.childDevid) {
+          const payload = clientPayload(frame);
+          if (!isZero(payload)) {
+            this.childFrames.push(payload);
+            this.silentTicks = 0;
+          }
+        }
+        break;
+      case RFU1.FLOWCTL:
+        this.hold = header & 1 ? FLOW_HOLD_TICKS : 0;
+        break;
+      default:
+        break;
+    }
+  }
+
+  connectRequest(header) {
+    if (!this.hosts.some(({ devid }) => devid === (header & 0xffff))) {
+      this.send(commandFrame(RFU1.CONNECT_NACK, 0));
+      return;
+    }
+    // The adapter repeats a request until it has an answer.
+    if (this.childDevid) return;
+    if (this.state !== 'open') {
+      this.send(commandFrame(RFU1.CONNECT_NACK, 0));
+      return;
+    }
+    this.resetLink();
+    this.childDevid = randomId();
+    this.state = 'naming';
+    this.send(commandFrame(RFU1.CONNECT_ACK, this.childDevid));
+    this.broadcast();
+    this.onConnect?.();
+  }
+
+  lost() {
+    this.resetLink();
+    this.state = 'closed';
+    this.onClosed?.();
+  }
+
+  // Once per GBA frame (59.7275 Hz).
+  tick() {
+    this.ticks++;
+    if (this.state === 'open' && this.ticks % BEACON_TICKS === 0) this.broadcast();
+    if (!this.childDevid) return;
+    this.silentTicks++;
+    const child = this.childFrames.shift();
+    if (child) this.fromChild(child);
+    if (!this.childDevid) return;
+    if (this.hold > 0) {
+      this.hold--;
+      return;
+    }
+    this.send(hostSendFrame(this.nextFrame()));
+  }
+
+  // A child send can hold several subframes back to back.
+  fromChild(data) {
+    for (let at = 0; at + 2 <= data.length;) {
+      const h = data[at] | (data[at + 1] << 8);
+      const size = h & 31;
+      if (at + 2 + size > data.length) break;
+      const payload = data.subarray(at + 2, at + 2 + size);
+      if (((h >> 10) & 15) === STATE.UNI) this.childUni(payload);
+      else this.childNi(h);
+      at += 2 + size;
+      if (h === 0) break;
+    }
+  }
+
+  childNi(h) {
+    const state = (h >> 10) & 15;
+    const ack = (h >> 9) & 1;
+    const n = (h >> 7) & 3;
+    const phase = (h >> 5) & 3;
+    if (ack) {
+      const step = JOIN_OK[this.joinStep];
+      if (this.state === 'answering' && step && step.state === state && step.n === n && phase === 0) {
+        this.joinStep++;
+        if (this.joinStep === JOIN_OK.length) this.idleNull = 2;
+      }
+      return;
+    }
+    if (this.state !== 'naming') return;
+    if (state === STATE.NI_START || state === STATE.NI || state === STATE.NI_END) {
+      this.niAck = parentFrame(state, n, phase, [], true);
+      if (state === STATE.NI_END) this.nameDone = true;
+    } else if (state === STATE.NULL && this.nameDone) {
+      this.state = 'answering';
+      this.niAck = null;
+    }
+  }
+
+  childUni(slot) {
+    if (this.state === 'naming' || this.state === 'answering') {
+      this.state = 'linked';
+      this.onLinked?.();
+    }
+    if (slot.length < SLOT_BYTES || slot[1] === 0) return;
+    const words = slotWords(slot);
+    // Bits 5-7 of the command word are the child's sequence tag.
+    words[0] &= 0xff1f;
+    const op = words[0] & 0xff00;
+    const block = op === CMD.SEND_BLOCK_INIT || op === CMD.SEND_BLOCK;
+    if (block) this.childBlock(words);
+    if (this.echoWanted(words)) {
+      const waiting = this.echoes.at(-1);
+      if (!waiting || waiting.some((word, i) => word !== words[i])) this.echoes.push(words);
+    }
+    if (!block) this.onCommand?.(words);
+  }
+
+  // The child resends the fragments its echoes lack each time its block's last
+  // fragment comes back: echoed on every repeat, a lost fragment is queued again
+  // each frame until the child's send queue (40) overflows and the link is
+  // lost. So the last fragment goes back when it first arrives, at once when
+  // the block is whole, and otherwise only after a while, in case an echo was
+  // lost. The child repeats its INIT until it comes back, and a one-fragment
+  // block takes INIT's index 0 for its last fragment: INIT goes back once, and
+  // again only after a while.
+  echoWanted(words) {
+    const r = this.recv;
+    const op = words[0] & 0xff00;
+    if (!r || (op === CMD.SEND_BLOCK_INIT && words[1] !== r.count)) return true;
+    if (op === CMD.SEND_BLOCK_INIT) {
+      if (r.initEcho !== undefined && this.ticks - r.initEcho < ECHO_RETRY) return false;
+      r.initEcho = this.ticks;
+      return true;
+    }
+    if (op !== CMD.SEND_BLOCK || (words[0] & 0x1f) !== r.count - 1) return true;
+    const wait = r.done ? (r.wholeEchoed ? ECHO_RETRY : 0) : ECHO_RETRY_MISSING;
+    if (r.lastEcho !== undefined && this.ticks - r.lastEcho < wait) return false;
+    r.lastEcho = this.ticks;
+    if (r.done) r.wholeEchoed = true;
+    return true;
+  }
+
+  childBlock(words) {
+    if ((words[0] & 0xff00) === CMD.SEND_BLOCK_INIT) {
+      const count = words[1];
+      if (count < 1 || count > MAX_FRAGMENTS) return;
+      if (!this.recv || this.recv.done || this.recv.count !== count) {
+        this.recv = { count, flags: 0, data: new Uint8Array(count * FRAGMENT_BYTES), done: false };
+        this.onBlockStart?.(count);
+      }
+      return;
+    }
+    const r = this.recv;
+    if (!r || r.done) return;
+    const index = words[0] & 0x1f;
+    if (index >= r.count) return;
+    for (let k = 0; k < 6; k++) {
+      r.data[index * FRAGMENT_BYTES + k * 2] = words[1 + k] & 0xff;
+      r.data[index * FRAGMENT_BYTES + k * 2 + 1] = words[1 + k] >> 8;
+    }
+    r.flags = (r.flags | (1 << index)) >>> 0;
+    if (r.flags === ((2 ** r.count) - 1) >>> 0) {
+      r.done = true;
+      this.onBlock?.(r.data.slice());
+    }
+  }
+
+  nextFrame() {
+    if (this.state === 'naming') return this.niAck ?? new Uint8Array(3);
+    if (this.state === 'answering') {
+      const step = JOIN_OK[this.joinStep];
+      if (step) return step.frame;
+      if (this.idleNull > 0) {
+        this.idleNull--;
+        return IDLE_NULL;
+      }
+    }
+    const frame = new Uint8Array(3 + SLOT_COUNT * SLOT_BYTES);
+    frame.set(parentHeader(STATE.UNI, 0, 0, SLOT_COUNT * SLOT_BYTES, false));
+    const own = this.own.shift();
+    if (own) for (let i = 0; i < 7; i++) put16(frame, 3 + i * 2, own[i] ?? 0);
+    const echo = this.takeEcho();
+    if (echo) for (let i = 0; i < 7; i++) put16(frame, 3 + SLOT_BYTES + i * 2, echo[i]);
+    return frame;
+  }
+
+  // With nothing to echo, slot 1 holds zeros, which a child waiting on a
+  // one-fragment block takes for that fragment's index and resends it: it holds
+  // a word with no command and no fragment index instead until the block
+  // should be through.
+  takeEcho() {
+    const echo = this.echoes.shift();
+    if (echo) return echo;
+    const r = this.recv;
+    if (r?.count === 1 && !(r.wholeEchoed && this.ticks - r.lastEcho >= ECHO_RETRY)) return [0x00ff, 0, 0, 0, 0, 0, 0];
+    return null;
+  }
+
+  // ---- game level (link_rfu_2.c as the parent)
+
+  command(words) {
+    this.own.push(words);
+  }
+
+  playerIds() {
+    // Two players; slot 0's child is multiplayer id 1.
+    this.command([CMD.SEND_PLAYER_IDS, 2, 0x0001, 0, 0, 0, 0]);
+  }
+
+  requestBlock(type) {
+    this.command([CMD.SEND_BLOCK_REQ, type, 0, 0, 0, 0, 0]);
+  }
+
+  standby(count) {
+    this.command([CMD.READY_EXIT_STANDBY, count, 0, 0, 0, 0, 0]);
+    this.command([CMD.READY_EXIT_STANDBY, count, 0, 0, 0, 0, 0]);
+  }
+
+  // The child closes once its own READY_CLOSE_LINK comes back, which it sends
+  // only once: echoed for it as well, a lost one cannot leave it waiting.
+  closeLink(count) {
+    this.command([CMD.READY_CLOSE_LINK, count, 0, 0, 0, 0, 0]);
+    this.echoes.push([CMD.READY_CLOSE_LINK, count, 0, 0, 0, 0, 0]);
+  }
+
+  // Sends a block: its INIT on four frames, then one fragment per frame, never
+  // resent. The four INIT frames give the child time to finish the previous
+  // block.
+  sendBlock(data) {
+    const count = Math.max(1, Math.ceil(data.length / FRAGMENT_BYTES));
+    for (let i = 0; i < 4; i++) this.command([CMD.SEND_BLOCK_INIT, count, 0x80, 0, 0, 0, 0]);
+    for (let i = 0; i < count; i++) {
+      const words = [CMD.SEND_BLOCK | i];
+      for (let k = 0; k < 6; k++) {
+        const at = i * FRAGMENT_BYTES + k * 2;
+        words.push((data[at] ?? 0) | ((data[at + 1] ?? 0) << 8));
+      }
+      this.command(words);
+    }
+    return count;
+  }
+}
+
+function put16(bytes, at, value) {
+  bytes[at] = value & 0xff;
+  bytes[at + 1] = (value >> 8) & 0xff;
+}
+
+return {CMD,RFU_SERIAL_WONDER_DISTRIBUTOR,RFU_SERIAL_JOY_SPOT,beaconData,Distributor};
+})();
+// sender/link/mystery-gift.js
+const mod7=(()=>{
+// RAM edition keeps the framing and handshake. No stock card distributor.
+// The server side of the games' Mystery Gift link (pokeemerald
+// mystery_gift_link.c, _scripts.c, _server.c; FireRed and LeafGreen are the
+// same). A message is a 6-byte header block (id, CRC, size) followed by blocks
+// of up to 252 bytes. The server drives the client by sending it scripts.
+
+const MG_LINK = {
+  CLIENT_SCRIPT: 16,
+  GAME_DATA: 17,
+  GAME_STAT: 18,
+  RESPONSE: 19,
+  READY_END: 20,
+  DYNAMIC_MSG: 21,
+  CARD: 22,
+  NEWS: 23,
+  STAMP: 24,
+  RAM_SCRIPT: 25,
+};
+
+const CLI = {
+  NONE: 0,
+  RETURN: 1,
+  RECV: 2,
+  SEND_LOADED: 3,
+  COPY_RECV: 4,
+  YES_NO: 5,
+  COPY_RECV_IF_N: 6,
+  COPY_RECV_IF: 7,
+  LOAD_GAME_DATA: 8,
+  SAVE_NEWS: 9,
+  SAVE_CARD: 10,
+  PRINT_MSG: 11,
+  COPY_MSG: 12,
+  ASK_TOSS: 13,
+  LOAD_TOSS_RESPONSE: 14,
+  RUN_MEVENT_SCRIPT: 15,
+  SAVE_STAMP: 16,
+  SAVE_RAM_SCRIPT: 17,
+  RECV_EREADER_TRAINER: 18,
+  SEND_STAT: 19,
+  SEND_READY_END: 20,
+  RUN_BUFFER_SCRIPT: 21,
+};
+
+const CLI_MSG = {
+  NOTHING_SENT: 0,
+  CARD_RECEIVED: 2,
+  HAD_CARD: 5,
+  COMM_CANCELED: 9,
+  CANT_ACCEPT: 10,
+  COMM_ERROR: 11,
+};
+
+const MG_LINK_BUFFER_SIZE = 0x400;
+const MG_BLOCK_BYTES = 252;
+const GAME_DATA_BYTES = 100;
+
+const CRC_TABLE = (() => {
+  const table = new Uint16Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0x8408 : c >>> 1;
+    table[i] = c;
+  }
+  return table;
+})();
+
+// util.c CalcCRC16WithTable.
+function crc16(bytes) {
+  let crc = 0x1121;
+  for (let i = 0; i < bytes.length; i++) {
+    const high = crc >> 8;
+    crc ^= bytes[i];
+    crc = high ^ CRC_TABLE[crc & 0xff];
+  }
+  return ~crc & 0xffff;
+}
+
+function u16(bytes, at) {
+  return bytes[at] | (bytes[at + 1] << 8);
+}
+
+function u32(bytes, at) {
+  return (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+}
+
+function put16(bytes, at, value) {
+  bytes[at] = value & 0xff;
+  bytes[at + 1] = (value >> 8) & 0xff;
+}
+
+function put32(bytes, at, value) {
+  put16(bytes, at, value & 0xffff);
+  put16(bytes, at + 2, value >>> 16);
+}
+
+function clientScript(commands) {
+  const bytes = new Uint8Array(commands.length * 8);
+  commands.forEach(([instr, parameter = 0], i) => {
+    put32(bytes, i * 8, instr);
+    put32(bytes, i * 8 + 4, parameter);
+  });
+  return bytes;
+}
+
+const CLIENT_SCRIPTS = {
+  sendGameData: clientScript([
+    [CLI.LOAD_GAME_DATA],
+    [CLI.SEND_LOADED],
+    [CLI.RECV, MG_LINK.CLIENT_SCRIPT],
+    [CLI.COPY_RECV],
+  ]),
+  nothingSent: clientScript([[CLI.SEND_READY_END], [CLI.RETURN, CLI_MSG.NOTHING_SENT]]),
+  cantAccept: clientScript([[CLI.SEND_READY_END], [CLI.RETURN, CLI_MSG.CANT_ACCEPT]]),
+  canceled: clientScript([[CLI.SEND_READY_END], [CLI.RETURN, CLI_MSG.COMM_CANCELED]]),
+};
+
+function messageBlocks(ident, data) {
+  const header = new Uint8Array(6);
+  put16(header, 0, ident);
+  put16(header, 2, crc16(data));
+  put16(header, 4, data.length);
+  const blocks = [header];
+  for (let at = 0; at < data.length; at += MG_BLOCK_BYTES) {
+    blocks.push(data.subarray(at, Math.min(data.length, at + MG_BLOCK_BYTES)));
+  }
+  return blocks;
+}
+
+class MysteryGiftError extends Error {}
+
+class MessageReceiver {
+  constructor(ident) {
+    this.ident = ident;
+    this.size = -1;
+    this.crc = 0;
+    this.data = null;
+    this.got = 0;
+  }
+
+  // One finished block from the client; returns the message once complete.
+  push(block) {
+    if (this.size < 0) {
+      const ident = u16(block, 0);
+      const size = u16(block, 4);
+      if (ident !== this.ident) {
+        throw new MysteryGiftError(`The Game Boy Advance sent message ${ident} instead of ${this.ident}.`);
+      }
+      if (size > MG_LINK_BUFFER_SIZE) {
+        throw new MysteryGiftError(`The Game Boy Advance sent an oversized message (${size} bytes).`);
+      }
+      this.size = size;
+      this.crc = u16(block, 2);
+      this.data = new Uint8Array(size);
+      return size === 0 ? this.finish() : null;
+    }
+    const take = Math.min(MG_BLOCK_BYTES, this.size - this.got);
+    this.data.set(block.subarray(0, take), this.got);
+    this.got += take;
+    return this.got < this.size ? null : this.finish();
+  }
+
+  finish() {
+    if (crc16(this.data) !== this.crc) {
+      throw new MysteryGiftError('A message from the Game Boy Advance failed its checksum.');
+    }
+    return this.data;
+  }
+}
+
+const GAME_DATA_VALID_VAR = 0x101;
+
+// struct MysteryGiftLinkGameData as the games are built (agbcc puts structs on
+// 4-byte boundaries): 100 bytes, the same in Emerald and FireRed/LeafGreen.
+// Only the check words differ: Emerald marks a card request with 1 << 2 and
+// 1 << 9, FireRed/LeafGreen with 1 and its version code.
+function parseGameData(bytes) {
+  if (bytes.length !== GAME_DATA_BYTES) return {valid:false,gameCode:"Unknown",revision:"?"};
+  const checked = u32(bytes, 0) === GAME_DATA_VALID_VAR
+    && (u16(bytes, 4) & 1) === 1
+    && (u32(bytes, 8) & 1) === 1;
+  const frlg = (u16(bytes, 12) & 1) !== 0 && (u32(bytes, 16) & 0xf) !== 0;
+  return {
+    valid: checked && frlg,
+    cardFlagId: u16(bytes, 0x14),
+    playerName: bytes.slice(0x45, 0x4c),
+    trainerId: u32(bytes, 0x4c),
+    gameCode: String.fromCharCode(...bytes.subarray(0x5c, 0x60)),
+    revision: bytes[0x60],
+  };
+}
+
+const GAMES = { BPE: 'emerald', BPR: 'frlg', BPG: 'frlg' };
+const GAME_NAMES = { BPE: 'Emerald', BPR: 'FireRed', BPG: 'LeafGreen' };
+const LANGUAGES = { J: 'Japanese', E: 'English', F: 'French', D: 'German', I: 'Italian', S: 'Spanish' };
+
+function gameOfCode(code) {
+  return GAMES[code.slice(0, 3)] ?? null;
+}
+
+function isJapanese(game) {
+  return game?.gameCode?.[3] === 'J';
+}
+
+function describeGameCode(code) {
+  const name = GAME_NAMES[code.slice(0, 3)];
+  if (!name) return code;
+  const language = LANGUAGES[code[3]];
+  return language ? `${name} (${language})` : name;
+}
+
+// The ROM the GBA runs, as the game data reports it: "BPRE 1.1".
+function romId(game) {
+  return `${game.gameCode} 1.${game.revision}`;
+}
+
+function describeRom(game) {
+  return `${describeGameCode(game.gameCode)} 1.${game.revision}`;
+}
+
+class LinkServer {
+  constructor({ link, log = () => {} }) {
+    this.link = link;
+    this.log = log;
+    this.receiver = null;
+    this.waiting = null;
+    this.onStage = null;
+  }
+
+  send(ident, data) {
+    for (const block of messageBlocks(ident, data)) this.link.sendBlock(block);
+  }
+
+  receive(ident) {
+    this.receiver = new MessageReceiver(ident);
+    return new Promise((resolve, reject) => { this.waiting = { resolve, reject }; });
+  }
+
+  // A block the client finished sending.
+  block(data) {
+    if (!this.receiver) {
+      this.log('ignored an unexpected block from the Game Boy Advance');
+      return;
+    }
+    let message;
+    try {
+      message = this.receiver.push(data);
+    } catch (error) {
+      this.fail(error);
+      return;
+    }
+    if (!message) return;
+    const { resolve } = this.waiting;
+    this.receiver = null;
+    this.waiting = null;
+    resolve(message);
+  }
+
+  fail(error) {
+    const waiting = this.waiting;
+    this.receiver = null;
+    this.waiting = null;
+    waiting?.reject(error);
+  }
+
+  stage(name, detail) {
+    this.onStage?.(name, detail);
+  }
+
+  async end(outcome, script, game) {
+    this.send(MG_LINK.CLIENT_SCRIPT, script);
+    await this.receive(MG_LINK.READY_END);
+    return { outcome, game };
+  }
+}
+
+return {MG_LINK,CLI,CLI_MSG,MG_LINK_BUFFER_SIZE,MG_BLOCK_BYTES,GAME_DATA_BYTES,crc16,clientScript,CLIENT_SCRIPTS,messageBlocks,MysteryGiftError,MessageReceiver,parseGameData,gameOfCode,isJapanese,describeGameCode,romId,describeRom,LinkServer};
+})();
+// sender/image.js
+const mod9=(()=>{
+// Generated by build.py. Each entry has an independent cartridge check.
+const unpack = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const cameras = new Map([
+  ['BPGE 1.1', { installer: unpack('MAAt6TQwj+IYwJ/lD02g4wRQk+QEUIzkBEBU4vv//xowAL3oBPAf5QDEAQIAAAAAAAAAAAAAAAAAAAAAAAAAAPBILekAQKDhAADg40win+UAAITlrACg4wIDgOMAEJDlAgBR4RAA0AUBAFADAgAACgEAoOPwSL3oHv8v4SBSn+UgEp/lEACV5QEAUOEzAAAaFAKf5RDIleUQEKDjAhSB4wAwkOUcIJXlAQBc4e///zoAEp/lAQBc4ez//4oDABzj6v//GpsfoOMRG4HjAQBT4eb//4oYYJXlAwAT4wMAVgHi//8aAQBT4UAAABoEAJDlxBGf5QEAUOEAAFID2///GrhBn+WEAKDjABCg4wEDgOOEEYDlfBGA5boVwOG+FMDhshTA4bYTwOGwEMDhAQOg44AQoOOwEMDhDACg4QQQoOEAABHvGACM4nQRn+UBCYDiAAAR7w/goOEU/y/h/v//6kQBn+UAEKDjoyCg42vAoOOjLILjRsyM4wAQgOUEEIDlKAGf5RAYheUAEJDl/w6g4xsKgOP+ZIHiAABW4bP//4oDYBHiAmCBA7Bg1gECAFYBrv//GgQwkeUBYEXgBgBT4ar//4qwMNHhAABT4wIAABoEMJHlDABT4SUAAIoMMJHlAQBT4QMQoOHp//+Kn///6gFgQuImYqDhPgBW45v//4oDYBLimf//GgPgguABAF7hlv//iiJxoOEBYKDjIFCF4iMxoOEBAFfjImGggQQgkOUEcJXkgiJi4AFgVuIDcYznAiCH4AEwg+L4//8aBCCA5QDggOVgAJ/lAABS4Q4AoOEBAOATAQBe4Q4AoBEAAITlfv//6jgQn+WbD6DjEQuA4w/goOER/y/hEAiF5QAAoOMQGJXlAABR4wAAhBVz///qQlBHRfC/AQIE8B/lBMgBAjgKAAOxKwAIlHkBApaQ7r10sQMCgPkDAg=='), image: unpack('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') }],
+  ['BPRE 1.0', { installer: unpack('MAAt6TQwj+IYwJ/lD02g4wRQk+QEUIzkBEBU4vv//xowAL3oBPAf5QDEAQIAAAAAAAAAAAAAAAAAAAAAAAAAAPBILekAQKDhAADg40win+UAAITlrACg4wIDgOMAEJDlAgBR4RAA0AUAAFADAgAACgEAoOPwSL3oHv8v4SBSn+UgEp/lEACV5QEAUOEzAAAaFAKf5RDIleUQEKDjAhSB4wAwkOUcIJXlAQBc4e///zoAEp/lAQBc4ez//4oDABzj6v//GpofoOMRG4HjAQBT4eb//4oYYJXlAwAT4wMAVgHi//8aAQBT4UAAABoEAJDlxBGf5QEAUOEAAFID2///GrhBn+WEAKDjABCg4wEDgOOEEYDlfBGA5boVwOG+FMDhshTA4bYTwOGwEMDhAQOg44AQoOOwEMDhDACg4QQQoOEAABHvFACM4nQRn+UBCYDiAAAR7w/goOEU/y/h/v//6kQBn+UAEKDjoyCg42fAoOOjLILjRsyM4wAQgOUEEIDlKAGf5RAYheUAEJDl/w6g4xsKgOP+ZIHiAABW4bP//4oDYBHiAmCBA7Bg1gECAFYBrv//GgQwkeUBYEXgBgBT4ar//4qwMNHhAABT4wIAABoEMJHlDABT4SUAAIoMMJHlAQBT4QMQoOHp//+Kn///6gFgQuImYqDhPgBW45v//4oDYBLimf//GgPgguABAF7hlv//iiJxoOEBYKDjIFCF4iMxoOEBAFfjImGggQQgkOUEcJXkgiJi4AFgVuIDcYznAiCH4AEwg+L4//8aBCCA5QDggOVgAJ/lAABS4Q4AoOEBAOATAQBe4Q4AoBEAAITlfv//6jgQn+WaD6DjEQuA4w/goOER/y/hEAiF5QAAoOMQGJXlAABR4wAAhBVz///qQlBSRfC/AQIE8B/lBMgBAjgKAAOdKwAImHkBAg44GLx0sQMCgPkDAg=='), image: unpack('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') }],
+  ['BPRE 1.1', { installer: unpack('MAAt6TQwj+IYwJ/lD02g4wRQk+QEUIzkBEBU4vv//xowAL3oBPAf5QDEAQIAAAAAAAAAAAAAAAAAAAAAAAAAAPBILekAQKDhAADg40win+UAAITlrACg4wIDgOMAEJDlAgBR4RAA0AUBAFADAgAACgEAoOPwSL3oHv8v4SBSn+UgEp/lEACV5QEAUOEzAAAaFAKf5RDIleUQEKDjAhSB4wAwkOUcIJXlAQBc4e///zoAEp/lAQBc4ez//4oDABzj6v//GpofoOMRG4HjAQBT4eb//4oYYJXlAwAT4wMAVgHi//8aAQBT4UAAABoEAJDlxBGf5QEAUOEAAFID2///GrhBn+WEAKDjABCg4wEDgOOEEYDlfBGA5boVwOG+FMDhshTA4bYTwOGwEMDhAQOg44AQoOOwEMDhDACg4QQQoOEAABHvFACM4nQRn+UBCYDiAAAR7w/goOEU/y/h/v//6kQBn+UAEKDjoyCg42fAoOOjLILjRsyM4wAQgOUEEIDlKAGf5RAYheUAEJDl/w6g4xsKgOP+ZIHiAABW4bP//4oDYBHiAmCBA7Bg1gECAFYBrv//GgQwkeUBYEXgBgBT4ar//4qwMNHhAABT4wIAABoEMJHlDABT4SUAAIoMMJHlAQBT4QMQoOHp//+Kn///6gFgQuImYqDhPgBW45v//4oDYBLimf//GgPgguABAF7hlv//iiJxoOEBYKDjIFCF4iMxoOEBAFfjImGggQQgkOUEcJXkgiJi4AFgVuIDcYznAiCH4AEwg+L4//8aBCCA5QDggOVgAJ/lAABS4Q4AoOEBAOATAQBe4Q4AoBEAAITlfv//6jgQn+WaD6DjEQuA4w/goOER/y/hEAiF5QAAoOMQGJXlAABR4wAAhBVz///qQlBSRfC/AQIE8B/lBMgBAjgKAAOxKwAImHkBAhDjagl0sQMCgPkDAg=='), image: unpack('EOA/AAA40J/l/gCg4wAAAAHvAgSg4wAsEJ/lACCg4wAEIIDkAQBQ4QD8//86AQmB4mAYABeQEwwAn+UQAP8v4QB/AAN0ALEDAoD5AwKlALQDAvBPLekoAEGf5ShRn+UCAGig4SZuoOEGBGSG4QZoAANioADhIn6g4Qd0hxDhB3gAA3Kg4QMALMLj/yDC4wIACxLjHACAEgJEAwAHEIESEA8EgAKQBASAEBQQEwQAkJEEBJARFAGAABcGAAAKaIigAOEoxATgBIAIAOAIhIzhKMIFIeAFEAuCjOEBAC+CECNpmKDhKRAjkAEJ4AmUjOEpECOAEAuSjOEIqKDhQCoAAwqkiuEEoAEK4AqiiuEFAAcQBcCKAAPM4QzCAGzgBuAM4A6gAYrhCbig4SsAAwALtIvhBLAL4AQLsovhBQAHBcBQi2ArBxArsIvhLADCjOEMoMrhC4IANwSgg+QoAKcpgACHECCC4hAAEgDj4P//GgEMEgDjxv//CvBPvSDoHgFD/wD/AA+AAAAJAKDhCBCgAOEE4C3lVyI/AOsE4J3klyE/QOoRj2ggjOU/LAAA4lQwnOUiNAHT5wAAU+MJAOMEA1At6QwANwUgEKDhcAAbD+Cg4WATEZcADwNQvegoCqCc5acAQywAGwIALIHiIiWw4QEIIKADOAAXgiCKAOCwINLhBTBDBOCTAgLgECtCJBiK4JsALxBrHQxSAOMBh6ADniE/IQoeAAsDiKADABsAClAgnOUAAFIE4wwgnAUQB5YhKD/aYJskEJtS4wIKiIISkABHaEArmYAANwJgoOFscJwA5ZYOAuACcEcA4AIIV+MCeKBgs1DfEC8BB1jjJwAIoCF5AIAilAUhPyoDCDAPfAAPgAAfKgIISOIJAAFQ4xEAADoKAAcEDwAAigQBMwcwQgQgFwQAABoRGwMLgIgCAQAHAgAHAKQJ6gAAUQArURMQF1QHAAsIAAsEAAtAgACI4xAAGOMAQASgAw4AVAC3oCMAEIDI4w9ACOKQAHfhBCBToIPMABCA4nAAnypIK0kAgUID0gAiBMEAgUL80wUgAAYAJ0kBgCdMIAAAkDAA8G/4JkhBJgAPJk0oAPwADwBn+CVIAPBk+EEkAAVh+CgA1AATEV34IgANWvghAAUBV/gA8Fb4IAAJFFL4HwAFTyAFTPgAASBABgchiQMBHEoA8Ef4HAATFEL4GwAFPxAFaAEAKAHQAPA8+AMAIMBDGEkYSgAAIxhMRViFUEMAUAAdoEL50wMA8D38wEZw8QMgAlQAA/9/AADtAAgACAQCAAQXAEMAANkEAAidAAYACKXQHQg9AIcPCPm/BAhNABkHCBEMAAg9ABAACJUrAAhBAHoPCG1RDwgECFAAA4QD2wQ3ACADfANUAEcoRxAARyBH8LWDsFwASAB4ASgG0a8AIIABWkkJaAgAGFpJCGABJSwAAllIBog0QAIA0VhIACEBcFeAACcAKAPQA7DwALwBvABHVEgAACcHcAHwIf9PAEkAKPPQACwCANBIiEAHWdRJAIhRSAJoUEJQAEEJByC0ArwAANQBAAAp4tFGgABBApA/IAABAQHwaP8ALCC0AEcA0AKYAJDwBsAAD7EGyRcKGERASzAVGHjAB/lDAAKRACgBkhLRAB1wkAM6TCGIBAgYIIA8IIcI0QAB8DT/IYiJCyCIQgBDkQGaNUsAACoA0R9wMUgAB4gvSASI4BsAAAQAFAHwQf8AOBgsSQiAvEIBJUo40XAGMQBrAMkXCBikCwAoABjQACge3KAcAB3gIkgBeEpCAUpBAnAAKQYAWwYG/4ADHgA1EAMYAEgFcEEggAABAPAN/3/nsAUAAJmNQ8AXQBkFANAAGQDgIAADASQEQA/gAZgQlVAVIJ0EAEHl/glKAKBCA9ECnAAsAADVY+cPSABdABGIAUMRgF3noBHPWAADeD0AAxwIMQADXAALnA8AKgNdAAdeAANgAANiqAADZAADaAADenADEALo7QWXtfGw2JMgYQHRAo//1jALAkUCXv8B8Fz+MBdYBP/RSACIIP3VAADwUf/+ShVo/gBIAC1M0ABoKQBogUJf0aiI+4AB6QQjLZPJXogAQlfR+EgvGPiAQd8BIAHws/7xAEr5iwEgKpBAAAMrkAApLJcBANAB8Jf8FpU4AAAsMDkAMDEBAPCH//lqOGuCAQKLAjxonEIQHwBE/OhMJYh+aBBQJLIgDz/8vmlAriAJOvw+jXgkIHguEAs0/OBONgh4AC4BASMu/AEA8I3/APD//kEAIIQCIAAC8Iww+dICfTDH9P4PIACAAgLwgvnNSknUABUVaDAX1vwA3wAkBHDRSCgYFgCVyUltGM9J0ABKyksbeAArAgDRLIXOSxxwFgCbWRgjkZkYNQCRv0oRaBlgv4AA74mImYDRfQQAYOyDASYKKUCAEmfTIAAxIhIBAMpAAkAjn3pwQLoDlb9JRFC/SQBAGALwyvksYQAsYGxgvUg1mQQIYEhgsQFVqGEAPHA1IAuQwAAAFpwgGLECIJEAAvAY+axPOGhAtAAzNQIpANAxAALwD/kgADwABAgwKQCgAA0I+RE4aK4AHUAhKAAtAQH5SyDAATkDZwAclSoAUDKoSQAC8K/5lUgFaACnS+hcfyFJAQAbkS4hCZHKQwAAKCSSLJUG0ACPSMB9BCgA0QCu4J9NreAgaECfAEsRABkxnkoAQxiJHIwY5IoB3IIAKfjRmwEPADSQACYkmAEAACoxJ5EkMCWQAAMgJpCwBieYAADVJZgmn0dDADOQQACFHAYgADKQcEMC8Nf6CEQTEiAQCdL6gAATIBgWMDWQCiogMCAbyQAbFCAbxIAgGxswL5AxAAoAMR8gCEABABIAOUlDDiJRGikIkQEADAALByIrAJJRGi2REDhAAEMTIQgaLpAqAJZwAQLwpvokAJkPMYATHjAxAJAKACAyMZiCAEIQ2i+bmkIwCJsN2jUABzfaEwAAKpxjQAEkHABACxkgM5sIWwAcAOALIzWcogBCMpoA2xoABgArANgaADObXgAYMwAgMwErFADcNAAfNHtDLgCYg0IJ2/seYyBDLQAJBNshNm4AQymbnkIE2gAALAHQK5oA4AgAIjSbWxgSASAAJBpV/xytHEkAHLzTAeAJI9AA5zSYIDA0kCoAnnYcgC4A0G0A5yydq+BMTQQBKAfQS04H4BODgBOLugAABBueggg2LJjAAVkgaEAASUcYAyQgIDUCkCAsELQEAj81CJowACkCt9X4OACAvxzkHCQs8QHROUgsnSgYEPcQcCILALGcABRAABA0HFRJHPfTIDSYE2V10ChoAABpMkmIQhdJbwjRICAPAEHT+AAAAkAZmyHJAEQEGD5oKCACf/gFCgA/aAgACcUAG8AgGZUAG0AYKQIgAJpRGIkZqDE1AJEAIlAjCioIILQgAIkVATWZTQAZJJ4fNgMqOAHTrxk34MBGFD8E/G0DAggF/6zhOgAAFGMUV1R/aQADqAvVAADWABvgAAMUawDgNwAA2DgAAABw/v//2DkAAAUgMAAAxAob1xA/AHMAAMIvAADsgASLqLwAAAYhAAAA914AACRMLQAIpxk/fIEZDwB0dhy+0xA0EAAwUhwQKrDR1IgC1yOYQESly/zRAEwoGSCZAfB+IP/NFwEZACLNSwDOTJUAZRktKgAI0+54GCd3QwDLTr4ZB2h/aQC+QgnRL4i+CgAfQM8ZrXhtHAA+cH8cbR770QFSHG0q5dHCAwUAAyE0kQkDAfAAV/8AJL9NKFkAAvAw+CQdGCwA+dG2SAFoukgCLJEIGCmQBr0gEDOQDwG1JJjAHEAnAocTADWYA0AAMZMrkQgHgA0CEQkwkYkCACmZAAgYL5AqklAAAB84wRcCAEpAAFEaLpFAQ8AJAEAdLZAomCebABkALDEAIi2cAKFCAdMykgHgAAEkMpTwJAUAACVAMZ6tGWVAABwAMDTkCA4mADRAMJ88QyQCACyfPBlkGbUlAu8A5V0GLQII2EAyFg3RKgAunAgILAHTFAF2BiQIICkAAAkvmoxUEAAwWxzM0yuZSQAcKppSHCAqqiDRJAWDAfDF/yUgICsAB8H/ASAZiAAHvf9+AT0vkMAYGTGQAYMDsTOaCAACMZkLGDCfMgCXCD9/QzSYRwBDJJwfNCEAEAAx0AcB0DWdaQNASUPJGawE9weRANsNIR0ZKXRkABzu0xAzMp9/ABwQL+LRByEAACIAKNrRbkkAACSVIMAAIZAmAAAwlC+foABqCEoQWA0G/4H/YIEFRyORMZVJGRKRACGagBgwnQwtAAHYKwAB4BgiAlMbASwA0Ah4IgIELSeSAdMJxOAIUhsylRAVGgATAAEknx838hkQADI1nSpAGkOCAlwYKgHTFQAjHEAlARXQFQDKGRUAdH8c7dMQMTIAnW0cEC3R0RwAmDGZCRi2HWQAHAQsI5oEtIAIvLfRBQU/GpBGAEhIMBFoSWmBAEId0QMkRE0aApgGANE23ATBNxBJASwl3dA1mA8EaAHwJv8gq5lBAhh4GRyfOgDH9wD+LkntGWQe6gDRCmg2SCOSEAgYLZAHBn4YkDQASkAkACMGIBcAkBgAHZAUKBcAmADYJ5gvSUoAQy9JUhjRBxkAmSWRAdACISUAkdEDyRcNGDQAmGhDLJDoHikCkCKSUA8YAKv9ADFAABuaEhgoAAAaMiiSACc9AAAekx+UMpQtAJo1kjwAMJAsCJqVQjQE1yWahwJCLpIB2zECRwQAIDGQHyAvkIYAARgAMEAtmhAAGDGaAlUpmIQAQjCYMpor2ocAQiaVINsumEAQHB7gE9OoeQAAKP8DBJzuCdNLLQgCqIwAALjvABeAEgAAOAAfdFAAE30AAAColAAACzUAAAANZhkAX/MgbjwQZxZANZgxAJ2FVTCYJp1bABhSGDKSKJqJAhj/HC0dNQJzNQCSZBygQqzRGgCYwDAemxsYHwicJBgdAHcoKCIAmgDQdecEIB2AAn99/gACI5lAIBixBJFFGAAg+wBPMpA0kIAAhAEcNZcyngMhC04A3ygYgF0NKAIg0PUCMchVfxwgAD4wAOAw8NE1CJ9ANzQAUQwo5QDRBSfnIQAlECgkOAm6IwGXO/8GGCACIQY7IA00/wcCIAMhJpE1BycnRpQQESv/4hQ1AfXhAEoYMhuSkUIQAtDfSpFCFSAFEiDQ3gAFAtEAeQECKAzQCCAFAs8QACMF4BqaEQAtADElMgggFiMBAPAJ/xycIQBoADEiAGAyCSAXECUwkAK78P7+IQAAaTFhNAogIkQAEA/2/scAactJAEEYy0qCGLsBANMYDAA1nS4JAJ5dJnBkHA01APct+NFAMX8cAAsv8NHETAAZAAEhLZHJAgHwEBL9uQTxKBklkIAF+JsslTWTLZkAC0AmmTSRJJkAAdEFIjSSACsBJ5sA0RYjJQHlAC4xH5FLQwAhACiQMpBIAA84BMIXUECAB1OKAQAomYkYPzExkQAknCE0JQAONQQFJxMtgBZx2DAAmjWZzgcA0RcAADSZjUIA0gMAJ7hCK9gZGQ9AMRq/uEIznwDQARcAIQAJMTMBsQA6AAAqAdAnJwAU4AUtK58A0wAqnwUtLZoA0wAAIjWZCkPRBwAI0RAtAdkjJyAE4BczIicA4CUAJzKZCRmPc2kIHDGaEQDrGRkOADG90TKYQDAyIZApBJkQKanRAZ4ALiCYLJ2P0SgAaEJpAyGASIKgAX1+AAUznB2REiDQekAJDdDT4CigAIsUAVHp/AAgIAhgCeIoAZ0A0McC4AAkKpJ2CLGJiAE1d/xsATUAIHMASRyQAgAtlBAgAQ8IuySYMJAeAJEOABybK5IAACxtSADRbUguAJlRQ0AYIpNZAQBAWgHwOf0XM6AT2VwgPyOWMgAmAJADACyVJZgnAJPEGiAfMZApAJEIACiSJp4yAJQELGjTA3hZAABdTAlbTATkAA41lIwF5w4vAJwhQEwcp0IXANh8HIxCAtMpgAbOAeApAAEkNAKUSEwqnaUAyQAg0TQFtwbQDQAtApkAKS7RAAZ3EgDgBSE1nGFDAwQkfEOkHAYR2QAAJQDgASU0lS0AnQAtA9ChQiwAnRnYGeAPLw6EBdEDKTOZAEWZAwAkNZ1sQ30ArIAAHQrYACkJ0Qdk4HAdC2mdAAFdMJkAiRkMAExDJAoEZB0xn6cB5QAjAMwXYUAJGwopAC6ZANMZADKcIA0sEAepVEAcQAAythwgLo/RKQCZEDEomlIeJwCbWxwQKwDQfADnIJgjnjYYMIgI6zCQIgAVAystQpwJF9BX5x4AK1IhHB0JjQDQR+cCqyCQGAGLGEkslWkAGDGRACEKAJMIATGc4wL1BV0AAC0m0WQeJQA8AjX40QwAIQhXKBydAAAUhxR7FGs0ThAtCMQAC+i5AAAoqp8Ed4QAA6wAAFSzAAPQBJfiAAP4dRgDAuMEpxSrPDQ/CCVcVUAII8AqygDRLJnaSAgYKkWQEAUukNkABSYgBRQlkNgABScABQFogBAJLZDXSCmRCoAEbyiQBABgHkEAQkFBMJEBICMAADWQA0A8IDQUlGBDF8PPCBkykAArkhAAKJwAKwAK0QEmJkB3QgB3QTSZih5VQgBVQX1AZwgH4ABnCDCZzht1QgB1QSYANZkOQAQAKwHQNwbFNZkBT0AALQLQugdPSI0JxSDAFnva0cgAHSqaLZk1nQwAGKJirAISGQAAHfnRACssnTQInBLRJwWlUGKQKGIzDgMJCdtAaRsAmYhCAdElmNAAYieYEGNQYyYQmJBjEB1A0aAeBEJCQkFQBgkAIiUvkw+oMAQHBQcHBQBXHAIqAdgAJQAB4CSdLDUAKwAH0R+ZaUMwniBxGBTnACYb4DsAAAAmAio1nwAA2DcA4R5MHqECQTSceUAIBxUvFZsM0CA9JgKDJhDLAKoYAOByAJECAC6aVhi5ADKaAFZQwh8GKiydAMXRLZg8MC2QCCuaPDIQ2QDQWTHngwH7GZWz+oIPuQGCSBQYgkgRAAMAEBg1kIFIExgAgUgykhIYDyWCGl03AOAZBQel+4AJ5W0cQC320RAAJCglDXANdEkAHGQe+tEAJR0CYHZIEGA1KukDINF0DL0DKBHZcwBIFpkOGFUgBAICck9tHCALNQYA3zCAthy9QvcE0XGw8LwHr0cAAiABAFOqUAspQwAp+tEkmy4zZQBIwWgAaCiQ/wAgXDAekAUgGgiQwAEOBVsskBMQkCuRAy+YANAIAGiDQs/aACswAJMq1AwiWkNLAGiZGAh6gABZQEwAAnqkAABZBwBofGkonnZptIAOjQDwxPyaWFMAHwMk5EOjQgEA0gDwvPw+AAPAAYMQCU9oAipAtCAQvBAnu/xhaEkAQgDwufxDSARCaBMTR2gALx6BoyD8eE+DnvwjkcgAHSKQG5LQHQyAAdEply+UMpg0AElAWBcoAd0AAPCO/DSS0AC5AGgLGAIinl4jAABkaDOWtEIZCtkIXhkPiQgAaQAA2I/hCwAzmS4Ak1lDSQDmaCcAkXEYQwAtkSoAk89aKUkPQCkIS59CAwuIBOAcAAB64SdJyRnwBTmfQjWXAeskAesAJIkApAAymx8AaDwZJGlkaWEAXGUpPdBpKS8AnADQYuEaSxwAACQ0NZmhQhAAlADRJOGFISNl4RgTE5uooAADiDOrqhwL/Av37AAD6AADqEDMM9+YzQAAeM4gAAAb++gBAQCsAQIBAJz/nP8cU0CuDDf/BQAAGCckNQgYi38CPDP9SQA1mopCL5wH0AC5IYkAikID0BD7SYoEZRvhYWkA+UsaAEcykUJBKQLBFOEaAHkACwQA0w/hGwO1BiEQyUOIGRnaCOEoAJkJaMkdiEIAAtsC4SOZMwifCxEi0kMAK9r54AThEGjSHQAL2/Pg5gBKMpuaGMkdUQCAwB0QgORIGAAYACIBIRAjEwBDCTLCVBoBggAYJJsfM9QYTgAnJ3RbHPrTAQIiACPJBwgLAeyoBtHZBCczCfcmkAAAAi2Q8CAAJyoCkAYAOgA4BeUIAEA0ACqZDEAEAEMJICBDAyoxAJYulwbSNyMzAJkLVAIqCtAlACFM4AYqCNI1gCARBSpE0TQhQwDgNSFB4BgqEgjSEwAmB/U0ISUAkwYrNZECtAigCosyACknkwtUCAAqBtInmzWZLCDgHAA/IyMi4BMAKgjYJZgEKBAA0DMhEeAgKgUA0icjF+AXKgoA0SebFeAkKgkAmxDTSyoG2SUAIwzgMiEA4DcAISebDeARACYAmxlABSkB0CwIIwDgKyCHGSoLwCYdBGkZNZGBchcAACQ/KiQoLxDAG/MAFx4AwXItIyAoLxEBANMxAAEBcxcqAtM1ngAJgABVNZ4oLwDTCwAAQ3MRAAg5AwQpANIhJhARNAAAhHMunxA3MZ4BED5SHFAqNQ8vALUhHZGKTzOcADxANZliKRSWEAHQAwCZBiExkQABADlALZ8qngS+GSGWIgz/FZQAI5wznqQZF5QAHAAtNBKUhB5AJgAJTzQglFMzAB+TQx4ZkwMfARiTQxwlk3YCrAB2Sx9bNZu7QgAM0KQd0h6ELAH20S+cKZ80CpkgeHgGq9JQ5uTiIBGWBOUpDZYE0AAhmYkeDohqSQgOQGhJCLN4THkACpQMeRyUyXgAIZEumSWcjEIABtohAGEALZwAZFpgSQxADZQAYSR0QGIhWUAAIUNMQkxBD5QBACkB0QokCgAHARqcJZQB0BwABYAQCwDQIZzBGxwAkR6Zi0IY0QgglLECywcjIZMzIACOAtsz3K0hSSAAiwLHYdBLSIMCQiaZANCpC8UlAJADICGQGZguAOAhlEZJi0JJKNBTCyGLADEn0D1AKwL10JXgQUmOAEIC0DMAZC4FANEEIxmZHJEhIJMlAFc8KyaZAiDQBwe3hOAHK3kA0CSZLjF44DeUAF0pnxAZNQAJd9FACQBfGJgckHLgAQ6YPTANmYEAHRAB0QYAFSaZMwAULUiGAFstACli0QEOmH0wKpMFALMAKpuDQiGYJZAoWNAQoVUAOUcwMSgAhgCVHg1LJZAfAOAnmSqbyRgUAJtZGAkdAiQIAJshkwcZLpufAEIW2g+IEksfAkAem9scnwbPIwAdIZM1m4kcZAAcBSzt0Y3nBYAg7RyQKZ8p4LWDA/81m4Pn+QAHGBPIFCsUR6jQBCf/AABq+ggDFCfDAB+/AAPlqgADxQADGwAT/QAH4YAAAySZLDEIGBywAUUlBesQ0zWYH5tgmAB5EKcOmBswhqgESRwAFSAAFRGYJWCeEA0GStXt5oZCoAVvIAURICaRSRwQLpuZBCHi5rQeADOZjEIA3cfhAA+ZCEMA0cPhQTAHhSfUG5gmBHOEGjkFI9tDACvatgDhBiHLQwEhAAQnF56eQiOz2zsAAD4AKJ8/aP8gHbgAITEAGUMAANC25iWeF5iAAxsomUloiQSjAdUI25jhDwBVAdGwABoA4AAgU6kJIFwgBpsC0CWW0gBIc+ETmgcqAADdhuHQSYpcUwCpIJIKVAAiHiCYNQG7JZYzkgE40BADfQ3bAkVAAEkAAC2aVxgtlzgAWsVJCEAA8MgA/y6QL5gAaEQAQwEmMBtAADggWr8AF79PPGgAIPC6DtcHGSWYwCAeLwUvQUMRlnBCGgi6mQhatgAjtiBJDAAjqP81mRAAmpFCBNAAAgAgGbIE8QHgskg4ARgHkD4AICEUdQisSjOfDCGRAeACFyAnkDWcEMkFAJEZkQHRGSAZApAumAACMgEllQQgwAAPmwhX0TAAIwWTokvLGASIIAUQk6EABQiTCRAYKpEXrxmZS0MAFJMwGA2QBZgAAwANMwKTQB0AAJCIHQGQyBwAA5AIHwaQEGgQMpCVAIcfkCWYAAABCplAGoEeEBeREwxZE5EHIQAYkQkCHJHwJgA5AB2aKpubXASMSpRCLgxHqyIAkgCUQgnQCgAAM5MYmxpAM5sABioC0QiaE3gAB+ADKQXY9yIQekAqBgsRmybgBDOTJ5saBiEU2gAAIi2SmUIX0iKaHglBmhrSEA8SAZqUQmXRCgAwRRIR0QQAQyjgMA8FACoD0GgiAuAHApoE4DgiDQBPAAAjLZMTeGIsFwHRJyMUmlIYJ7EA0CUkAC8A0CMAAFRCVEEtmQwAQxmZJ5EL0SQBIy6ZBykh0hANEQTgFwF1AdsQAF0QM5M6DMMaQPAkADRAFEMfmxoZAC2WPgATnzOZANFVNwAtniciARpVED4QNy4BAwBQKTWcgdEs4AIGnKFCBtJQlQsC0CIj0+cZABMnAJTX0wObLpmZQEIWJcnnIyPH5wQzm67nAQLvApuKEHnH0xcgHwAgDcAC2lIHAdAMBiENACMFmhNDsOf2YkkKCwntCQFyAN0DECsTnBYdAdAhAAAQMSCcHBkxVQAknB80JwAQN0ACCkUQIQHgDyEQeUABBJcPADGZIMkbDIshQRoXGQA5dGQc69MQMgBbHAQr29HqSAApnzKaAwAQWAFBHNFQDJkmBE8AwAAQGOVKgVIAgBgPmcFxIJkAgXElmUFxIZkAAXEVmUGAL5wQE+UwDJMrmf/3IBv7GXMH0SJoUhBCBuATWToA//cASPsomhJoSWgC//dD+8BGGH9I6AiTFEMYm54Ie98EACsALwAHjwADTgADFGtAowRHsEwliFAkALyDJARmGa5MACdorkw+USyfADtgemAJEXprAIoa0xdaQNIaAAARBSoG2LprQIJADwYqEtN5YxC4Y6QKqQgYK5kAAPAr/Z9IAGhAoRM1IQkC0DEAAPAi/ZlIBYi9AGGXSEAZQBwAAPAh/QARuGAoAAAA8Bz9KCELACIAEfhgOmF5AmH5i4xKkAo1BQggwAEpCGMDAn8AIEABKJAuIMAAQy4wMZD/MzIAk0gc+IOMSCAAGIxLGUA1kQkAASMARBgVaH8ASC4YiUlYWDAAk1kYSWiIQi8AlQXRJ2hlaKAAaDSQ4Ggv4LEAi1ApgkgA0IIASDWaUgBSHFEAGsoXCwBTQJoEGkJDEgsVC1JCAC6StWjwaDOQAFBDgBIvGvgXADkAQUAIGgDwEO/+NAPRRUOoEgEzmUUY6BcpQBcA4/4nYGVgNJkAoWDgYBjOsYoALpExaTeUNpMAOZUIPgAtMZoAANQqmj2SOJcgAC8wCzORPJIAAC0QtAS8ANRiAELSCDKZCkA7AJBCQ9ISAC0AAtoQAE9NLAWnEAgAP5AACGsBvC8DnQDUWELAACcJVwCaOpJQQ8QSRiJIAwAjIgBNDHsAQC8O/9oiAD6ScgBpQJIrmooYEwAEmw88JFxDMACfOxlJSVwYMwBpTJRISWwYSwCUACFKkTSRSQCREgstnJRDSACUQ0lHkUNJRgCRNZ7yCCmcYgBDdAekDhRDOgAZP0lSGEWSPwBJahhEkpUi0gIAqhhDki0ADUIQkkGTHJksnwLQQTgAexPgLptQAumBDJLgKiAzmXIBU0DSAUsQCkkKQBjEAbMAsygYLgIDLkkAUpE0nVGVUJUAU6lPkU6RTZAANqgB8HP9cABAFQVrIBhGmYkKQSYC7/mLuIuBCMEAFEgAiJEoCkoEANIJ5xEAC58oAADZBOf/94j5QBEB9f2DQWgBYAAA8A36GkgBIQIBcP/3fPkS16yDC2v/PwAAYgALG5dw5BuTABMMAgAGAAAaBGAwN08bk+AAG5EEkAAAYWB7txHghQMj//9/RwMHrAujIKi8ABPmAwLQKhoAAGkATxNH7AADECS1GQLbGUkGwdEYEEwgaAa/0AHwdhH6FkgRHR/RFQAdUBUAHRoHe4EBASABgAYTShJ4AASLQBIAB/8qB9AiaFAACqMPAA0SBhIWCAXUAogL7dEDIQMJBgmIAYANQw3RAMBGUDUAA1k4KAADENtUAAP0MAACA8llBQheAAvgAKsDAr96AwJwALUcSEJoHEkLAACAMwAkmkIsCNECaIoAl8BoGIkAgSXRFyCTFdAQmwAWTgIoC9MWTZETczH4BqvRiDUQC0krAAsQ0AFn8CYACRAL0Q8QMwYAFgYm1A4ACQIoDd8tLyAAAHC8ArwIR/CgAIdJAIcpagUInAAPAAOoDgADZQB2Bwh98QYINRD2BwgQl/qtAwJEMADDgLUGAFcM+ABABwAPtCHBQAQDIAhAgCBFwEYI2cYFCBDnBUlKAoiCQ0qACgAFCiKAigAFioBwABccATEAAwMhSQIczRAIAAIAzwDcCAAAcEcA+v//8LUQiLACDtsDAD4zACYwAJBFIMEAIWRMDMORA5MgAPEADNHniBgAJjAAh0IH2AWS4HgBJnlGQ/IZOQxBQAULESAqANGQ4AAMNOnnn0IG0QAnLgDTJyYBmgCgMgSRD+B1GAABm5gzACAElUCdCP2Y4ACbPzNAmgjVBLwDmwDZGpDgoAHvED0CCT0LANBRAUhKiRjyBAAM3wObMFkEmQDS0XzgB5I4L0CAA78A2Dggn0IBAJoA0AIAPiGLEBPRPQIfPUlAWgEAKA3RUQE8AA0AQBg2SxlDOksAwBi6GpIZUgEgkggQT2B4QAChAHiJAQgYNUqBAFo1TSlAuUItANGAGGF5CQMHgA3ZB5HieHceQIAJb7tBACoa0AAALhjQBpYhAAAAJS4AB5qSGUIAU7sbWh6TQXQAHMp4lEIE0q0AHLdCELRAvPAA0QaeNhsHnS0AGQeVDABAMACBBoUEmQObcedAwSCdIAbXBdBu5wKACNECtCC8FNEQoAClEBXNewApCNAAAZmNQgXRAYiACanRASEIShFwAAGZaRpKHpFBAQFzASAIsPAh4QAAIPnntAQCAg0AgAAGEz8Sx8oDe5ETmwD5A4n4AAYWkwCwtRNLGmicbQglAAAsBPs1ACwQAdwsA6IQPNttABWILQQtFC0BAGQZeDQEYBgAUgAHTRAAsQHcADjgABA7AiAQXgABARgYeDAIYLBDNwAIUAAD8LWhsEHeBkXeSCUY3gC7BN5JRhjeAL8PkACAIAEhE5FJAgAqABGACDJAHgD70SCoH6n/9xC8/9cBnz8oA9lgIQC/EEkJldRJYQAYCJFEIRSRSCBD0gA9KSESkUEAVh+aURgOkUEAjDJoEJZzaJsAClkYDZEAjJEICsdKCAgdCBoMAJAAJMdOC5QTAJ0kIGBDgV3JAQcA0YLgUXgLTQDRfuAwGAB5PwAoetgUmUhDvQBJQRg+IAhcQAAHctQSmBaRCgBWASAAIRWSACAqARtF2gsAEZEAKCIWn79cegkoByoRlSAWOdMaAEgfC3sVnQKh2xGYIAAqEaMA0QEAAAApTdEKlxaeMACMDJlAGAAEBwAUEJiCaMFoOAAAUEMNmxWdWwAZDp3rGnWMDgAAWxkbBBsUDQAAXUMoGIESnQBNSBkAHQk1qABCA9ITnZVKmABOKuB3Q1pD0AAbgBKqJWhDEQCRBt8HAHg47wAhyUOIQpBOAYAAJRjgB5V4NxAAmICLeEPwIQYA3w+ZCXgAKRMInQHQCC7PQAB+AEoSaBAYh0qACFoIGBELswXZfwhKZBwQAeNy50wB5xWYQUIQMAAtgAHHDiADlwKREQCZHCkA3BwhBACRAZAAAgaQCAECVTAHnSkAEHsBwA84GEAQBgDVCAaQJiAIZV4QmgARaVJpBZIIGABoQwSZSgiAGAAG3wUABpgHl0A5ADEFmUkAahgBFRooAOA4ZQQ5AqbTBJIKmBTVBQiQACELAtcGkQKAA58g0ACVC5rQAAAImQkYEZ9dAEgHQBAAQh5TAAAXretau0IQINlAAAkrUgMgCwQAHYgdgQ3OHAAAKPnRCDkAKgSAAD3p0QaYAJ0WAJkJiP8ikUMVAJtbAOsYE0BZABgDJzoCCkPBBAAJnWpSAEGqEQCbE1IFmEAAAwCaEBhFShBAFQCXugMWn3uIEwBAYgLSGBAYaQIYSIC4iD8AGQEAIpICgBiIgGAAASsYeIgGmdkAgQea2oPZgsBBBBBvANVQQgsK6wALkdiAfyoTnYAA0d1U5wSdQEIAEZAWn7iIgAUQQAwvAlM4jS5KAZBCI9G4aC0ABwAf0SogP1wKlyAVmADdmIBpAAQAgA8oShBch0IREtEKDMcC0gABUQAH4CsgFpoQXEEVB7UiSQhcEQRDAMlowAAJWNqAAKAAC0sbaBgYAB1KgVBgABgYRAEBXWkaGgexGBkAGkkCmkJUFZkQCQMRAAcGShOdCQznwEYT49AmOm/BF5cXc3xwAwLIABMAPAYCAjhuAwIN4f7//xdbF5P/ArwQ//MAAAABBvjwhAezMzoIUBfD7QMRAqg7AiIvAAAD9wAAiQgD0AAiBADASR780XBHcAC1/yYGQAQKIIIGxQ76BQBgClcKAPpAG3BDABJAQBk2rcBG8LWDsIAIJ5FLBgKQQEIAAJAAJf8nHUwAHk4oABoAUYgEoUIw0REEyQfRAAAtBNBpaFRoAIxCFkwA2RUAANJomkIG2bJCAATYeR4ALwK0EIC85wAjGdBqaAACnCEAQDGKQgAT06kYAZgAmgCIUogYhWBEYAAISUGA6mjCYECaCZ+QYOhgEDAAaWgJGxA5aWBIA0UTo6MA578BAgDwtYGwAJEBAIAL9zsBJGAGg0IAENAkAhNNE04ABwB6iKpCG9EAACwZ0P9oh0IAFtm3QhTYZB4An0Ly0RqIACpADg3JDjoSiAhLEJpCCA2NDDoSaCAAmwah0QVKAPASC/gBRL3ARlBrHQgqAAgQIQcKSQgAYApJAYCFHIEAJAAmASDHBWAICDhDIQMvqFO2ARxkHP4u9tEwPWhsHC8Bl5IBbwjJCCTAUgUncEcwtSAjAJwaBCPdQwAjAB8mbR0HAO9AADdAZ0MAmelAADFAUUPJGRAxAEkJqUALQwotDO/TGAAQj1GHm7AAaEkPaDsYNSEIygCcXBXtwuAEAJBkSDkYZEg+ABgIaEQcCJBzIigQBM0F2zAHKwEA0AMlAOAJJQEilpgPdw1gCANDOwAYGIkJlzgYgQBcCDMGk4xCKoAHEQAlBXAImIAAAFRJCWgIGFMASUNYRVAAKx0A0FJICZkPGFEASAoYCpPYBxAA0H8gwUNQGIAAI8ZctEIB0YAAMAWAeBjDXJyAQAuJHPDRgDeAADIKm1sI5tEEAJ0GmAWAB5gEAHBCSQAmjUIBQNwCfuABIAmfgCAAOgTXAGnCaOsAAI1CA5QB3TsISBsYWA2zCZAIgA/1OBi1IckAQAQYCpADIAJxBggokEsMywcGeQaQAAAgBZAwT3AACQCaEVoQGAOJGAgEQhgmBp8HnAUAGUgBOEAInCAAQ1kBOUAhQwsAqwDwTviwAQaCA4/xBwkPCgZ1CAAYBZkLqlNYAwJgUhhSaEICXwgAMUAp9dF2HAQALtTRBJgNKAoGnwOcGNECkwE9FADRASABAgQiAgIjPngMLgQBVQcg2AEABQTQAy4IgBYx0AKdPXB/HAFJHu7RIAAbYae8E7OoCv8TsxPHGz/o8aA7S38LGwDs///gCH8AACgh04ewBACTFgAFACVPPCBoCA57DP8AAgAQGZUhC1AZAC4DAJABkAnQHkgHIGgwABv+/gACwAAZGk8AGQGQBACYASgr26gCOYgBsRdJQg9R8CD4ACUCkAQAHgAQAC4DmQDTAZkFAJQgAAKcIEAMCBgGkhEDradcOAQAKEAIKB0ZANAAOAAIcEAxUhwEECry0QYIuQWcIBA8AQmYhkLe0WAHQwUgy4wAAD8hAAFAQgYB1UAiAFEaSQADSlFeiAYL1UlCGk9+8AMAArC1ICgC2g8AIMADPOBBDQgA0BohAgBJHFAICJINAQdx+dEAQOAAEQwG0QkfAhABAAsVi/nQAOAAAgAQDQbRSR4MUADSDCAnABMQAAAPShNoRAslAACAPWoAmlp/LYAJIyPbAwPgZAAAGxn+OxuICEwAIEDTGkNDWAsAEBqAAwApAdQAyEAB4ElCiEBosCGBI3sfBNK1jbAABwALkQDwPPsAAwCMSIUcHUAAi0gCaItIAQAEczGLTI0D/yEAAEgxFgASaFJpEIpCQACBRNCGTiCRGReJDJcIkhAA0BdoOWmhQjEE0DwANwAJPfDJAPsAKHPQe0iFAEILnnTYACBzgAfFekgQGAGICQAEDRR5G8oXUQBAjhoCIgMuAgCSJNiAXguZDAAaASwf2wYsHQDaA5MHmP/3HAD+BwADLgDQrgTgAC8LngsT0Ocg4WYAlbHgC5gGAChm3CAg//cKgAAjauBFMP/3BQD+LyEPAmPgYiBICAb7AGgBKAAC2pvgYEkUAc1jABgDIQqRiQIDAZIRQASRACQVowDJQwaRHl0dGQAKmclDal45AAi/GgmXCrXSBpkAaV4LnwWRzxsADJlteK9CB9IQbR6vCU8a4QSdgA850CbhQB4INIQarYC83tEQlwiaQGgA2wAlC540AFRRA7c6CoYgA7VAaSA7SQPN2CkAAuAAP0lpGCYxDJ8AiQBAXAiZiVwAACkR0IAoFtFJKAKrqP0FieEIAFsQYOcIANOg/TRPAIQ3B0MLnm/hEIQoBCAjlv0TISAh4RBldBlhHDiCAV9n+gDwFwFjAwDQbRwDLfPRdAAZZx4BJQQmDEqYA0TwWAAdCAAdBALQfx5tHAQAHzWAACrwSUUYXDULQJ4RXW39KEOhGwCPAzzhASAhAAFBQAyaakAKAHMCLNAAAyzgACOdAFAZ60lAXAqQAIEeAylJ2BAAAMBGeUQJeUkAAY9EATkoMgEAqQBL/QchTwIb4XD9CyIS/xOzJEwtCLQTz6wCvh7H8AADWv0M//98Hg7jA2QBLAQC2AMhiQKloQMABSKSA1EaCBgA+uAZBYkPzU8CANAH4XEtEt8RGNEC4RATEAsL0MowT/sgIRANBNCWLQAA0ZfghyCW4AAXaHhpxEygQhEz0MQJeTDQwwAFADbREXkBKTPREL8hiQUzANHH4IADWiHBIpIAlUIALtADk7tKlUIAKtAAJLpKIwAABpQHmRUALohAsQAnz+CtHGQeAOYc99GSHVscAAkrBpzx0bJJAAedahgIIQMqAQDTPOELng4AS0CuAckKABYyAioADNgXMZngq0kABS090YhCO9BACwJ/Bikz2CgAADLgih0CKkvYEMkdiQIPhQMLnggGLkrcBbEZlkoAgFwAKETQ/yABfDAJmQgYQALLAAWbg0IK0ZFCAAGYCpAG0AmYAIAbQBxBQkFBCEgACpARqZj8uRUDAUMQPYUAPQoC3QIHAg9DdOYRgYoh/FwAkwOTiEIbrwAe0AMjEQCZQwAUKSzQJCkq0BAcKTQFmQJA0RwRJ+CPAC1z/A8AozBD4AfXAL8f2BIxIDbgEGFn/AcALwhDOOB5Aq+b0KGAITkl0AMAZUhBABwDmhFAZUwiAAArMpFCUdEOECGM5xBRURwDmwAb4AOTAprSQwCRQhHSakm95wEBIxQAnEMtBpEAjEJC0OYsBNAAAixE0dEdA5sBMOAIIXDnyQAJBFJOJeADAIMBIAADQNgdB0P/IAA4QEAecygL2AAfIQ5AASGxQBCAAForzVlKg1gBC0ODUDgADUYvBAQrAdMEC/EBIQAHnQObP04JGwBFTAUpANvJHQAAKUTQDwIEKQALntLdPechAAQ7MY1CFQnwFOAARklRGAObNE4AO0zs5xUA6D0ADiESLRHT/CwAB502TADRJucABCoM0QchIucBHyIYACEAMwlpAADQXOceIlrnAgedF+cnSQAP3AAAI5kAeRgJaRBJaSMJCQLdLksA0hgmMpIAiVwAAikDmx1OBtECDJgLnjAYBFVAAUkd/OYJkAoGcQQN0RgAHAOJRfkDFU4jABtME4sTyQCx+w8hquUPSAFAHBhADigPAe8AoEIE0AEAE0hAgQB7X+UYAAhJAQhACUkJMYgADwBX5QEgi+XmLSULngKh5ksK76QKy/UTbxNjE28TV/IDY/MAAwCoeQAAeR0AAAB0UC0INE4tCAXESy0IIwArAAObCvj8//8ThxwAE63yADcQR1dzGrc/Kgh3IwAA4EAjASRlAgBJGY0KANCMEgBkAIFrApQNGRDtWgMOBz8qANyADJeSFgAfPvcPAPYZdhCHagGQAMRqIDymG/MYAF1DApgIWmBDAEEbPwLGGf8pABDdAC4O1H8gAUAGAJoSBRANNQBGQzESASJSBACJGAGakGbRZgzuGTASWq8X3woAAQEABioK3E0IpwBNS8NcACsE0AAAaABpS0uYQgAf0EtIA2iLQgAN2URolEIK2QBTQ1sAgGjAGABLAMBaRUsGAAAeQJ5CD9E/TCAgaAAx8L74IWgkPUoVZ13QBG0CCABDWeAAIFfg/wAl2jUrAKYznghCUdk0DGk0TBwAXQAsS9HUHwYAlM8fNEwkaAQAlBxoI2gFl58AQgafAtJjaJ8AQjzTByoClQFBlgl/2gIlCuAQEwAD2gcpA9sEIwAC4AElAeADIwAdAAScACwk0AAjaAErIdsDLQAA0wWXZmgElQA0aKxCFdE0egCkAB5P5Fl3egC/AORZJGgDLYAaeQDTJR0taAYAlXVoBZ99GwYAn71CBJ0K01sAHgw2ACvi0QMGmADwW/gYXREdYQBpA5pSaZFC9iDQAQp9SWkIGAsISUBY8AJxECkCA5jr0AEg6QIbFYPBEhcVg0BQAAP/AftACAz/GCc1CAD2BP//ELUBBUUL0EAUAmHCCQQqAdkAE0vAGIAABCoEA9gAIgIBIRjgkA4XAA4BGRtomhhAEg73EFj8IgJAADg6Ux6aQfAjAANAEDtcHqNBABNASRwBQEhCO0hBDywgoRBrgAJfEIMQ8LUMCacBfgAgAAApGNBufgAuARXQr2jQHzEL/wAAKQDViRktfgBpQ0gAPhjgH4AfdcgXKEBAADAAGEkAQVoCSAhgQFofEFPwtZew/gD3wP0AKADR8hDh/EgabwDR7eEA+kgAiAAEABQAANXn4fhIBHgA+EgBeAgAIEMQANHhBtEQkBUgAMBDACkZ0RSUAAAj8knzTQIAABQyFZLyTwwAABWeqhlUgOQZALYcCC750+5KAIkYEDVbHA8rAPHREJnnShFwABScASENkckFABoi6EuZUAAsAAHR6EkA4OZJQOgEl1FaUCkB0ECABIVVIR4imVAAGYigKQfTGYgA4SkE2CYhACIAWlAiIVpQ3kmAAU2SCoDdSdmACJkf3UoQCd1M3gBKI2gbGJtaCwCAIDGAHPjRIABo2k6AGQchCQAGDZ0qAgeREgCSDN8wAAMhCACRCQIRka8CAQCXAp7xACJoUQAYC1oOkxGdKyBAqwQRNuELGBUAlrQAWYiJBM4ADjEBD5EPMU0CAFEZCVqAAIkRABkAIshLylAVAJ7DSMFMHOEgAAAJlQyTkxnCAElZXAAkE5EIICkNCu8hAAidLQADW10LkyE7GAAl7UOrQhCbAALTCwATmSAQH9gJIQAAKwAR0QsABwAD0K9MFZ6wSAD24AyZiYgKkAERmP8wCEAEBOMAQQAHm1kYBZEAOQBAKRXbDwAAQD+nTCOIn0IAEtP7COMYAiQAHFkGJVtZgCkAgLQCvO3TI0OAEAfp0T0AA+AAISUPDOEAJZBLET8EEJmWTAUBQ9wpMAHYBYQF3waVAC0AFJY10AORMQUBBJiDAgtDHwElgApHBQxAE53pCAAAkckGIUMZQwgGmxlDChcrGNAACpgTGIpMG1kAi0KDTBSeGNEAC5kTm1lDCQkIBJgJGAWNm5lCEA7YCw3TCpAOmgB9SBKbbOBuQwAzCRsYAZyjQgF3TAqYKNkRDBcAeU1LUQ+YQwAABiEZQ1IYc0gQE16ABvgB1BMAFAHgfwT/FQkVa1IDCZlqUhSZAeIBmQBzSolaE5pSAACJGv8iCkAMmQBJeAkCURgFmgARgF7gEhhlSAARUAAjFpMWqQBkSAFgBplJAQBjSooYQmBiSgCCYCEikgYLnABlAAqVqhgPkgABnSA9pgAuQACJGwCaFQJJGwBbSo0Y4QAOkQATmYkIWU4UmhCSAE0Em6IYklkAmhgCYEVgD5oAgmAOmpsYEpogrRgdVQyYAohFIkxGANkUnhMAm4kQGMAxEJERmQpDAAWdKoAKmVkYCAybWogQFxKa/wAyCkBxAhFDCCKakg4YaYA/BSGaCIgKQAYALaqAFQCecRwCkXYcEIALe77mApoPKgkA3CBokQAIGDEASUAYEDoAIQICwFIc/NM1I4stC00F0SEFrzIKKxbjAAAg/vdl/AAoABnQE0oQeAEoQBoC5yhgLUhoYEAYBZsVSUBaEwAAFCJCQyEggAYIEBioYARzcCBoAEIYQFqQgQTgACJIEJkBcADwFET4F01XXgRPugAVAARpAAdUAAMcBt8EANgABgIGwwoKRQANXAAEyATz1AADoBR7UAAPixsAAEEkFQAEfgAFJuMvAIALuAAARhsCAhCoD1wgAAPUACcAAAFABg5DhYAEAQaoYDsCkgAnnA8AA9agAEtdADcAhwAGsCC1HARZASkf0RsISYpoGwgBA9AJAGgaSpFCFtEBACGJBgMiEgYTAIgLgJKJioEVAEkJiBVKEYAFgAKtFEoQIxSIDIAD61seIDIAK/gB0QAkBHAQSBADEABoDwFx/vcx/wQOTShoQSALK/8SLGCwIPHARhDn9IAECilqBQjJZQVQCADTAxDX+HUDAuARBxDTEOt4R/3nAADAn+Uc/y/hARA3AAMQDwTwH+UEKDkAAwMA3hCAACBAAACpfsx+AO5+EH8zf3h/AP9/mnsQZy5bAadGAgQBAAUBAUGHAAONBAIAlwAHVZ4AE68AC7cAA8AAC1TIAAPWAAPeAAPmBBQJAPgAB/wAAzUFAAEAPQUCAEYFFQAATQADVwADaAATUPAABycBkPAIBwACgwwDAJYMABcQAAUAcBADAHUQEAAAeAALgBACAFWIAAuKAAOQAAOSAANVmAAToAADqAALqgADQLIAL7oQAQDkEYAIuhEFAA8SAAAAHhIBAIQGAAFVhwADrQADhQIBjQADQJUBwZYSAQKeEgAAAoUGAQTVBhQABNcAA+kAA9gGEAAF4AADNgcBBQBMCwAFiAYBBgDDBgIGLwcABwSKBgAIjgADPwsAAAjGBgEK6AYCAwoMBwELC1wLVRwAAyMPECUADygAC1QtAAM8AA9GAA8gCxAACyIAA0QLAQsApwYAIrkGAD0AuwYBPSkHBT0AJAsAPSYLAj0ENBcDPTwAA0UXEAA9RwADThcBPUFRAAdTFwI9WQAHAFsXBD1hFwY9UGsAF3AAE4EGBD4EkAYAPpgAA6QGEAI+8AADCgcAPgAFEwE+PwcAPwAvEwE/OBMAP5oCwgAnAAMJ8gAPtgBgDgADBUkAowKkAgClAqACoQKiAgCIApkCigINAwAOAw8DBQMGAwAHAxgDGQMaAwAIAwkDCgOjAgABBQUIrAIDBwAFCFsBAwYFAQRiAAIEBAAzAQUEBAiiAgIABb8CBQIGBAiXIBGaIAUgDAMQBbkCAQQEJAmbECMB6xBBAdKQECkBzhAjAZgCAggHBAieECMKlAINAgQFAQXpACOtACkQBAGEABcFCLwCIAQJAiYAkgEkAwC1BEYG1gdkCQDxCnwMBg6NDwASEZQSExSQFQAJF34Y7xldGwDGHCsejB/nIAA9Io4j2iQgJgBgJ5oozin7KgAhLEEtWi5sLwB2MHkxdDJoMwBTNDc1EjblNgCwN3E4KznbOQCCOiE7tjtCPADFPD89rz0VPgByPsU+Dz9PPwCFP7E/1D/sPwr7PwBAMRcLAAUMAAP1AvYC9wIgAAMhAyID/QL+AAL/Ah0DHgMfwEE1MUclAyYDJwMl1NQLXgB8AANxQAMAFBggJCgwNDgAAgEDAAAAEHAGAACCsERIAGgBkAJDSAAkBGAABWoAQ0mIQgLRQkgAQEkIYgElAJUASEgA8Jb4PEgAAHgAKBDRPUgAgI4PIQFADykACtFATjAA3DAAAPCH+ADwhvgQOUhIAAuB+OAHASC0gLwO0S4QVxCZiEIQDQfRACcAN0gHcAEgNkkACHAA8MD4L0hAbAAtavgEAClNEChwKQBjZPgAJgEucAAsENEoAA0AXfgBKAvRACQEIU1shyoAD1X4BAEgKHAfAAlQ+AAscAAvAJ0N0EQdAA1J+B4ABUb4QBkABUP4ACARSQEIYCwApOcOQH0BAdEA8JH4EwAdRDQgBTH4DwAFLvgEB0gGYAVgoRC8QIsAJ4X4NACH5wDARnSxAwJ4PQAAAzA1AAM5BwAACFk4AAPkMAAAA8UEAAilCAAACIFIBQiJggAFCGEZBwhpCQAeCP0FAAjMXgAAA3XxAwJlcwAACABHMEfwtQCDsBxPOIrABwAcTS7QOGgbTgCwQirRG0gEaAAALCbQByAABgABIQoCApAhAAABkgzfAPA1+AA4aLBCG9EgAAECmQGaDN8RAW8A/ygF0BBIIBgAJyHKAA9JDN9ADwALFSHJQw5KAEMY24oTgCAyAIkc+dEB4ADwABb4A7DwvAG8GABH/ACnELMpagVACBDD4KsDAuD0AP//oKcABgIEAAAAIAAABShHANTUeEf95wDAAJ/lHP8v4a21yADvgA9dt7APqdMDAALwTy3pAMCgAOE8sJzlT+CgAOMAkJzlBICcAOVJl6DhSIegAOEgcJzlJGCcAOUAAKDjTACMAOUwoJzlPyAJAOI/MAjiAyOCAOGCIIrgsADSAOEAAFDjYd7AAAr/QADiIFSgAOFAAFXjCUCgEAM0EABPRIHgPwBcAOIlVLDhSAoAAApMABMPAB+4AAAAOgAAUeNDgAATUCCc5QIwjADgCKCT5QAwkwDlAzWg4ZE6IwDgDzYD4iMCgCDhVAB3BaKK4AAAAFLjAjWgEyMAWtrnLDCc5QMAAFXhQCCcpQEAAFKhQBCMxUYA3sDqDgBS4S4AAACq8AUt6QIAUKDhADig4SMIj4jgXAAbIEigAOGBYIHgJmSGAuAmY6DhLADfBwB2oOEOoErgmiB2JwBfV+MAcKAAswIIV+Ni3sACqgIIWONsAAcJAQCg4UcYSOAQ/wAE4C3legAA6wAE4J3k/wAA4kA0ALsABILgBAAAgOAnKKDhJxQA4OHwEAHiARAA0OcBEEvkBwAAHuM4sEsCAeAAXuIFAABKBQAAXuEDAADaBnAAh+AnCFLh8v8A/wri///q8AUAvegAAF7jRwAAALoGAFfhBwACoLEGAKChEXcsggEzBRBR4CIANziAESsMgOIgBbDhAQEAoAOAAIIBgwHQ4ZEAAOAoARMAQASD4A4AUOFAFwEDwAMt6QFgwAEDAQeDIELggAcAnOgHdKDhCIQUoOGOQDeWADeZcAgh4JqAAW8XAeIADzcD4gMSgeEUIRnU4L8BQL/v/wr/ysADMK8bAK9MAACc5UYKUOMMwABzELsQAJy1FAAAnKUYEJy1HBAAnKUAcIewAGAAhqABkImwAYACiKAEAKCzAlOjVVAA22kA+1wA0ygASwAIAE4yHwCgI0AQAAuuAKAxABBl0uCDAvZaYAKnZAKnBAgAWeEVAj8HAAA56SI8oOH/JADC4wIkguMoQABj4gtaoOORVAA04ABAoLM/YADQ5QZmoOEGAABU4fH//yokVhDQ5wACgwBQwhUAASBC4gcAE+MAOCBCAgFAhOAUATBTIGPnEZNPvSLoHgMrPyAAAvMBoHLzMBLzU+MDAKBAEQAfEQxQLelEggF7D+Cg4RMALwwBUL3osADC4RA7QlgA2wWhkucBg+MFAABa44cB70gSM4ACyxQwnAWjMEYAABAwnBWjMEcAEAEAU+EBClMBo37//7oFChBfEAAqWAFbHACQ5VQKAdN4ADsGACMHAABTsXX//6oCIECMArOS5QgQkuUhAAUDMwMg4AwC/wAJDEAACAxAEMATlwFnswEEUOMPBAagow8GA58HigjgPxDQAH9R42S0AE8eAAcTQwMTQzCMKMVgAuNkAm8BEEoo4HgAG1sBL4MQgwHgIRSB4CETEWMEy+MOLIIAg6roBGCgjOVTAScA') }],
+  ['BPGE 1.0', { installer: unpack('MAAt6TQwj+IYwJ/lD02g4wRQk+QEUIzkBEBU4vv//xowAL3oBPAf5QDEAQIAAAAAAAAAAAAAAAAAAAAAAAAAAPBILekAQKDhAADg40win+UAAITlrACg4wIDgOMAEJDlAgBR4RAA0AUAAFADAgAACgEAoOPwSL3oHv8v4SBSn+UgEp/lEACV5QEAUOEzAAAaFAKf5RDIleUQEKDjAhSB4wAwkOUcIJXlAQBc4e///zoAEp/lAQBc4ez//4oDABzj6v//GpsfoOMRG4HjAQBT4eb//4oYYJXlAwAT4wMAVgHi//8aAQBT4UAAABoEAJDlxBGf5QEAUOEAAFID2///GrhBn+WEAKDjABCg4wEDgOOEEYDlfBGA5boVwOG+FMDhshTA4bYTwOGwEMDhAQOg44AQoOOwEMDhDACg4QQQoOEAABHvGACM4nQRn+UBCYDiAAAR7w/goOEU/y/h/v//6kQBn+UAEKDjoyCg42vAoOOjLILjRsyM4wAQgOUEEIDlKAGf5RAYheUAEJDl/w6g4xsKgOP+ZIHiAABW4bP//4oDYBHiAmCBA7Bg1gECAFYBrv//GgQwkeUBYEXgBgBT4ar//4qwMNHhAABT4wIAABoEMJHlDABT4SUAAIoMMJHlAQBT4QMQoOHp//+Kn///6gFgQuImYqDhPgBW45v//4oDYBLimf//GgPgguABAF7hlv//iiJxoOEBYKDjIFCF4iMxoOEBAFfjImGggQQgkOUEcJXkgiJi4AFgVuIDcYznAiCH4AEwg+L4//8aBCCA5QDggOVgAJ/lAABS4Q4AoOEBAOATAQBe4Q4AoBEAAITlfv//6jgQn+WbD6DjEQuA4w/goOER/y/hEAiF5QAAoOMQGJXlAABR4wAAhBVz///qQlBHRfC/AQIE8B/lBMgBAjgKAAOdKwAIlHkBAtoPHop0sQMCgPkDAg=='), image: unpack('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') }],
+]);
+
+return {cameras};
+})();
+// sender/camera.js
+const mod8=(()=>{
+// GB-Link transport, with a temporary FireRed/LeafGreen camera session.
+// No card, save, news storage, toss prompt or save-on-success commands.
+const { LinkServer, CLI, CLIENT_SCRIPTS, MG_LINK, parseGameData, romId, clientScript }=mod7;
+const { cameras }=mod9;
+
+const STEP = 992; // header plus data fits four 252-byte parts
+const BATCH = 4;
+const packet = (offset, bytes, word = bytes.length) => {
+  const block = new Uint8Array(16 + bytes.length);
+  const fields = new DataView(block.buffer);
+  // Enter the installed ARM buffer handler in gDecompressionBuffer.
+  [0xe51ff004, 0x0201c400, offset, word].forEach((v,i) => fields.setUint32(4*i,v,true));
+  block.set(bytes,16);
+  return block;
+};
+
+class CameraServer extends LinkServer {
+  async transfer(id, packets) {
+    // LOAD_TOSS_RESPONSE sends the client's four-byte param. Here the
+    // receiver has set that word to the cumulative byte count.
+    const commands = packets.flatMap(() => [[CLI.RECV,id],[CLI.RUN_BUFFER_SCRIPT]]);
+    commands.push([CLI.LOAD_TOSS_RESPONSE],[CLI.SEND_LOADED],
+                  [CLI.RECV,MG_LINK.CLIENT_SCRIPT],[CLI.COPY_RECV]);
+    this.send(MG_LINK.CLIENT_SCRIPT,clientScript(commands));
+    for (const part of packets) this.send(id,part);
+    const reply = await this.receive(MG_LINK.RESPONSE);
+    return reply.length === 4 ? new DataView(reply.buffer,reply.byteOffset,4).getUint32(0,true) : -1;
+  }
+
+  async run() {
+    this.stage('checking');
+    this.send(MG_LINK.CLIENT_SCRIPT,CLIENT_SCRIPTS.sendGameData);
+    const game = parseGameData(await this.receive(MG_LINK.GAME_DATA));
+    this.stage('checked',game);
+    const target = game.valid && cameras.get(romId(game));
+    if (!target)
+      return this.end('unsupported', CLIENT_SCRIPTS.cantAccept, game);
+    const { installer, image } = target;
+    this.stage('reserving');
+    if (await this.transfer(MG_LINK.RAM_SCRIPT,[installer]) !== 0)
+      return this.end('no-room', CLIENT_SCRIPTS.nothingSent, game);
+
+    const total = image.length;
+    let done = 0;
+    this.stage('sending',{ done, total });
+    while (done < total) {
+      const batch = [];
+      while (batch.length < BATCH && done < total) {
+        const bytes = image.subarray(done,done+STEP);
+        batch.push(packet(done,bytes));
+        done += bytes.length;
+      }
+      const count = await this.transfer(MG_LINK.NEWS,batch);
+      if (count !== done) return this.end('mismatch', CLIENT_SCRIPTS.nothingSent, game);
+      this.stage('sending',{ done, total });
+    }
+    // The GBA sends the final receipt before handing over the display.
+    // No normal Mystery Gift completion or post-gift save runs on launch.
+    this.stage('launching');
+    this.send(MG_LINK.CLIENT_SCRIPT,clientScript([[CLI.RECV,MG_LINK.NEWS],
+      [CLI.SEND_READY_END],[CLI.RUN_BUFFER_SCRIPT],[CLI.RETURN,0]]));
+    this.send(MG_LINK.NEWS,packet(total,new Uint8Array(),0));
+    await this.receive(MG_LINK.READY_END);
+    return { outcome:'sent',game };
+  }
+}
+
+return {CameraServer};
+})();
+// sender/link/text.js
+const mod10=(()=>{
+// Gen 3 game text as characters: the international games' set, or the Japanese
+// games' kana and marks, their letters, digits and space read as the others'.
+
+const LATIN = ' ÀÁÂÇÈÉÊËÌ\0ÎÏÒÓÔŒÙÚÛÑßàá\0çèéêëì\0îïòóôœùúûñºª\0&+';             // from 0x00
+const COMMON = '0123456789!?.-\0…“”‘’♂♀¥,×/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz▶:ÄÖÜäöü';  // from 0xA1
+const KANA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'
+  + 'ぁぃぅぇぉゃゅょがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽっ'
+  + 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'
+  + 'ァィゥェォャュョガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポッ';                  // from 0x01
+const JAPANESE_COMMON = '0123456789！？。ー・‥『』「」♂♀円．×／ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  + 'abcdefghijklmnopqrstuvwxyz▶：ÄÖÜäöü';                                                    // from 0xA1
+
+// The text up to its terminator; codes with no character here are left out.
+function decodeGameText(bytes, japanese = false) {
+  let text = '';
+  for (const code of bytes) {
+    if (code === 0xff) break;
+    let char;
+    if (japanese) char = code === 0 ? ' ' : code <= KANA.length ? KANA[code - 1] : JAPANESE_COMMON[code - 0xa1];
+    else char = code < LATIN.length ? LATIN[code] : COMMON[code - 0xa1];
+    if (char && char !== '\0') text += char;
+  }
+  return text;
+}
+
+return {decodeGameText};
+})();
+// sender/link/wonder.js
+const mod5=(()=>{
+// Adapted for one English FireRed or LeafGreen camera transfer.
+// One Wonder Card distribution over a GB-Link in wireless mode: the group the
+// GBA finds under Mystery Gift -> Wireless Communication, the link-up a
+// librfu leader runs once a GBA has joined, then the Mystery Gift exchange.
+// Frames in and out, ticked once per GBA frame by the caller.
+
+const { CMD, Distributor, beaconData }=mod6;
+const { MysteryGiftError }=mod7;
+const { CameraServer }=mod8;
+const { decodeGameText }=mod10;
+
+// Frames to wait after the GBA's first linked frame before sending player ids,
+// so its player exchange task has reset its receive state.
+const LINK_SETTLE_TICKS = 10;
+// A GBA that is busy sending drops a block request; ask again after this long.
+const REQUEST_RETRY_TICKS = 90;
+const REQUEST_RETRIES = 3;
+// The GBA's standby round follows the player exchange within a frame or two;
+// its link code skips the round if it asks while still finishing its own
+// block, and then waits for the Mystery Gift exchange directly.
+const STANDBY_WAIT_TICKS = 180;
+// A linked GBA answers every parent frame, so this much silence means it is gone.
+const SILENCE_TICKS = 600;
+// After "ready to end" the GBA closes the link within a few frames.
+const CLOSE_TIMEOUT_TICKS = 600;
+const BLOCK_REQ_LINK_PLAYER = 0;
+const LINK_PLAYER_BLOCK_BYTES = 200;
+const GAME_FREAK = 'GameFreak inc.';
+
+const VERSIONS = { 1: 'Sapphire', 2: 'Ruby', 3: 'Emerald', 4: 'FireRed', 5: 'LeafGreen' };
+
+const LANGUAGE_JAPANESE = 1;
+
+function eventBeacons(event) {
+  return [beaconData(event)];
+}
+
+function decodeName(bytes, japanese = false) {
+  return decodeGameText(bytes, japanese).trim();
+}
+
+function put16(bytes, at, value) {
+  bytes[at] = value & 0xff;
+  bytes[at + 1] = (value >> 8) & 0xff;
+}
+
+function u16(bytes, at) {
+  return bytes[at] | (bytes[at + 1] << 8);
+}
+
+function magicAt(bytes, at) {
+  for (let i = 0; i < GAME_FREAK.length; i++) {
+    if (bytes[at + i] !== GAME_FREAK.charCodeAt(i)) return false;
+  }
+  return bytes[at + GAME_FREAK.length] === 0;
+}
+
+// struct LinkPlayerBlock: magic, struct LinkPlayer, magic.
+function linkPlayerBlock({ gnameBytes, unameBytes }) {
+  const b = new Uint8Array(LINK_PLAYER_BLOCK_BYTES);
+  for (let i = 0; i < GAME_FREAK.length; i++) {
+    b[i] = GAME_FREAK.charCodeAt(i);
+    b[44 + i] = GAME_FREAK.charCodeAt(i);
+  }
+  const compatibility = u16(gnameBytes, 0);
+  put16(b, 16, 0x4000 | ((compatibility >> 10) & 0xf));
+  put16(b, 18, 0x8000);
+  put16(b, 20, u16(gnameBytes, 2));
+  b.set(unameBytes.subarray(0, 8), 24);
+  b[32] = 0x11;
+  b[34] = 0x11;
+  put16(b, 42, compatibility & 0xf);
+  return b;
+}
+
+function readLinkPlayer(block) {
+  if (block.length < 60 || !magicAt(block, 0) || !magicAt(block, 44)) return null;
+  const version = block[16];
+  const japanese = u16(block, 42) === LANGUAGE_JAPANESE;
+  return {
+    version: VERSIONS[version] ?? null,
+    japanese,
+    name: decodeName(block.subarray(24, 32), japanese),
+  };
+}
+
+class WonderSession {
+  // send(frame): one RFU1 frame to the adapter.
+  constructor({ send, log = () => {} }) {
+    this.log = log;
+    this.distributor = new Distributor({ send, log });
+    this.event = null;
+    this.nextEvent = null;
+    this.running = false;
+    this.link = null;
+    this.decision = null;
+    this.onStatus = null;
+    this.onDecision = null;
+    this.onResult = null;
+    const d = this.distributor;
+    d.onConnect = () => this.connected();
+    d.onLinked = () => this.linked();
+    d.onBlockStart = () => { if (this.link) this.link.childSending = true; };
+    d.onBlock = (data) => this.childBlock(data);
+    d.onCommand = (words) => this.childCommand(words);
+    d.onClosed = () => this.closed();
+  }
+
+  status(stage, detail = {}) {
+    this.onStatus?.({ stage, event: this.link?.event ?? this.event, ...detail });
+  }
+
+  // The event whose card goes to the next GBA; a link in progress keeps its own.
+  setEvent(event) {
+    if (this.link) {
+      this.nextEvent = event;
+      return;
+    }
+    this.event = event;
+    if (this.running) this.distributor.open(eventBeacons(event));
+  }
+
+  start() {
+    if (!this.event) throw new Error('No event chosen.');
+    this.running = true;
+    this.distributor.open(eventBeacons(this.event));
+    this.status('open');
+  }
+
+  stop() {
+    this.running = false;
+    this.cancelDecision();
+    this.distributor.close();
+    this.link = null;
+  }
+
+  receive(frame) {
+    this.distributor.receive(frame);
+  }
+
+  tick() {
+    const link = this.link;
+    if (link?.stage === 'settling' && --link.settle <= 0) this.beginExchange();
+    else if (link?.stage === 'exchanging' && !link.childSending && !link.player) {
+      if (++link.sinceRequest >= REQUEST_RETRY_TICKS && link.retries < REQUEST_RETRIES) {
+        link.retries++;
+        link.sinceRequest = 0;
+        this.distributor.requestBlock(BLOCK_REQ_LINK_PLAYER);
+      }
+    } else if (link?.stage === 'exchanging' && link.player && ++link.sincePlayer > STANDBY_WAIT_TICKS) {
+      this.startServer();
+    }
+    if (link && (this.distributor.silentTicks > SILENCE_TICKS
+      || (link.stage === 'closing' && ++link.closingTicks > CLOSE_TIMEOUT_TICKS))) {
+      this.drop();
+      return;
+    }
+    this.distributor.tick();
+  }
+
+  // Ends a link the GBA stopped answering.
+  drop() {
+    const link = this.link;
+    this.cancelDecision();
+    link.server?.fail(new MysteryGiftError('The Game Boy Advance stopped answering.'));
+    this.finish(link.result ?? { outcome: 'lost', stage: link.stage, player: link.player });
+    this.distributor.close();
+    this.reopen();
+  }
+
+  // The page's answer to onDecision: true sends the card anyway.
+  decide(send) {
+    const decision = this.decision;
+    this.decision = null;
+    decision?.(Boolean(send));
+  }
+
+  cancelDecision() {
+    if (!this.decision) return;
+    this.decision(false);
+    this.decision = null;
+    this.onDecision?.(null);
+  }
+
+  connected() {
+    this.link = {
+      event: this.event,
+      stage: 'joining',
+      settle: 0,
+      sinceRequest: 0,
+      retries: 0,
+      childSending: false,
+      player: null,
+      sincePlayer: 0,
+      readyCount: 0,
+      server: null,
+      result: null,
+      closingTicks: 0,
+    };
+    this.status('joining');
+  }
+
+  linked() {
+    if (!this.link) return;
+    this.link.stage = 'settling';
+    this.link.settle = LINK_SETTLE_TICKS;
+  }
+
+  beginExchange() {
+    const link = this.link;
+    link.stage = 'exchanging';
+    link.sinceRequest = 0;
+    this.distributor.playerIds();
+    this.distributor.requestBlock(BLOCK_REQ_LINK_PLAYER);
+    this.distributor.sendBlock(linkPlayerBlock(link.event));
+  }
+
+  childBlock(data) {
+    const link = this.link;
+    if (!link) return;
+    if (link.server) {
+      link.server.block(data);
+      return;
+    }
+    if (link.stage !== 'exchanging' || link.player) return;
+    const player = readLinkPlayer(data);
+    if (!player) {
+      this.log('the Game Boy Advance sent an unreadable player block');
+      return;
+    }
+    link.player = player;
+    this.status('linked', { player });
+  }
+
+  childCommand(words) {
+    const link = this.link;
+    if (!link) return;
+    const op = words[0] & 0xff00;
+    if (op === CMD.READY_EXIT_STANDBY && link.player) {
+      // Answered every time: the GBA only asks again if the answer was lost.
+      this.distributor.standby(words[1]);
+      link.readyCount = (words[1] + 1) & 0xffff;
+      if (!link.server) this.startServer();
+    }
+  }
+
+  startServer() {
+    const link = this.link;
+    const server = new CameraServer({
+      link: this.distributor,
+      log: this.log,
+    });
+    link.server = server;
+    link.stage = 'gift';
+    server.onStage = (stage, detail) => this.status(stage, { player: link.player, detail });
+    server.run().then(
+      (result) => {
+        if (this.link !== link) return;
+        link.result = result;
+        link.stage = 'closing';
+        // A launched camera no longer services the retail connection.
+        if (result.outcome !== 'sent') this.distributor.closeLink(link.readyCount);
+        this.status('closing', { player: link.player, result });
+      },
+      (error) => {
+        if (this.link !== link) return;
+        const message = error instanceof MysteryGiftError ? error.message : 'The Mystery Gift exchange failed.';
+        this.log(message);
+        this.finish({ outcome: 'error', message });
+        this.distributor.close();
+        this.reopen();
+      },
+    );
+  }
+
+  ask(reasons, game) {
+    return new Promise((resolve) => {
+      this.decision = resolve;
+      this.onDecision?.({ reasons, game, event: this.link?.event ?? this.event });
+    });
+  }
+
+  closed() {
+    const link = this.link;
+    if (!link) return;
+    this.cancelDecision();
+    link.server?.fail(new MysteryGiftError('The Game Boy Advance left the link.'));
+    if (link.result) this.finish(link.result);
+    else this.finish({ outcome: 'lost', stage: link.stage, player: link.player });
+    this.reopen();
+  }
+
+  finish(result) {
+    const link = this.link;
+    this.link = null;
+    this.running = false; // One session per connection.
+    this.onResult?.({ event: link?.event ?? null, player: link?.player ?? null, ...result });
+  }
+
+  reopen() {
+    if (this.nextEvent) {
+      this.event = this.nextEvent;
+      this.nextEvent = null;
+    }
+    if (!this.running) return;
+    this.distributor.open(eventBeacons(this.event));
+    this.status('open');
+  }
+}
+
+return {eventBeacons,decodeName,linkPlayerBlock,readLinkPlayer,WonderSession};
+})();
+// sender/link/distribution.js
+const mod1=(()=>{
+// Runs a distribution: switches the GB-Link to wireless adapter mode, ticks the
+// WonderSession at the GBA frame rate and passes its frames to the adapter.
+
+const { COMMAND, STATUS, openGbLink }=mod2;
+const { Rfu1Reader }=mod3;
+const { startTicker }=mod4;
+const { WonderSession }=mod5;
+
+const MIN_FIRMWARE = [3, 0, 0];
+
+const MODE_WIRELESS_ADAPTER = 0x07;
+const LINK_PACKET_BYTES = 64;
+// Adapter reports, twice a second: 0x0e is the start-up stage (2 or more once
+// the GBA passed its adapter check), 0x1d counts the game's adapter resets
+// (8-bit, wrapping).
+const REPORT_STAGE = 0x0e;
+const REPORT_EVENTS = 0x1d;
+const STAGE_READY = 2;
+// A game that cannot reach the adapter resets it several times a second.
+const RESET_WINDOW_MS = 10_000;
+const RESET_LOOP_COUNT = 30;
+
+class FirmwareError extends Error {
+  constructor(version) {
+    super(version
+      ? `This page needs GB-Link firmware ${MIN_FIRMWARE.join('.')} or newer. The adapter has ${version}.`
+      : `This page needs GB-Link firmware ${MIN_FIRMWARE.join('.')} or newer.`);
+    this.version = version;
+  }
+}
+
+function atLeast(version, min) {
+  for (let i = 0; i < min.length; i++) {
+    if (version[i] !== min[i]) return version[i] > min[i];
+  }
+  return true;
+}
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+class Distribution {
+  constructor({ log = () => {} } = {}) {
+    this.log = log;
+    this.link = null;
+    this.session = null;
+    this.stopTicker = null;
+    this.reader = new Rfu1Reader();
+    this.firmware = null;
+    this.gbaReady = false;
+    this.resets = [];
+    this.resetLoop = false;
+    this.onStatus = null;
+    this.onDecision = null;
+    this.onResult = null;
+    this.onAdapter = null;
+    this.onDisconnect = null;
+  }
+
+  get connected() {
+    return this.link !== null;
+  }
+
+  async connect(event, onProgress = () => {}) {
+    onProgress('Waiting for the browser…');
+    const link = await openGbLink();
+    this.link = link;
+    link.onDisconnect = () => this.lost();
+    try {
+      onProgress('Checking the adapter…');
+      await link.sendCommand([COMMAND.CANCEL]);
+      await delay(300);
+      const info = await link.request([COMMAND.FIRMWARE_INFO]);
+      const version = info?.length >= 4 ? [info[1], info[2], info[3]] : null;
+      if (!version || !atLeast(version, MIN_FIRMWARE)) throw new FirmwareError(version?.join('.'));
+      this.firmware = version.join('.');
+      await link.sendCommand([COMMAND.SET_VOLTAGE_3V3]);
+
+      onProgress('Starting wireless adapter mode…');
+      link.onData = (payload) => this.data(payload);
+      link.onStatus = (code) => {
+        if (code === STATUS.LINK_CLOSED && this.session) this.lost();
+      };
+      const started = link.waitStatus(STATUS.AWAIT_MODE, 3000);
+      await link.sendCommand([COMMAND.SET_MODE, MODE_WIRELESS_ADAPTER, 0]);
+      if (!(await started)) {
+        throw new Error('The adapter did not start wireless adapter mode. Unplug it, plug it back in, and connect again.');
+      }
+
+      const session = new WonderSession({ send: (frame) => this.send(frame), log: this.log });
+      session.onStatus = (status) => this.onStatus?.(status);
+      session.onDecision = (request) => this.onDecision?.(request);
+      session.onResult = (result) => this.onResult?.(result);
+      session.setEvent(event);
+      this.session = session;
+      session.start();
+      this.stopTicker = startTicker(() => this.session?.tick());
+    } catch (error) {
+      await this.disconnect();
+      throw error;
+    }
+  }
+
+  setEvent(event) {
+    this.session?.setEvent(event);
+  }
+
+  decide(send) {
+    this.session?.decide(send);
+  }
+
+  send(frame) {
+    this.link?.sendData(frame).catch(() => {});
+  }
+
+  data(payload) {
+    if (payload.length === LINK_PACKET_BYTES) {
+      for (const frame of this.reader.push(payload)) this.session?.receive(frame);
+      return;
+    }
+    if (payload[0] === REPORT_STAGE && payload.length >= 4) {
+      const ready = payload[3] >= STAGE_READY;
+      if (ready !== this.gbaReady) {
+        this.gbaReady = ready;
+        this.onAdapter?.({ gbaReady: ready, resetLoop: this.resetLoop });
+      }
+    } else if (payload[0] === REPORT_EVENTS && payload.length >= 15) {
+      this.noteResets(payload[14]);
+    }
+  }
+
+  noteResets(count) {
+    const now = Date.now();
+    this.resets.push({ at: now, count });
+    while (this.resets.length > 1 && now - this.resets[0].at > RESET_WINDOW_MS) this.resets.shift();
+    const looping = ((count - this.resets[0].count) & 0xff) >= RESET_LOOP_COUNT;
+    if (looping === this.resetLoop) return;
+    this.resetLoop = looping;
+    this.onAdapter?.({ gbaReady: this.gbaReady, resetLoop: looping });
+  }
+
+  // The adapter was unplugged, or left wireless adapter mode on its own.
+  lost() {
+    const link = this.link;
+    if (!link) return;
+    this.shutdown();
+    this.link = null;
+    link.onDisconnect = null;
+    link.close().catch(() => {});
+    this.onDisconnect?.();
+  }
+
+  shutdown() {
+    this.stopTicker?.();
+    this.stopTicker = null;
+    this.session?.stop();
+    this.session = null;
+    this.reader = new Rfu1Reader();
+    this.gbaReady = false;
+    this.resets = [];
+    this.resetLoop = false;
+  }
+
+  async disconnect() {
+    const link = this.link;
+    if (!link) return;
+    this.shutdown();
+    this.link = null;
+    link.onDisconnect = null;
+    try {
+      await delay(50);
+      await link.sendCommand([COMMAND.CANCEL]);
+    } catch { }
+    await link.close();
+  }
+}
+
+return {MIN_FIRMWARE,FirmwareError,Distribution};
+})();
+// sender/events/rfu-identity.js
+const mod11=(()=>{
+const RFU_SERIAL_WONDER_DISTRIBUTOR = 0x7f7d;
+const RFU_GAME_NAME_LENGTH = 13;
+const RFU_USER_NAME_LENGTH = 8;
+
+const ACTIVITY_WONDER_CARD = 21;
+const LANGUAGE_ENGLISH = 2;
+const LANGUAGE_FRENCH = 3;
+const LANGUAGE_GERMAN = 5;
+const VERSION_EMERALD = 3;
+const VERSION_FIRERED = 4;
+const VERSION_LEAFGREEN = 5;
+
+function encodePokemonName(ascii, maxLen) {
+  const out = new Uint8Array(maxLen);
+  out.fill(0xff);
+  const s = String(ascii ?? '').toUpperCase();
+  let n = 0;
+  for (let i = 0; i < s.length && n < maxLen; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0x41 && c <= 0x5a) out[n++] = 0xbb + (c - 0x41);
+    else if (c >= 0x30 && c <= 0x39) out[n++] = 0xa1 + (c - 0x30);
+    else if (c === 0x20) out[n++] = 0x00;
+  }
+  if (n < maxLen) out[n] = 0xff;
+  return out;
+}
+
+function buildWonderDistributorGname({
+  trainerId = 0x1234,
+  activity = ACTIVITY_WONDER_CARD,
+  hasCard = true,
+  hasNews = false,
+  language = LANGUAGE_ENGLISH,
+  version = VERSION_EMERALD,
+} = {}) {
+  const g = new Uint8Array(RFU_GAME_NAME_LENGTH);
+  let compat = (language & 0xf)
+    | ((hasNews ? 1 : 0) << 4)
+    | ((hasCard ? 1 : 0) << 5)
+    | (0 << 6)
+    | (1 << 7)
+    | (1 << 8)
+    | (1 << 9)
+    | ((version & 0xf) << 10);
+  g[0] = compat & 0xff;
+  g[1] = (compat >> 8) & 0xff;
+  g[2] = trainerId & 0xff;
+  g[3] = (trainerId >> 8) & 0xff;
+  g[8] = 0;
+  g[9] = 0;
+  g[10] = (activity & 0x7f) | (0 << 7);
+  g[11] = 0;
+  g[12] = 0;
+  return g;
+}
+
+function buildWonderDistributorUname(name = 'DISTRIB') {
+  return encodePokemonName(name, RFU_USER_NAME_LENGTH);
+}
+
+function defaultWonderDistributorIdentity(version = VERSION_EMERALD) {
+  return {
+    serialNo: RFU_SERIAL_WONDER_DISTRIBUTOR,
+    mbootFlag: 0,
+    maxPlayers: 0,
+    gnameBytes: buildWonderDistributorGname({ version }),
+    unameBytes: buildWonderDistributorUname('DISTRIB'),
+  };
+}
+
+function frlgWonderDistributorIdentity() {
+  return defaultWonderDistributorIdentity(VERSION_FIRERED);
+}
+
+return {RFU_SERIAL_WONDER_DISTRIBUTOR,RFU_GAME_NAME_LENGTH,RFU_USER_NAME_LENGTH,ACTIVITY_WONDER_CARD,LANGUAGE_ENGLISH,LANGUAGE_FRENCH,LANGUAGE_GERMAN,VERSION_EMERALD,VERSION_FIRERED,VERSION_LEAFGREEN,encodePokemonName,buildWonderDistributorGname,buildWonderDistributorUname,defaultWonderDistributorIdentity,frlgWonderDistributorIdentity};
+})();
+// sender/app.js
+const mod0=(()=>{
+// Local, single-session control panel. No network access and no browser storage.
+const { Distribution }=mod1;
+const { isTransportAvailable }=mod2;
+const { defaultWonderDistributorIdentity }=mod11;
+const { romId }=mod7;
+const el = id => document.getElementById(id);
+function cartridge(game) {
+  const name = {BPRE:'FireRed',BPGE:'LeafGreen'}[game.gameCode];
+  return name && game.valid ? name+' 1.'+game.revision+' · '+game.gameCode : romId(game);
+}
+const log = msg => {
+  el('log').textContent += new Date().toLocaleTimeString()+'  '+msg+'\n';
+  el('log').scrollTop=el('log').scrollHeight;
+};
+const status = (title,note='',state='live') => {
+  el('title').textContent=title;
+  el('note').textContent=note;
+  el('panel').dataset.state=state;
+  log(title+(note?' · '+note:''));
+};
+function progress(value,label) {
+  el('bar').value=value;
+  el('percent').textContent=label;
+}
+const d = new Distribution({log});
+let finished=false, working=false, active=false, lastProgress, timer;
+const updateButtons=()=>{
+  el('connect').disabled=working||!isTransportAvailable();
+  el('connect').textContent=working?'Connecting…':active?'Disconnect GB-Link':'Connect GB-Link';
+  el('connect').classList.toggle('secondary',active);
+};
+const stopWatch=()=>{clearInterval(timer);timer=null;};
+function done(result) {
+  if(finished)return;
+  finished=true;
+  stopWatch();
+  const id=result.game?romId(result.game):'';
+  const failures={
+    'unsupported':'Cartridge reported '+id+'. Use English FireRed or LeafGreen 1.0 or 1.1.',
+    'no-room':'The game could not reserve the transfer buffer. Restart the GBA and try again.',
+    'mismatch':'The cartridge did not confirm the expected bytes. Restart the GBA and reconnect.',
+    'lost':'The GBA stopped responding. Check the cable, then restart the GBA and reconnect.',
+    'error':result.message || 'The exchange failed. Check the connection and retry.'
+  };
+  if(result.outcome==='sent') {
+    status('FPV transfer confirmed','Kanto 3D FPV sent to '+cartridge(result.game)+'. After the automatic restart, choose Continue. On the map, press R + SELECT to enter first person.','ok');
+    progress(100,'100%');
+  } else status('FPV transfer stopped',failures[result.outcome]||'Restart the GBA and reconnect.','bad');
+}
+d.onStatus=({stage,detail,result})=>{
+  if(finished)return;
+  lastProgress=Date.now();
+  if(stage==='open')status('Waiting for game','Choose Wireless Communication on the GBA.');
+  if(stage==='joining')status('GBA found','Opening a wireless session…');
+  if(stage==='linked'||stage==='checking')status('Checking cartridge','Reading the game code and revision.');
+  if(stage==='checked') { el('cart').textContent=cartridge(detail); log('Kanto 3D FPV · v1.0.0 · '+cartridge(detail)); }
+  if(stage==='reserving')status('Preparing FPV','Checking for enough free memory on the GBA.');
+  if(stage==='sending'){
+    const {done,total}=detail;
+    const pct=Math.floor(done/total*100);
+    progress(pct,pct+'%');
+    status('Sending FPV',done.toLocaleString()+' / '+total.toLocaleString()+' bytes confirmed. Keep the tab open.');
+  }
+  if(stage==='launching')status('Finishing FPV transfer','Waiting for your GBA to confirm the transfer.');
+  if(stage==='closing')done(result);
+};
+d.onResult=done;
+d.onDisconnect=()=>{
+  active=working=false;
+  stopWatch();
+  if(!finished)status('Adapter disconnected','Connect the USB adapter and try again.','bad');
+  updateButtons();
+};
+d.onAdapter=({resetLoop})=>{
+  if(resetLoop&&!finished)status('Check the link cable','Use a Game Boy Color link cable. The GBA keeps resetting the adapter.','bad');
+};
+el('connect').onclick=async()=>{
+  if(working)return;
+  if(active){
+    stopWatch();
+    await d.disconnect().catch(e=>log(e.message));
+    if(!finished)status('Disconnected','Ready for a new FPV transfer.','idle');
+    active=false;
+    updateButtons();
+    return;
+  }
+  working=true;
+  finished=false;
+  el('cart').textContent='Waiting for game';
+  updateButtons();
+  progress(0,'0%');
+  try {
+    await d.connect(defaultWonderDistributorIdentity(),msg=>status(msg));
+    active=true;
+    log('GB-Link firmware '+d.firmware);
+    timer=setInterval(()=>{
+      if(!finished && d.session?.link && Date.now()-lastProgress>30000){
+        status('No new acknowledgement','If the GBA shows a communication error, disconnect and retry.','bad');
+        lastProgress=Date.now();
+      }
+    },5000);
+  } catch(e) {
+    status('Connection stopped',e.name==='NotFoundError'?'Choose your GB-Link in the browser device picker.':e.message,'bad');
+  } finally {
+    working=false;
+    updateButtons();
+  }
+};
+updateButtons();
+if(!isTransportAvailable())status('USB access unavailable','Open this file directly in desktop Chrome or Edge.','bad');
+
+return {};
+})();</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data:">
+<title>Kanto 3D FPV · v1.0.0 · FireRed &amp; LeafGreen · GB-Link</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f4eb;color:#173a32;font:16px/1.5 "Segoe UI",Arial,sans-serif;margin:0}
+main{max-width:1000px;margin:0 auto;padding:25px 28px 50px}
+header,footer,.flex{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header,footer,.label,#percent{font:bold 12px/1.35 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
+header strong{font-family:"Segoe UI",sans-serif;letter-spacing:1.7px}
+header b{display:inline-block;background:#175f4a;color:#e5f9af;padding:4px 7px;border-radius:5px;margin-right:7px}
+.hero{margin:18px 0 21px;overflow:hidden;border-radius:18px;color:#f8ffe9;background:#103d34;position:relative}
+.copy{position:relative;z-index:1;padding:32px 35px;width:max-content}
+h1{margin:1px 0 5px;font-size:clamp(45px,6vw,72px);letter-spacing:-.06em;line-height:1.1}
+h1 span{color:#d2ef72}.copy p{margin:8px 0 0;color:#d7ece0;max-width:330px;text-wrap:balance}.copy .label{color:#d2ef72}
+svg{height:100%;width:auto;position:absolute;right:0;top:0}
+.columns{display:grid;grid-template-columns:1.04fr 1fr;align-items:start;gap:20px}
+article{border:1px solid #d3dacf;border-radius:18px;background:#fffefa;padding:25px 27px}
+h2{font-size:21px;letter-spacing:-.5px;margin:0 0 17px}
+p{margin:8px 0 0}p,li,td{color:#445f55}
+label{display:block;margin-bottom:7px;color:#39594d;font-weight:600;font-size:14px}
+button,select{display:block;width:100%;border-radius:10px;font:inherit;padding:12px 14px}
+select{color:#183b32;background:#f9faf5;border:1px solid #bbc9bd}
+button{font-weight:700;background:#14644d;color:white;border:0;cursor:pointer;margin-top:13px}
+button:hover{background:#104d3c}button:disabled{opacity:.55;cursor:default}
+.secondary{background:#dfebe2;color:#103d34}.secondary:hover{background:#cfdfd3}
+#panel{margin-top:19px;border-radius:12px;background:#f1f5eb;padding:16px;--light:#39875b}
+#title{font-weight:650;font-size:16px}
+#panel[data-state=bad]{--light:#b52c11;background:#fff1eb}
+#panel[data-state=idle]{--light:#839388}
+#panel[data-state=ok]{--light:#1e8650;background:#e2f6d1}
+#title:before{display:inline-block;content:"";width:9px;height:9px;border-radius:50%;background:var(--light);margin-right:9px}
+progress{width:100%;border:0;appearance:none;height:7px;border-radius:5px;overflow:hidden;display:block;margin-top:13px;background:#d9e3d6}
+progress::-webkit-progress-bar{background:#d9e3d6}progress::-webkit-progress-value{background:var(--light)}
+#note,details,li,td,th,.tip{font-size:14px}
+#note{min-height:42px}
+details{margin-top:14px}summary{font-weight:600;cursor:pointer}pre{font:12px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:155px;overflow:auto;margin-bottom:0}
+ol{padding-left:21px;margin:0}li{padding-left:5px;margin-bottom:11px}li::marker{font-weight:700;color:#167c51}
+h3{font-size:16px;margin:20px 0 5px;border-top:1px solid #dde3da;padding-top:15px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 0}
+tr+tr{border-top:1px solid #edf0e8}th{width:42%}td{line-height:1.35}kbd{background:#f0f3eb;border:1px solid #c8d0c4;border-bottom-width:2px;border-radius:5px;font:bold 12px/1.9 Consolas,monospace;padding:2px 6px}
+.tip{margin:17px 0 0;padding:12px 14px;background:#fff3d9;border-radius:10px;color:#664f26}
+.ident{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;margin:14px 0;background:#edf3e9;border-radius:8px;color:#335248;font-size:13px}.ident strong{text-align:right;overflow-wrap:anywhere}.copy{max-width:100%}
+footer a{color:inherit;text-underline-offset:3px}footer{color:#52675c;margin:20px 0 0;font-size:11px}
+@media(max-width:850px){.columns{grid-template-columns:1fr}svg{right:-75px}.copy{background:linear-gradient(90deg,#103d34 65%,transparent);padding:27px 24px 27px 27px}}
+@media(max-width:610px){main{padding:18px 14px 30px}article{padding:21px}.copy{padding:24px 18px;background:linear-gradient(90deg,#103d34 44%,#103d34af 85%,transparent)}.copy p{max-width:205px;font-size:14px}h1{font-size:clamp(32px,10vw,49px)}.copy .label{font-size:10px}th{width:44%}kbd{padding-inline:4px}svg{right:-120px;opacity:.8}footer,header{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong><b>GB</b> Link sender</strong><span>English · 1.0 &amp; 1.1</span></header>
+<div class="hero">
+<svg viewBox="0 0 240 88" aria-hidden="true" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#479c90"/><stop offset="1" stop-color="#d9eba0"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#103d34"/><stop offset="1" stop-color="#103d34" stop-opacity="0"/></linearGradient>
+<path id="pine" d="M0 0h2v4h2v4h2v2H4v2h3v4H5v2h3v4H2v4H0v-4h-6v-4h3v-2h-2v-4h3v-2h-2V8h2V4h2z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h240v60H0z"/>
+<path fill="#ffe09a" d="M150 11h10v2h4v3h3v4h2v10h-2v4h-3v3h-4v2h-10v-2h-4v-3h-3v-4h-2V20h2v-4h3v-3h4z"/>
+<path fill="#dcf1cd" d="M62 20h10v-3h6v-2h12v3h4v2h10v2H62zM180 14h12v-3h6v-2h10v2h6v3h9v2h-43zM122 29h11v-3h7v-1h10v3h4v2h-32z"/>
+<path fill="#5e9d81" d="M0 45l45-21 12 7 23-8 18 12 15-15 21 20 11-6 17 9 26-20 29 21 23-10v27H0z"/>
+<path fill="#a7cea1" d="M113 20l-17 17 15-9 3 3 4-2 6 2zM188 23l-15 12 10-4 4 2 5-3 9 3z"/>
+<path fill="#377d67" d="M0 55l64-14 23-7 31 11 13-3 27 9 25-10 9 1 34-15 14 5v40H0z"/>
+<path fill="#62b6a4" d="M0 53h240v35H0z"/>
+<path fill="#b8dca6" d="M90 57h43v1H90zM144 55h28v1h-28zM150 58h29v1h-29zM111 62h42v1h-42zM159 66h30v1h-30zM141 72h13v1h-13z"/>
+<g fill="#265f4c"><path d="M0 42l71 2 34 10 14 5v2H0zm240 0l-38 9-10 5h48z"/><use href="#pine" x="72" y="26"/><use href="#pine" x="88" y="32"/><use href="#pine" x="211" y="29"/><use href="#pine" x="222" y="22"/></g>
+<path d="M0 43h52l40 15 32 9 30 12 36-16 50-14v39H0z" fill="#66a751"/>
+<path d="M0 55h63l50 16 36 11 57-16 34-9v31H0z" fill="#307554"/>
+<path d="M0 55l80 6 53 17 26 7 39-10 42-15v28H0z" fill="#103d34"/>
+<g fill="#103d34"><use href="#pine" x="103" y="55"/><use href="#pine" x="119" y="60"/><use href="#pine" x="196" y="51"/><use href="#pine" transform="translate(215 35) scale(1.8)"/><use href="#pine" transform="translate(235 18) scale(2.5)"/></g>
+<path fill="url(#fade)" d="M0 0h96v88H0z"/>
+</svg>
+<div class="copy"><div class="label">FireRed + LeafGreen &nbsp; / &nbsp; v1.0.0</div><h1>Kanto 3D <span>FPV</span></h1><p>Explore Kanto and the Sevii Islands in first person.</p></div>
+</div>
+<div class="columns">
+<article>
+<h2>Send FPV to your GBA</h2>
+<p><b>Tested and verified on English releases only.</b> The sender automatically detects FireRed or LeafGreen and selects the matching version (1.0 or 1.1).</p>
+<div class="ident"><span>Cartridge</span><strong id="cart">Waiting for game</strong></div>
+<button id="connect">Connect GB-Link</button>
+<div id="panel" role="status" aria-live="polite" data-state="idle">
+<div class="flex"><span id="title">Ready to connect</span><span id="percent">0%</span></div>
+<progress value="0" max="100" id="bar" aria-label="FPV transfer progress"></progress>
+<p id="note">Close other GB-Link tabs before connecting. Keep this page open during transfer.</p>
+</div>
+<details><summary>Connection log</summary><pre id="log"></pre></details>
+<p class="tip"><strong>Back up your save before testing.</strong> Try FPV without saving first. Cancel any prompt to discard a Wonder Card. FPV runs in RAM and clears when you reset or power off.</p>
+</article>
+<article>
+<h2>Start playing in first person</h2>
+<ol>
+<li>Connect your GBA to GB-Link with a <b>Game Boy Color link cable</b>. Plug GB-Link into your computer and select <b>Connect GB-Link</b>.</li>
+<li>On your GBA, open <b>Mystery Gift → Wonder Cards</b>. Choose <b>Receive</b> if shown, then <b>Wireless Communication</b>.</li>
+<li>Check the detected game and version. After the automatic restart, choose <b>Continue</b> and finish any recap.</li>
+<li>Stand still on the map. Hold <b>R</b>, tap <b>SELECT</b> and release both. Repeat to return to the overhead view.</li>
+</ol>
+<h3>FPV controls</h3>
+<table aria-label="First-person controls">
+<tr><th scope="row"><kbd>R</kbd> + <kbd>SELECT</kbd></th><td>Toggle first-person view</td></tr>
+<tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>Turn left or right</td></tr>
+<tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd></th><td>Walk forward or backward</td></tr>
+<tr><th scope="row"><kbd>L</kbd> <kbd>R</kbd></th><td>Step sideways</td></tr>
+<tr><th scope="row"><kbd>A</kbd></th><td>Talk, read or interact</td></tr>
+<tr><th scope="row"><kbd>START</kbd></th><td>Open the menu</td></tr>
+</table>
+<details><summary>Exploring in first person</summary><p>Signs, conversations, route names and the Start menu appear over the first-person view. Press B to close the menu. You keep facing the same direction when crossing connected routes.</p></details>
+<details><summary>Battles and full-screen menus</summary><p>Battles use the game’s original view, controls and animations. FPV returns when you regain control on the map. Full-screen menus and some scripted scenes also pause FPV.</p></details>
+<details><summary>Session limits</summary><p>Help is disabled while FPV is loaded. The view may update more slowly than the game. To use FPV after a reset or power-off, send it again. Never reset or disconnect power during a save.</p></details>
+</article>
+</div>
+<footer><span>GB-Link firmware 3.0.0+</span><span>FPV · v1.0.0</span><a href="https://github.com/ColtinDS/Kanto-3D-FPV/tree/v1.0.0" rel="noopener noreferrer" target="_blank">Source &amp; credits</a></footer>
+</main>
+<script>/* BUNDLE */</script>
+</body>
+</html>

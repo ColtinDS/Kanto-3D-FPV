@@ -1,0 +1,103 @@
+# Kanto 3D FPV
+
+Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance with your original English copy of **Pokémon FireRed or LeafGreen**. Walk through the front door of your house, look down the road to Route 1, talk to the people you pass and step into the tall grass. When a battle starts, the game takes over just as it always does.
+
+**Tested and verified on English releases only.** I confirmed FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1 on original cartridges with GB-Link. Other language releases have not been tested and are unsupported.
+
+**[Download version 1.0.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.0/Kanto-3D-FPV-v1.0.0.zip)** · [Release notes](docs/releases/v1.0.0.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](TESTING.md)
+
+Extract the ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally. You need your cartridge, a GBA and GB-Link. You can leave the source files alone.
+
+## Why I made this
+
+I first saw **[decrypt's Kanto 3D for PokéLDN](https://github.com/Decryptu/pokeldn/tree/19cf1e7fb335ac5e041e3540537d775347248298/asm/rom)** and wanted to walk through that same world on my original LeafGreen cartridge. I started by trying to convert the exported `.pokegift` into a `.wc3` for the GB-Link Wonder Card sender.
+
+The file format was only part of the problem. The original version could put its drawing code in writable memory in the Switch environment. A physical GBA cartridge keeps the game in read-only memory. Changing the file format couldn't give the renderer a place to run.
+
+I adapted the renderer to fit in the GBA's temporary memory and built a dedicated sender using the **[GB-Link team's work](https://github.com/GB-Link/gblink-wondercards)**. Mystery Gift delivers the program, then the game restarts and you choose your own save. The program reads the current map, graphics and characters directly from the cartridge as you play.
+
+The GBA has very little memory to spare. I chose to focus on **one first-person view** so there was room for buildings, trees, signs, people and the game's own menus. You can switch back to the familiar overhead view whenever you have control on the map.
+
+## What you need
+
+- A **Game Boy Advance or GBA SP** and an original English cartridge from the table below, with a save and Mystery Gift unlocked.
+- A **GB-Link** adapter running firmware **3.0.0 or newer**, a **Game Boy Color link cable** between the adapter and the GBA, and a USB data connection to the computer.
+- Desktop **Chrome or Edge** and the extracted release ZIP.
+
+You do not need a ROM dump, emulator, flashcart, patched game, spare Wonder Card slot or a separate `.wc3` file. A personal dump is only used for the optional developer tests.
+
+## Cartridge compatibility
+
+The sender identifies the game and revision automatically. There is no version selector.
+
+| English cartridge | Game code | Revision | Hardware result |
+| --- | --- | --- | --- |
+| FireRed 1.0 | BPRE | 0 | Working |
+| FireRed 1.1 | BPRE | 1 | Working |
+| LeafGreen 1.0 | BPGE | 0 | Working |
+| LeafGreen 1.1 | BPGE | 1 | Working |
+
+The sender accepts only the four English versions in the table. A modified game or reproduction cartridge can report the same identity as an original. Use an original cartridge.
+
+## Start your first session
+
+> [!IMPORTANT]
+> **Back up your save and verify the backup first.** Try the first session without saving. The sender cannot restore a save. Cancel any request to discard a Wonder Card. Never reset or power off during a save.
+
+1. **Connect the hardware.** Close any other GB-Link tabs. Connect your GBA to the adapter with the Game Boy Color link cable, then plug the adapter into your computer.
+2. **Open the sender.** Open `Kanto-3D-FPV.html`, click **Connect GB-Link** and choose the adapter in the browser prompt.
+3. **Start the transfer.** On the GBA title menu choose **Mystery Gift → Wonder Cards → Receive → Wireless Communication**. If the game skips the Receive prompt, go straight to Wireless Communication.
+4. **Wait for the automatic restart.** Check that the sender shows the correct game and version. Keep the page open until it says **FPV transfer confirmed**. Let the game restart on its own.
+5. **Choose Continue.** Finish any recap. Check your usual location and party. The overhead view at this point is expected.
+6. **Enter first person.** Stand still on the map, hold **R**, tap **SELECT** and release both buttons. Give the first view a moment to draw.
+
+If the wrong game or save appears, stop without saving. See [troubleshooting](docs/TROUBLESHOOTING.md) for transfer, startup and display issues.
+
+## Controls
+
+| Button | While exploring in first person |
+| --- | --- |
+| **R + SELECT** | Switch between first person and the overhead view |
+| **← / →** | Turn left or right a quarter turn per press |
+| **↑ / ↓** | Walk forward or backward |
+| **L / R** | Step left or right while facing the same direction |
+| **A** | Talk, read a sign or interact |
+| **START** | Open the regular Start menu over the scene |
+| **B** | Back out of menus and dialogue as usual |
+
+Face the person or sign before pressing **A**. Dialogue, choices and route names appear over the scene. You can walk backward across a connected route boundary and keep looking in the same direction.
+
+## Battles, saving and resets
+
+The cartridge still controls where you can walk, when you need Surf, where you can jump a ledge and which encounters occur. Battles use the game's own transitions, music, move animations, Bag and party screens. You can catch Pokémon, earn experience and use items. The original shiny check is unchanged. Timing can still affect the outcome of an individual encounter.
+
+**R + SELECT** turns the view on or off for this session. A subsequent **reset or power-off** clears FPV from RAM. To use it again, repeat the transfer. A normal in-game save writes your progress to the cartridge as usual. It does not save the FPV program or create a permanent Wonder Card.
+
+## What to expect
+
+- The game supplies a flat map. FPV estimates depth and height from the tiles, so unusual building corners, overlapping characters and scenery near map edges can look imperfect.
+- The view can take longer to draw in busy areas. Full-screen menus, warps and scripted scenes may briefly show the original display. FPV resumes when the field is available.
+- The Help feature is unavailable while the program is loaded. In dark areas such as Rock Tunnel, use Flash to make the first-person view available.
+- Separate emulator checks verified a sample on **421 of 425 maps** per version, including all **76 outdoor maps**, and **100 land crossings** per version. The [test report](TESTING.md) lists the four unverified locations and the limits of those checks.
+
+## Documentation and support
+
+- [Troubleshooting and reporting issues](docs/TROUBLESHOOTING.md)
+- [How the cartridge version works](docs/HOW-IT-WORKS.md)
+- [Compatibility, test results and build instructions](TESTING.md)
+- [Report a problem](https://github.com/ColtinDS/Kanto-3D-FPV/issues/new/choose)
+
+The optional `Cartridge-tests.html` checklist runs offline. It lets you record each revision separately and export a Markdown report. Please leave ROMs, saves and private data out of any issue you submit.
+
+## Credits and licenses
+
+- **decrypt (Decryptu)** created the original Kanto 3D renderer for [PokéLDN](https://github.com/Decryptu/pokeldn). That work made this cartridge edition possible.
+- The **[GB-Link team](https://github.com/GB-Link/gblink-wondercards)** developed the Wonder Card sender and link code used for this transfer.
+- **[pret](https://github.com/pret/pokefirered)** documented the game's structures and routines. **[mGBA](https://mgba.io/)** supported the offline checks.
+- **[ColtinDS](https://github.com/ColtinDS)** adapted the first-person experience for original GBA cartridges, integrated the sender and tested the four English revisions.
+
+See [credits and source history](CREDITS.md), the [renderer license](engine/LICENSE) and the [sender license](sender/LICENSE). The release includes the source for both components. It contains no game ROMs, saves or extracted game artwork. This is an independent fan project unaffiliated with Nintendo, The Pokémon Company, PokéLDN or GB-Link.
+
+## AI assistance
+
+This project used AI assistance during development and documentation. The hardware results reported here come from hands-on testing.
