@@ -1,6 +1,6 @@
 # How the cartridge version works
 
-[Player guide](../README.md) · [Build and validation](../TESTING.md) · [Source credits](../CREDITS.md)
+[Player guide](../README.md) · [Build and validation](TESTING.md) · [Source credits](../CREDITS.md)
 
 ## Why this needs its own sender
 
@@ -46,6 +46,6 @@ The program stays in memory normally used by Help until the session ends. The la
 
 ## Four revisions, one download
 
-Some cartridge routines and data move between releases. [bindings.tsv](../bindings.tsv) records the per-version locations. [build.py](../build.py) starts from the LeafGreen 1.1 source templates, creates isolated targets, checks the references and builds each version. [bundle.py](../bundle.py) combines the browser modules and images into the offline page.
+Some cartridge routines and data move between releases. [The binding table](../tools/bindings.tsv) records the per-version locations. [The build](../build.py) generates named constants in a separate directory for each revision. The same engine code compiles against each set of constants. [The bundler](../tools/bundle.py) embeds all four images into one offline page. See the [development guide](DEVELOPMENT.md) for the file layout and release comparison.
 
-The release uses the same cartridge transfers as the hardware-tested Build 12. [The manifest](../results/manifest.json) records the sizes and hashes of the compiled sections. [TESTING.md](../TESTING.md) separates physical compatibility reports from the automated checks.
+The release uses the same cartridge transfers as the hardware-tested Build 12. [The manifest](results/manifest.json) records the sizes and hashes of the compiled sections. [TESTING.md](TESTING.md) separates physical compatibility reports from the automated checks.

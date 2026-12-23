@@ -4,9 +4,9 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** I confirmed FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1 on original cartridges with GB-Link. Other language releases have not been tested and are unsupported.
 
-**[Download version 1.0.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.0/Kanto-3D-FPV-v1.0.0.zip)** · [Release notes](docs/releases/v1.0.0.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](TESTING.md)
+**[Download version 1.0.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.0/Kanto-3D-FPV-v1.0.0.zip)** · [Release notes](docs/releases/v1.0.0.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Extract the ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally. You need your cartridge, a GBA and GB-Link. You can leave the source files alone.
+Use the release ZIP linked above to play. Extract it and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally. You need your cartridge, a GBA and GB-Link. You can leave the source files alone.
 
 ## Why I made this
 
@@ -78,16 +78,17 @@ The cartridge still controls where you can walk, when you need Surf, where you c
 - The game supplies a flat map. FPV estimates depth and height from the tiles, so unusual building corners, overlapping characters and scenery near map edges can look imperfect.
 - The view can take longer to draw in busy areas. Full-screen menus, warps and scripted scenes may briefly show the original display. FPV resumes when the field is available.
 - The Help feature is unavailable while the program is loaded. In dark areas such as Rock Tunnel, use Flash to make the first-person view available.
-- Separate emulator checks verified a sample on **421 of 425 maps** per version, including all **76 outdoor maps**, and **100 land crossings** per version. The [test report](TESTING.md) lists the four unverified locations and the limits of those checks.
+- Separate emulator checks verified a sample on **421 of 425 maps** per version, including all **76 outdoor maps**, and **100 land crossings** per version. The [test report](docs/TESTING.md) lists the four unverified locations and the limits of those checks.
 
 ## Documentation and support
 
 - [Troubleshooting and reporting issues](docs/TROUBLESHOOTING.md)
+- [Source layout and development guide](docs/DEVELOPMENT.md)
 - [How the cartridge version works](docs/HOW-IT-WORKS.md)
-- [Compatibility, test results and build instructions](TESTING.md)
+- [Compatibility, test results and build instructions](docs/TESTING.md)
 - [Report a problem](https://github.com/ColtinDS/Kanto-3D-FPV/issues/new/choose)
 
-The optional `Cartridge-tests.html` checklist runs offline. It lets you record each revision separately and export a Markdown report. Please leave ROMs, saves and private data out of any issue you submit.
+The optional `Cartridge-tests.html` checklist in the release ZIP runs offline. It lets you record each revision separately and export a Markdown report. Please leave ROMs, saves and private data out of any issue you submit.
 
 ## Credits and licenses
 

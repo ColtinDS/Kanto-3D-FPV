@@ -1,0 +1,62 @@
+# Working on Kanto 3D FPV
+
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.0/Kanto-3D-FPV-v1.0.0.zip). This guide is for people changing the source. All commands below run from the repository root.
+
+## Build and check the sender
+
+With Python 3.10 or newer and Node.js 24 installed, run these commands in a Python environment of your choice.
+
+```sh
+python -m pip install ziglang==0.13.0 pyelftools
+python build.py
+python -m tests.release.check
+```
+
+Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is beside it. Both work offline. The build and the release comparison need no ROMs, saves, emulator or adapter.
+
+## Where changes belong
+
+| If you want to change… | Start here |
+| --- | --- |
+| Connection screen and instructions | [sender/page.html](../sender/page.html) and [sender/app.js](../sender/app.js) |
+| GB-Link transfer | [sender/camera.js](../sender/camera.js) and [sender/link](../sender/link) |
+| Field input and returning from menus | [engine/lens.h](../engine/lens.h) and [engine/camera.h](../engine/camera.h) |
+| Scenery and perspective | [engine/view.h](../engine/view.h), [engine/scenery.h](../engine/scenery.h) and [engine/rays.s](../engine/rays.s) |
+| Game and revision settings | [tools/bindings.tsv](../tools/bindings.tsv) and [tools/targets.py](../tools/targets.py) |
+| Test coverage | [tests](../tests) and [the testing guide](TESTING.md) |
+
+[build.py](../build.py) coordinates compilation, packing and bundling. The engine uses a single C translation unit with several included headers to fit the GBA memory budget. The linker checks the size of both resident sections. See [how it works](HOW-IT-WORKS.md) for the memory layout.
+
+### Four versions from the same source
+
+Each column in the binding table corresponds to one English cartridge. Addresses already include the offset in the second column. A ROM offset of 1 indicates a Thumb entry point. Avoid adding the bit twice. The build checks table columns, unique symbols, shared RAM locations and Thumb bits, then emits `target.h`, `target.inc` and `target.py` in each version's build directory.
+
+The compiler reads these settings directly. No source files are rewritten. The bundler supplies `sender/image.js` in memory from each target's receiver and image. Open the assembled page in `dist/` to use it.
+
+### Generated files
+
+- `build/<target>/` contains the generated settings, intermediate files and private test outputs. A target such as `BPRE0` means FireRed 1.0.
+- `dist/` contains the two offline HTML pages. Rebuild them after changes.
+- [docs/results](results) preserves the published measurements. Normal builds leave them alone.
+
+Only the source and reference measurements belong in Git. Keep personal dumps, captures and save files outside the checkout.
+
+## What the comparison checks
+
+The reference values in [tests/release/v1.0.0.json](../tests/release/v1.0.0.json) come from the [published v1.0.0 release](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.0). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies five SHA-256 values for each of the four revisions.
+
+| File | What it covers |
+| --- | --- |
+| `core.bin` | Main engine section |
+| `fast-loop.bin` | Fast drawing section, called `.aux` in the linker |
+| `installer.bin` | Receiver sent to the cartridge |
+| `image.bin` | Packed program sent after the receiver |
+| `ok.bin` | The complete successful message exchange with simulated replies |
+
+A mismatch names the affected version and file. Keep these reference values fixed when reorganizing code. A deliberate gameplay change may need its own baseline after testing. A byte match establishes that the cartridge receives the same program. It cannot measure physical cable timing or validate a browser layout.
+
+## Test organization
+
+The [sender checks](../tests/sender) run in Node.js and Chrome. [Emulator support](../tests/emulator) and [test fixtures](../tests/fixtures) are separate from the engine. They support tests grouped by [game state](../tests/game), [battle](../tests/battle), [field controls](../tests/field), [map connections](../tests/maps) and [scenery](../tests/scenery). Run the [private verifier](TESTING.md#reproducing-the-tests) to select the right revision and create a disposable test directory.
+
+When contributing, describe what changed, which checks you ran and any hardware you used. Keep the original credits and component licenses with the source.

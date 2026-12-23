@@ -38,4 +38,4 @@ If Mystery Gift is missing, unlock it through the game's normal questionnaire at
 
 [Open a GitHub issue](https://github.com/ColtinDS/Kanto-3D-FPV/issues/new/choose) with the game, revision, console model, GB-Link firmware and browser. Include the exact message or location, which direction you faced, the buttons you pressed and what happened next. Mention whether the same thing happens after a normal restart without FPV.
 
-The optional [offline checklist](../Cartridge-tests.html) is included in the release ZIP. Open it locally and download or copy your notes before closing the tab. Review any log or screenshot for personal information. Please do not attach ROMs or saves.
+The optional [offline checklist](../sender/Cartridge-tests.html) is included in the release ZIP. Open it locally and download or copy your notes before closing the tab. Review any log or screenshot for personal information. Please do not attach ROMs or saves.

@@ -1,4 +1,6 @@
-build/
+/build/
+/dist/
+.ruff_cache/
 __pycache__/
 *.gba
 *.sav

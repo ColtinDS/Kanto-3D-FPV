@@ -1,4 +1,4 @@
-@ BPGE live camera. Cast one grid ray front-to-back into a transposed
+@ First-person field renderer. Cast one grid ray front-to-back into a transposed
 @ 120 x 80 tile surface. Positions and crossings are in 22.10 map pixels.
 @ The caller supplies absolute cell coordinates and increments for both axes.
 .syntax unified
