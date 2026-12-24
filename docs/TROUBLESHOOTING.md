@@ -16,6 +16,10 @@ Before retrying a failed transfer, let any in-progress save finish. If you see a
 
 If Mystery Gift is missing, unlock it through the game's normal questionnaire at a Poké Mart, save the game and return to the title menu. Do that before attempting an FPV session.
 
+## Using a flashcart
+
+SuperChis and ChisFlash 1.1 were tested with FPV. Launch your own unmodified English FireRed or LeafGreen 1.0 or 1.1 on the flashcart, then follow the usual Mystery Gift steps. If a transfer stalls, report the flashcart model, the game revision shown by the sender and whether the GBA reached the title screen after the transfer.
+
 ## Receiving FPV
 
 **The game asks me to discard a card.** Cancel. The FPV transfer does not install a card. Confirm you opened the dedicated Kanto 3D FPV page and closed other sender tabs. Do not upload the ZIP or HTML to the normal WC3 form.

@@ -1,12 +1,12 @@
 # Kanto 3D FPV 1.0.0 · Compatibility and testing
 
-## Original hardware
+## Physical hardware
 
 **Only the English releases of FireRed and LeafGreen were tested and verified.** No other language release was tested on hardware or in the emulator.
 
 ColtinDS confirmed Build 12 working on all four English cartridge revisions with GB-Link. Version 1.0.0 packages the same four transfers under the public release name. The release checks compare the transfer data with that hardware-tested build. Browser labels, documentation and packaging have changed.
 
-The hardware confirmation applies to the four versions. The counts, specific scenarios and memory measurements below come from separate automated tests. Individual hardware sessions were not instrumented, and the hands-on report did not include separate results for every menu or map.
+ColtinDS also tested FPV on **SuperChis** and **ChisFlash 1.1** with GB-Link. The flashcart report identifies the two models. Game revisions for those individual sessions were not recorded. The four-version result above applies to the original retail cartridges. The counts, specific scenarios and memory measurements below come from separate automated tests. Individual hardware sessions were not instrumented, and the hands-on report did not include separate results for every menu or map.
 
 ## Offline tests
 

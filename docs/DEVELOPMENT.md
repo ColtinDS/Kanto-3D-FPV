@@ -59,4 +59,4 @@ A mismatch names the affected version and file. Keep these reference values fixe
 
 The [sender checks](../tests/sender) run in Node.js and Chrome. [Emulator support](../tests/emulator) and [test fixtures](../tests/fixtures) are separate from the engine. They support tests grouped by [game state](../tests/game), [battle](../tests/battle), [field controls](../tests/field), [map connections](../tests/maps) and [scenery](../tests/scenery). Run the [private verifier](TESTING.md#reproducing-the-tests) to select the right revision and create a disposable test directory.
 
-When contributing, describe what changed, which checks you ran and any hardware you used. Keep the original credits and component licenses with the source.
+When contributing, describe what changed, which checks you ran and any hardware you used. For flashcart runs, include the flashcart model and the game revision as separate details. The [hardware results](TESTING.md#physical-hardware) include SuperChis and ChisFlash 1.1. Keep the original credits and component licenses with the source.

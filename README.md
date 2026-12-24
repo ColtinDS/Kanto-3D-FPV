@@ -1,6 +1,6 @@
 # Kanto 3D FPV
 
-Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance with your original English copy of **Pokémon FireRed or LeafGreen**. Walk through the front door of your house, look down the road to Route 1, talk to the people you pass and step into the tall grass. When a battle starts, the game takes over just as it always does.
+Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance with an English copy of **Pokémon FireRed or LeafGreen**. Walk through the front door of your house, look down the road to Route 1, talk to the people you pass and step into the tall grass. When a battle starts, the game takes over just as it always does.
 
 **Tested and verified on English releases only.** I confirmed FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1 on original cartridges with GB-Link. Other language releases have not been tested and are unsupported.
 
@@ -12,7 +12,7 @@ Use the release ZIP linked above to play. Extract it and open **`Kanto-3D-FPV.ht
 
 I first saw **[decrypt's Kanto 3D for PokéLDN](https://github.com/Decryptu/pokeldn/tree/19cf1e7fb335ac5e041e3540537d775347248298/asm/rom)** and wanted to walk through that same world on my original LeafGreen cartridge. I started by trying to convert the exported `.pokegift` into a `.wc3` for the GB-Link Wonder Card sender.
 
-The file format was only part of the problem. The original version could put its drawing code in writable memory in the Switch environment. A physical GBA cartridge keeps the game in read-only memory. Changing the file format couldn't give the renderer a place to run.
+The file format was only part of the problem. The original version could put its drawing code in writable memory in the Switch environment. An original retail GBA cartridge keeps the game in read-only memory. Changing the file format couldn't give the renderer a place to run.
 
 I adapted the renderer to fit in the GBA's temporary memory and built a dedicated sender using the **[GB-Link team's work](https://github.com/GB-Link/gblink-wondercards)**. Mystery Gift delivers the program, then the game restarts and you choose your own save. The program reads the current map, graphics and characters directly from the cartridge as you play.
 
@@ -20,24 +20,24 @@ The GBA has very little memory to spare. I chose to focus on **one first-person 
 
 ## What you need
 
-- A **Game Boy Advance or GBA SP** and an original English cartridge from the table below, with a save and Mystery Gift unlocked.
+- A **Game Boy Advance or GBA SP** and one of the English game versions listed below, with a save and Mystery Gift unlocked. Use an original retail cartridge or a compatible GBA flashcart.
 - A **GB-Link** adapter running firmware **3.0.0 or newer**, a **Game Boy Color link cable** between the adapter and the GBA, and a USB data connection to the computer.
 - Desktop **Chrome or Edge** and the extracted release ZIP.
 
-You do not need a ROM dump, emulator, flashcart, patched game, spare Wonder Card slot or a separate `.wc3` file. A personal dump is only used for the optional developer tests.
+On a flashcart, launch your own unmodified copy of the game and use Mystery Gift from its title menu. The computer sends FPV through GB-Link. It never needs a game file.
 
 ## Cartridge compatibility
 
 The sender identifies the game and revision automatically. There is no version selector.
 
-| English cartridge | Game code | Revision | Hardware result |
+| English cartridge | Game code | Revision | Original retail cartridge |
 | --- | --- | --- | --- |
 | FireRed 1.0 | BPRE | 0 | Working |
 | FireRed 1.1 | BPRE | 1 | Working |
 | LeafGreen 1.0 | BPGE | 0 | Working |
 | LeafGreen 1.1 | BPGE | 1 | Working |
 
-The sender accepts only the four English versions in the table. A modified game or reproduction cartridge can report the same identity as an original. Use an original cartridge.
+**Flashcart compatibility.** I also tested **SuperChis** and **ChisFlash 1.1** with GB-Link. The same transfer steps apply on both. The table records the four retail cartridge tests. The flashcart results are recorded by model.
 
 ## Start your first session
 

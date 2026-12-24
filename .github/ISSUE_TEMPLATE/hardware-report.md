@@ -13,6 +13,7 @@ Please leave out ROMs, saves and personal information. You can paste the relevan
 - FPV version
 - Game, revision and code shown by the sender
 - Console model
+- Original retail cartridge or flashcart (include the flashcart model and firmware if known)
 - GB-Link firmware and browser
 
 ## What happened
