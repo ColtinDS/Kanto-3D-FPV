@@ -37,7 +37,7 @@ The sender identifies the game and revision automatically. There is no version s
 | LeafGreen 1.0 | BPGE | 0 | Working |
 | LeafGreen 1.1 | BPGE | 1 | Working |
 
-**Flashcart compatibility.** I also tested **SuperChis** and **ChisFlash 1.1** with GB-Link. The same transfer steps apply on both. The table records the four retail cartridge tests. The flashcart results are recorded by model.
+**Flashcart compatibility.** I expect FPV to work on most GBA flashcarts running an unmodified copy of one of the English releases above. I tested the full GB-Link transfer on **SuperChis** and **ChisFlash 1.1**. Use the same setup steps as for a retail cartridge.
 
 ## Start your first session
 

@@ -18,7 +18,7 @@ If Mystery Gift is missing, unlock it through the game's normal questionnaire at
 
 ## Using a flashcart
 
-SuperChis and ChisFlash 1.1 were tested with FPV. Launch your own unmodified English FireRed or LeafGreen 1.0 or 1.1 on the flashcart, then follow the usual Mystery Gift steps. If a transfer stalls, report the flashcart model, the game revision shown by the sender and whether the GBA reached the title screen after the transfer.
+FPV should work on most GBA flashcarts. The two tested models are SuperChis and ChisFlash 1.1. Launch your own unmodified English FireRed or LeafGreen 1.0 or 1.1 on the flashcart, then follow the usual Mystery Gift steps. If a transfer stalls, report the flashcart model, the game revision shown by the sender and whether the GBA reached the title screen after the transfer.
 
 ## Receiving FPV
 

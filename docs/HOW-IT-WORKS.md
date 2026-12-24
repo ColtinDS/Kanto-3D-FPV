@@ -15,7 +15,7 @@ The cartridge version uses the Mystery Gift connection to deliver a small, tempo
 3. **Transfer one image.** The GBA reports how many bytes it has received. The sender checks the count after each batch. The receiver also checks the complete data before handing over. A mismatch stops the transfer. The normal Wonder Card storage and post-gift save steps are omitted.
 4. **Return to the game.** Startup runs automatically with the FPV program in RAM. Continue loads the ordinary save. FPV waits for the player to enable it on the map. A later reset or power-off discards the program.
 
-The same sender works with original retail cartridges and compatible flashcarts. ColtinDS tested SuperChis and ChisFlash 1.1. On a flashcart, start the supported English game and enter Mystery Gift as usual. The game's header identifies a version. It cannot establish whether a cartridge is genuine or whether the rest of its ROM was modified. The optional offline verifier can compare a personal dump to the known reference hashes. The browser sender never needs that file.
+The same sender works with original retail cartridges and should work with most GBA flashcarts running a supported English game. ColtinDS tested SuperChis and ChisFlash 1.1. On a flashcart, start the supported English game and enter Mystery Gift as usual. The game's header identifies a version. It cannot establish whether a cartridge is genuine or whether the rest of its ROM was modified. The optional offline verifier can compare a personal dump to the known reference hashes. The browser sender never needs that file.
 
 ## What changes in the field
 

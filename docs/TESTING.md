@@ -6,7 +6,7 @@
 
 ColtinDS confirmed Build 12 working on all four English cartridge revisions with GB-Link. Version 1.0.0 packages the same four transfers under the public release name. The release checks compare the transfer data with that hardware-tested build. Browser labels, documentation and packaging have changed.
 
-ColtinDS also tested FPV on **SuperChis** and **ChisFlash 1.1** with GB-Link. The flashcart report identifies the two models. Game revisions for those individual sessions were not recorded. The four-version result above applies to the original retail cartridges. The counts, specific scenarios and memory measurements below come from separate automated tests. Individual hardware sessions were not instrumented, and the hands-on report did not include separate results for every menu or map.
+ColtinDS also tested FPV on **SuperChis** and **ChisFlash 1.1** with GB-Link. Based on those results, ColtinDS expects FPV to work on most GBA flashcarts running a supported English game. Game revisions for those individual sessions were not recorded. The four-version result above applies to the original retail cartridges. The counts, specific scenarios and memory measurements below come from separate automated tests. Individual hardware sessions were not instrumented, and the hands-on report did not include separate results for every menu or map.
 
 ## Offline tests
 
