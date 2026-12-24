@@ -53,4 +53,4 @@ The program stays in memory normally used by Help until the session ends. The la
 
 Some cartridge routines and data move between releases. [The binding table](../tools/bindings.tsv) records the per-version locations. [The build](../build.py) generates named constants in a separate directory for each revision. The same engine code compiles against each set of constants. [The bundler](../tools/bundle.py) embeds all four images into one offline page. See the [development guide](DEVELOPMENT.md) for the file layout and release comparison.
 
-Version 1.0.1 uses the same four cartridge transfers as Build 15. [The manifest](results/manifest.json) records the sizes and hashes of the compiled sections. [TESTING.md](TESTING.md) separates physical compatibility reports from the automated checks.
+[The manifest](results/manifest.json) records the sizes and hashes of the compiled sections. [TESTING.md](TESTING.md) separates physical compatibility reports from the automated checks.

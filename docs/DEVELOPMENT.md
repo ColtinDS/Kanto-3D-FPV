@@ -44,7 +44,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.0.1.json](../tests/release/v1.0.1.json) come from Build 15, the tested build used for [v1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies six SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.0.1.json](../tests/release/v1.0.1.json) are the expected checksums for [v1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies six SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |
