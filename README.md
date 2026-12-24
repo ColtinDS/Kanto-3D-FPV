@@ -4,9 +4,9 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** I confirmed FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1 on original cartridges with GB-Link. Other language releases have not been tested and are unsupported.
 
-**[Download version 1.0.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.0/Kanto-3D-FPV-v1.0.0.zip)** · [Release notes](docs/releases/v1.0.0.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.0.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.0/Kanto-3D-FPV-v1.0.0.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.0) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Use the release ZIP linked above to play. Extract it and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally. You need your cartridge, a GBA and GB-Link. You can leave the source files alone.
+Use the release ZIP linked above to play. Extract it and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally. You need your cartridge, a GBA and GB-Link. You can leave the source files alone. The v1.0.0 ZIP includes the original guide, so check the [online README for the latest flashcart compatibility information](https://github.com/ColtinDS/Kanto-3D-FPV/blob/main/README.md#cartridge-compatibility).
 
 ## Why I made this
 
