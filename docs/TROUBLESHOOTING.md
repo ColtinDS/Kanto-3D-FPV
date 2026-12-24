@@ -14,7 +14,13 @@ Before retrying a failed transfer, let any in-progress save finish. If you see a
 | Check the link cable | Use a Game Boy Color link cable between GB-Link and the GBA. Check both ends. |
 | Waiting for game | On the title menu choose **Mystery Gift → Wonder Cards → Receive → Wireless Communication**. Use Receive if shown. |
 
-If Mystery Gift is missing, unlock it through the game's normal questionnaire at a Poké Mart, save the game and return to the title menu. Do that before attempting an FPV session.
+## Unlocking Mystery Gift
+
+If **Mystery Gift** is missing from the title menu, unlock it before sending FPV.
+
+1. Once you have the Pokédex, go to any Poké Mart and press **A** at the questionnaire on the counter.
+2. Select the four words **LINK TOGETHER WITH ALL** in that order and confirm your answer.
+3. After the clerk confirms that Mystery Gift is available, save your game. Wait for the save to finish, then restart the game and select **Mystery Gift** from the title menu.
 
 ## Using a flashcart
 
@@ -44,4 +50,6 @@ FPV should work on most GBA flashcarts. The two tested models are SuperChis and 
 
 [Open a GitHub issue](https://github.com/ColtinDS/Kanto-3D-FPV/issues/new/choose) with the game, revision, console model, GB-Link firmware and browser. Include the exact message or location, which direction you faced, the buttons you pressed and what happened next. Mention whether the same thing happens after a normal restart without FPV.
 
-The optional [offline checklist](../sender/Cartridge-tests.html) is included in the release ZIP. Open it locally and download or copy your notes before closing the tab. Review any log or screenshot for personal information. Please do not attach ROMs or saves.
+To use the optional offline checklist, extract the [v1.0.1 release ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.1/Kanto-3D-FPV-v1.0.1.zip). Open `Cartridge-tests.html` in the same folder as `Kanto-3D-FPV.html`. The **Open GB-Link sender** link works when those two files are together.
+
+Download or copy your notes before closing the tab. Review any log or screenshot for personal information. Please do not attach ROMs or saves.
