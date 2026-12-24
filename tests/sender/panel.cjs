@@ -90,12 +90,12 @@ const {
       const tabs = page.locator('#tabs button');
       const checks = page.locator('#checks select');
       assert.equal(await tabs.count(), 4);
-      assert.equal(await checks.count(), 8);
+      assert.equal(await checks.count(), 14);
       for (let i = 0; i < 4; i++) {
         await tabs.nth(i).click();
         await checks.nth(i).selectOption(i === 2 ? 'Issue' : 'Pass');
         await page.fill('#notes', 'Observations ' + i);
-        assert.equal(await page.textContent('#progress'), '1 of 8 checked');
+        assert.equal(await page.textContent('#progress'), '1 of 14 checked');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
       await tabs.first().click();
@@ -107,7 +107,7 @@ const {
       assert.equal(md.match(/Observations /g).length, 4);
       assert.equal(md.match(/ — Issue/g).length, 1);
       assert.equal(md.match(/ — Pass/g).length, 3);
-      assert.equal(md.match(/ — Untested/g).length, 28);
+      assert.equal(md.match(/ — Untested/g).length, 52);
       console.log('Sheet and export verified at width', width);
     }
     assert.deepEqual(errors, []);

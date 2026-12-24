@@ -134,9 +134,11 @@ void cold(void) {
     CALL(ROM_SetNotInSaveFailedScreen);
     if (MEM32(RAM_gFlashMemoryPresent) != 1)
         CALL(ROM_DoSoftReset);
+    // RAM_LoopStage holds only the transient loop. The packed
+    // read-only lookup tables begin immediately after these 0x680 bytes.
     for (u32 i = 0; i < 0x680; i += 4) {
-        MEM32(RAM_IntrMain_Buffer_384 + i) = MEM32(RAM___malloc_av__532 + i);
-        MEM32(RAM___malloc_av__532 + i) = 0;
+        MEM32(RAM_IntrMain_Buffer_384 + i) = MEM32(RAM_LoopStage + i);
+        MEM32(RAM_LoopStage + i) = 0;
     }
     game_loop();
 }

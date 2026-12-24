@@ -11,7 +11,12 @@ void setup(void) {
     *(unsigned short *)*(u32 *)RAM_gSaveBlock2Ptr = 0xffbb;
     CALL(ROM_NewGameInitData);
     CALL(ROM_PlayTimeCounter_Start);
-    ((void (*)(u32, int, int, int, int, int, int, int))ROM_CreateMon_THUMB)(RAM_gPlayerParty, 7, 9,
+#ifdef TEST_FLY
+    const int species = 16, level = 19; // Pidgey
+#else
+    const int species = 7, level = 9;
+#endif
+    ((void (*)(u32, int, int, int, int, int, int, int))ROM_CreateMon_THUMB)(RAM_gPlayerParty, species, level,
                                                                             20, 1, 1, 0, 0);
     *(unsigned char *)RAM_gPlayerPartyCount = 1;
     void (*give)(int, int) = (void *)ROM_AddBagItem_THUMB;
@@ -22,6 +27,13 @@ void setup(void) {
     flag(0x828);
     flag(0x829);
     flag(0x82f);
+#ifdef TEST_FLY
+    // Temporary party only. Give Fly, the Thunder Badge and map markers.
+    ((void (*)(u32, int, int))ROM_SetMonMoveSlot_THUMB)(RAM_gPlayerParty, 19, 0);
+    flag(0x822);
+    for (int i = 0x890; i <= 0x8a1; i++)
+        flag(i);
+#endif
 #ifdef STORY_COMPLETE
     /* Simulate having completed four introductory scenes. Test copy only. */
     void (*scene)(int, int) = (void *)ROM_VarSet_THUMB;

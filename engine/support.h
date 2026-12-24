@@ -48,7 +48,7 @@ static __attribute__((noinline)) void fill32(void *d, u32 v, u32 bytes) {
     for (bytes >>= 2; bytes; bytes--)
         *o++ = v;
 }
-static __attribute__((noinline)) u32 mix(u32 a, u32 b, u32 t) { /* t of 32 parts b */
+static __attribute__((section(".tables.code"), noinline)) u32 mix(u32 a, u32 b, u32 t) { /* t of 32 parts b */
     u32 r = 0;
     for (u32 s = 0; s < 15; s += 5)
         r |= ((((a >> s) & 31) * (32 - t) + ((b >> s) & 31) * t + 16) >> 5) << s;
@@ -66,15 +66,6 @@ static int divide(int a, int b) {
     register int r1 __asm__("r1") = b;
     __asm__ volatile("swi 6" : "+r"(r0), "+r"(r1)::"r2", "r3", "cc");
     return r0;
-}
-// Identical to the rounded 16-bit table. Generate it once per camera
-// allocation so that the persistent image need not carry the 256 bytes.
-static u16 *RECIP;
-static __attribute__((noinline)) void make_table(u16 *out) {
-    RECIP = out;
-    out[0] = 65535;
-    for (int i = 129; i < 256; i++)
-        out[i - 128] = divide(8388608 + (i >> 1), i);
 }
 static __attribute__((noinline)) int qsin(u32 i) {
     int p = SIN[(i & 64) ? 64 - (i & 63) : (i & 63)];

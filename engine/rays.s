@@ -367,6 +367,19 @@ ray:
     b .projected
 .choose_face:
     and r2,r0,#0x3f00
+    @ Gate faces have contiguous bands, independent of the tiles behind them.
+    sub r3,r2,#0x3c00
+    cmp r3,#0x300
+    bhs .normal_face
+    and r8,r0,#255
+    add r8,r8,#0x50000
+    @ Profiles 61/62 use their skirt on north/south faces and the
+    @ same repeating risers on the approach. 60 always adds zero.
+    ldr r2,[r12,#80]
+    cmp r2,#0
+    addeq r8,r8,r3,lsr #7
+    b .face_setup
+.normal_face:
     cmp r2,#0x1d00
     moveq r8,#0x40000
     beq .face_setup
@@ -379,6 +392,17 @@ ray:
     ldreq r2,[r12,#12]
     cmp r2,#0
     ble .face_setup
+    @ Indoor TV. The northbound face above keeps the original screen.
+    @ Side crossings use the case, the southbound view the vented back.
+    and r3,r0,#255
+    cmp r3,#117
+    bne .not_tv
+    mov r8,#0x50000
+    cmp r2,#4
+    addeq r8,r8,#118
+    addne r8,r8,#119
+    b .face_setup
+.not_tv:
     and r2,r0,#0x3f00
     ldr r3,[r12,#84]
     ldrb r2,[r3,r2,lsr #8]
@@ -399,6 +423,10 @@ ray:
     str r2,[r12,#104]
     b .regular
 .profile:
+    cmp r8,#0x50000
+    andhs r0,r8,#255
+    addhs r0,r0,r7,lsr #16
+    bhs .draw_stack
     cmp r8,#0x40000
     movhs r0,r7,lsr #16
     addhs r0,r0,#121

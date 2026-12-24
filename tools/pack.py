@@ -71,12 +71,16 @@ def package(output):
     parts = []
     for name in ("core", "aux"):
         raw = (output / SECTION_FILES[name]).read_bytes()
+        if name == "aux":
+            # Stage the same 0x680-byte loop copy immediately before the
+            # read-only tables. Startup clears only the temporary copy.
+            tables = (output / SECTION_FILES["tables"]).read_bytes()
+            assert len(raw) <= 0x678 and len(tables) <= 0x450
+            raw = raw.ljust(0x680, b"\0") + tables
         encoded = encode(raw)
         if decode(encoded) != raw:
             raise ValueError(f"LZ77 round trip failed for {name}")
         parts.append(encoded)
-    if len(parts[1]) > 0x680:
-        raise ValueError("Compressed fast loop exceeds its staging buffer")
     image = b"".join(parts)
     checksum = 0
     for (word,) in struct.iter_unpack("<I", image):

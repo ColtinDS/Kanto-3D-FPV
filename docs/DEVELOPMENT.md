@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.0/Kanto-3D-FPV-v1.0.0.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.1/Kanto-3D-FPV-v1.0.1.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -22,10 +22,11 @@ Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is be
 | GB-Link transfer | [sender/camera.js](../sender/camera.js) and [sender/link](../sender/link) |
 | Field input and returning from menus | [engine/lens.h](../engine/lens.h) and [engine/camera.h](../engine/camera.h) |
 | Scenery and perspective | [engine/view.h](../engine/view.h), [engine/scenery.h](../engine/scenery.h) and [engine/rays.s](../engine/rays.s) |
+| Gatehouses, terrain and TVs | [engine/gates.h](../engine/gates.h), [engine/features.h](../engine/features.h) and [engine/television.h](../engine/television.h) |
 | Game and revision settings | [tools/bindings.tsv](../tools/bindings.tsv) and [tools/targets.py](../tools/targets.py) |
 | Test coverage | [tests](../tests) and [the testing guide](TESTING.md) |
 
-[build.py](../build.py) coordinates compilation, packing and bundling. The engine uses a single C translation unit with several included headers to fit the GBA memory budget. The linker checks the size of both resident sections. See [how it works](HOW-IT-WORKS.md) for the memory layout.
+[build.py](../build.py) coordinates compilation, packing and bundling. The engine uses a single C translation unit with several included headers to fit the GBA memory budget. The linker checks the Help reserve, fast loop and read-only region. See [how it works](HOW-IT-WORKS.md) for the memory layout.
 
 ### Four versions from the same source
 
@@ -43,12 +44,13 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.0.0.json](../tests/release/v1.0.0.json) come from the [published v1.0.0 release](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.0). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies five SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.0.1.json](../tests/release/v1.0.1.json) come from Build 15, the tested build used for [v1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies six SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |
 | `core.bin` | Main engine section |
 | `fast-loop.bin` | Fast drawing section, called `.aux` in the linker |
+| `tables.bin` | Read-only data and routines |
 | `installer.bin` | Receiver sent to the cartridge |
 | `image.bin` | Packed program sent after the receiver |
 | `ok.bin` | The complete successful message exchange with simulated replies |

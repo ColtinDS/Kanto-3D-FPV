@@ -1,4 +1,4 @@
-"""Compile the engine for ARM7TDMI and link the two resident RAM sections."""
+"""Compile the engine for ARM7TDMI and link the resident RAM sections."""
 
 import os
 import subprocess
@@ -13,7 +13,7 @@ ZIG = Path(ziglang.__file__).parent / ("zig.exe" if os.name == "nt" else "zig")
 
 
 # AUX is a reserved Windows device name, even with a file extension.
-SECTION_FILES = {"core": "core.bin", "aux": "fast-loop.bin"}
+SECTION_FILES = {"core": "core.bin", "aux": "fast-loop.bin", "tables": "tables.bin"}
 
 
 def invoke(*args):
@@ -67,7 +67,7 @@ def compile_engine(output):
     sizes = {}
     with image.open("rb") as binary:
         elf = ELFFile(binary)
-        for name in ("core", "state", "aux"):
+        for name in ("core", "state", "aux", "tables"):
             section = elf.get_section_by_name("." + name)
             sizes[name] = section["sh_size"]
             if name in SECTION_FILES:
@@ -82,6 +82,6 @@ def compile_fixtures(output):
     fixtures = ROOT / "tests" / "fixtures"
     obj = compile_one(output, fixtures / "boot.s", "test")
     invoke("ld.lld", "-Ttext=0x08f60000", "-o", output / "test.elf", obj)
-    for name in ("fixture", "lit", "postgame"):
+    for name in ("fixture", "lit", "postgame", "fly"):
         obj = compile_one(output, fixtures / f"{name}.c", name, "thumb", "-Os")
         invoke("ld.lld", "-Ttext=0x08f70000", "-e", "setup", "-o", output / f"{name}.elf", obj)

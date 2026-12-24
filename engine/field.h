@@ -93,24 +93,3 @@ static void camera_at(s32 *x, s32 *y) {
 }
 
 /* ---- the camera ---------------------------------------------------------------------------- */
-
-/* a * 2^shift / x for a < 2^16, x > 0, to 16 bits. */
-static u32 over_(u32 a, u32 x, s32 shift) {
-    s32 s = 36 - shift;
-    while (x >= 1u << 21) {
-        x >>= 1;
-        s++;
-    }
-    while (x < 1u << 16) {
-        x <<= 4;
-        s -= 4;
-    }
-    while (x < 1u << 20) {
-        x <<= 1;
-        s--;
-    }
-    const u32 i = (x >> 13) - 128, f = x & 8191;
-    const u32 r = RECIP[i], next = i == 127 ? 32768 : RECIP[i + 1];
-    const u32 p = a * (r - ((r - next) * f >> 13));
-    return s >= 0 ? p >> s : p << -s;
-}

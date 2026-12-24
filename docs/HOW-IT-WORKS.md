@@ -23,6 +23,10 @@ The same sender works with original retail cartridges and should work with most 
 
 The [renderer](../engine/view.h) reads the current map and its active tiles. It uses the game's art for the ground and visible objects. [Scenery rules](../engine/scenery.h) infer structures from groups of tiles, so a shop roof can slope back and a side wall can span more than one tile. This also explains why a rare building shape can produce an unexpected outline. Characters use their game sprites. Close-up rendering limits magnification to help keep faces visible.
 
+[Gatehouse rendering](../engine/gates.h) uses each layout to line up the entrance with the path, place the exit mats and draw the steps. The openings represent a passage. The next room loads when you cross the threshold. The [TV renderer](../engine/television.h) assembles a single cabinet and selects the front, side or rear for each viewing direction.
+
+The game signals a successful Fly trip as it loads the destination. At that point FPV sets the current and target headings to south before the field becomes visible. Cancelling Fly, walking through a door or crossing a route does not trigger this change.
+
 The view uses 120 × 80 samples at rest and reduces horizontal detail while moving. On complex scenes it can take multiple game frames to finish drawing. Connected routes can keep the previous complete view visible while the next one is prepared.
 
 ## What stays with the game
@@ -35,10 +39,11 @@ There is no separate battle simulation. Once the cartridge starts a battle, it d
 
 | Use | Space |
 | --- | ---: |
-| Main program and constants | 16,352 bytes |
-| Persistent session state | 28 bytes |
+| Main program and constants | 16,356 bytes |
+| Persistent session state | 24 bytes |
 | Space left in the 16 KiB Help reserve | 4 bytes |
 | Fast drawing loop | 1,648 of 1,656 bytes |
+| Read-only data and routines | 1,100 of 1,104 bytes |
 | Temporary scene buffer | 65 KiB |
 | Temporary frame and sprite buffer | 15 KiB |
 
@@ -48,4 +53,4 @@ The program stays in memory normally used by Help until the session ends. The la
 
 Some cartridge routines and data move between releases. [The binding table](../tools/bindings.tsv) records the per-version locations. [The build](../build.py) generates named constants in a separate directory for each revision. The same engine code compiles against each set of constants. [The bundler](../tools/bundle.py) embeds all four images into one offline page. See the [development guide](DEVELOPMENT.md) for the file layout and release comparison.
 
-The release uses the same cartridge transfers as the hardware-tested Build 12. [The manifest](results/manifest.json) records the sizes and hashes of the compiled sections. [TESTING.md](TESTING.md) separates physical compatibility reports from the automated checks.
+Version 1.0.1 uses the same four cartridge transfers as Build 15. [The manifest](results/manifest.json) records the sizes and hashes of the compiled sections. [TESTING.md](TESTING.md) separates physical compatibility reports from the automated checks.

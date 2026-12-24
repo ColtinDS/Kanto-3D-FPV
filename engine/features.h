@@ -1,41 +1,74 @@
-/* Same outdoor classes as the original Pallet camera, indexed by
- * tileset and metatile. The high bits encode low objects, rails, ledges,
- * common rock and Ember rock. The low ten bits start an inclusive run. */
+/* Encode one inclusive tile range in 16 bits. Bits 0..9 select a tile,
+ * 10..12 select its class, 13..15 give the number of additional tiles.
+ * Class 7 changes the active secondary bank. Keep common ranges first. */
 #define FEATURES ((u8 *)sc->tex[116])
+#define RANGE(kind, first, n) ((first) | ((kind) << 10) | (((n) - 1) << 13))
+#define BANK(n) RANGE(7, n, 1)
 static void classify(void) {
-    static const struct Range {
-        u16 key;
-        u8 extra, bank;
-    } ranges[] = {
-        {0x0402, 1, 0},  {0x0405, 0, 0},  {0x0487, 0, 0},  {0x048d, 2, 0},  {0x0497, 0, 0},
-        {0x049e, 1, 0},  {0x04af, 2, 0},  {0x04b7, 2, 0},  {0x04c0, 1, 0},  {0x04c8, 1, 0},
-        {0x04d6, 1, 0},  {0x04de, 1, 0},  {0x04e6, 9, 0},  {0x04f8, 1, 0},  {0x04fc, 1, 0},
-        {0x0535, 1, 0},  {0x053d, 2, 0},  {0x0546, 0, 0},  {0x054d, 0, 0},  {0x0557, 0, 0},
-        {0x0568, 1, 0},  {0x05f0, 0, 0},  {0x0627, 0, 0},  {0x08f0, 7, 0},  {0x0c83, 3, 0},
-        {0x0c96, 0, 0},  {0x1068, 5, 0},  {0x1070, 3, 0},  {0x1075, 0, 0},  {0x1078, 5, 0},
-        {0x1080, 2, 0},  {0x1088, 0, 0},  {0x108a, 0, 0},  {0x1090, 0, 0},  {0x1092, 0, 0},
-        {0x1098, 2, 0},  {0x10a0, 2, 0},  {0x10a8, 0, 0},  {0x10aa, 0, 0},  {0x10b2, 3, 0},
-        {0x10ba, 1, 0},  {0x11e4, 0, 0},  {0x11f1, 5, 0},  {0x120f, 0, 0},  {0x121e, 1, 0},
-        {0x0684, 0, 1},  {0x0687, 0, 1},  {0x06ad, 0, 1},  {0x0685, 2, 2},  {0x068d, 2, 2},
-        {0x0695, 0, 2},  {0x1296, 1, 2},  {0x129e, 0, 2},  {0x0685, 1, 4},  {0x06d5, 0, 4},
-        {0x06d7, 0, 4},  {0x06e9, 0, 4},  {0x06d8, 0, 5},  {0x06e0, 0, 5},  {0x0736, 1, 5},
-        {0x0b4c, 0, 5},  {0x0688, 1, 6},  {0x06c3, 2, 6},  {0x072f, 0, 7},  {0x068a, 0, 8},
-        {0x068e, 0, 8},  {0x0b3f, 0, 8},  {0x06c6, 1, 10}, {0x06e8, 3, 10}, {0x070c, 1, 11},
-        {0x0718, 2, 11}, {0x071c, 2, 11}, {0x0723, 0, 11}, {0x0725, 1, 11}, {0x0728, 2, 11},
-        {0x072d, 2, 11}, {0x073c, 0, 11}, {0x0746, 1, 11}, {0x0b20, 0, 11}, {0x0b22, 0, 11},
-        {0x0b44, 1, 11}, {0x06a7, 0, 34}, {0x06b9, 0, 61}, {0x06bb, 1, 61}, {0x0729, 5, 61},
-        {0x0b24, 0, 61}, {0x0b26, 2, 61}, {0x1734, 3, 61}, {0x173c, 3, 61}, {0x1745, 0, 61},
-        {0x1747, 0, 61}, {0x174e, 1, 61}, {0x1751, 0, 61}, {0x1753, 2, 61}, {0x1759, 0, 61},
-        {0x175b, 4, 61}, {0x1761, 6, 61}, {0x176b, 1, 61}, {0x1770, 2, 61}, {0x0681, 4, 62},
-        {0x0690, 0, 62}, {0x0698, 0, 62}, {0x06a4, 2, 62}, {0x06f0, 2, 62}, {0x070a, 0, 62},
-        {0x1305, 1, 62}, {0x073f, 0, 63}, {0x132f, 1, 63}, {0x1338, 0, 63},
+    static const u16 ranges[] = {
+        BANK(0),
+        RANGE(6, 0x044, 3), RANGE(6, 0x04c, 3), RANGE(6, 0x05c, 3), RANGE(6, 0x064, 3),
+        RANGE(6, 0x183, 3), RANGE(6, 0x188, 3), RANGE(6, 0x190, 3), RANGE(6, 0x1b5, 3),
+        RANGE(6, 0x170, 2),
+        // Class 3 marks raised outdoor ledges, including the end caps.
+        RANGE(3, 0x083, 5), RANGE(3, 0x08d, 3), RANGE(3, 0x096, 2), RANGE(3, 0x09e, 1),
+        RANGE(3, 0x0b0, 2), RANGE(3, 0x0b8, 2), RANGE(3, 0x0c0, 2), RANGE(3, 0x0c8, 2),
+        RANGE(1, 0x09f, 1), RANGE(1, 0x0af, 1), RANGE(1, 0x0b7, 1),
+        RANGE(1, 0x0d6, 2), RANGE(1, 0x0de, 2), RANGE(1, 0x135, 2), RANGE(1, 0x13d, 3),
+        RANGE(1, 0x146, 1), RANGE(1, 0x14d, 1), RANGE(1, 0x157, 1), RANGE(1, 0x1f0, 1),
+        RANGE(1, 0x227, 1), RANGE(2, 0x0f0, 8), RANGE(4, 0x068, 6), RANGE(4, 0x070, 4),
+        RANGE(4, 0x075, 1), RANGE(4, 0x078, 6), RANGE(4, 0x080, 3), RANGE(4, 0x088, 1),
+        RANGE(4, 0x08a, 1), RANGE(4, 0x090, 1), RANGE(4, 0x092, 1), RANGE(4, 0x098, 3),
+        RANGE(4, 0x0a0, 3), RANGE(4, 0x0a8, 1), RANGE(4, 0x0aa, 1), RANGE(4, 0x0b2, 4),
+        RANGE(4, 0x0ba, 2), RANGE(4, 0x1e4, 1), RANGE(4, 0x1f1, 6), RANGE(4, 0x20f, 1),
+        RANGE(4, 0x21e, 2),
+        BANK(1),
+        RANGE(1, 0x284, 1), RANGE(1, 0x287, 1), RANGE(1, 0x2ad, 1),
+        BANK(2),
+        RANGE(6, 0x2b5, 3), RANGE(1, 0x285, 3), RANGE(1, 0x28d, 1), RANGE(3, 0x28e, 2),
+        RANGE(3, 0x295, 1),
+        RANGE(4, 0x296, 2), RANGE(4, 0x29e, 1),
+        BANK(4),
+        RANGE(1, 0x285, 2), RANGE(1, 0x2d5, 1), RANGE(1, 0x2d7, 1), RANGE(1, 0x2e9, 1),
+        RANGE(3, 0x302, 1),
+        BANK(5),
+        RANGE(1, 0x2d8, 1), RANGE(1, 0x2e0, 1), RANGE(1, 0x336, 2), RANGE(2, 0x34c, 1),
+        BANK(6),
+        RANGE(1, 0x288, 2), RANGE(1, 0x2c3, 3),
+        BANK(7),
+        RANGE(1, 0x32f, 1),
+        BANK(8),
+        RANGE(3, 0x28a, 1), RANGE(1, 0x28e, 1), RANGE(2, 0x33f, 1), RANGE(2, 0x336, 2),
+        BANK(10),
+        RANGE(6, 0x2f0, 3), RANGE(6, 0x30f, 1), RANGE(1, 0x2c6, 2), RANGE(1, 0x2e8, 4),
+        BANK(11),
+        RANGE(1, 0x30c, 2), RANGE(1, 0x318, 3), RANGE(1, 0x31c, 3), RANGE(1, 0x323, 1),
+        RANGE(1, 0x325, 2), RANGE(1, 0x328, 3), RANGE(1, 0x32d, 3), RANGE(1, 0x33c, 1),
+        RANGE(1, 0x346, 2), RANGE(2, 0x320, 1), RANGE(2, 0x322, 1), RANGE(2, 0x344, 2),
+        BANK(34),
+        RANGE(1, 0x2a7, 1),
+        BANK(61),
+        RANGE(1, 0x2b9, 1), RANGE(1, 0x2bb, 2), RANGE(1, 0x329, 6), RANGE(2, 0x324, 1),
+        RANGE(2, 0x326, 3), RANGE(5, 0x334, 4), RANGE(5, 0x33c, 4), RANGE(5, 0x345, 1),
+        RANGE(5, 0x347, 1), RANGE(5, 0x34e, 2), RANGE(5, 0x351, 1), RANGE(5, 0x353, 3),
+        RANGE(5, 0x359, 1), RANGE(5, 0x35b, 5), RANGE(5, 0x361, 2), RANGE(5, 0x36b, 2),
+        RANGE(5, 0x370, 3), RANGE(3, 0x363, 8), RANGE(3, 0x36f, 1),
+        BANK(62),
+        RANGE(1, 0x281, 5), RANGE(1, 0x290, 1), RANGE(1, 0x298, 1), RANGE(1, 0x2a4, 3),
+        RANGE(1, 0x2f0, 3), RANGE(1, 0x30a, 1), RANGE(4, 0x305, 2),
+        BANK(63),
+        RANGE(1, 0x33f, 1), RANGE(4, 0x32f, 2), RANGE(4, 0x338, 1),
     };
     fill32(FEATURES, 0, 1024);
+    int enabled = 1;
     for (u32 i = 0; i < sizeof ranges / sizeof ranges[0]; i++) {
-        const struct Range *r = &ranges[i];
-        if (r->bank && (u32)sc->layout->tilesets[1] != ((u32)ROM_gTileset_General) + 24 * r->bank)
-            continue;
-        for (int j = 0; j <= r->extra; j++)
-            FEATURES[(r->key & 1023) + j] = r->key >> 10;
+        int v = ranges[i], first = v & 1023, kind = (v >> 10) & 7;
+        if (kind == 7)
+            enabled = !first || (u32)sc->layout->tilesets[1] == ROM_gTileset_General + 24 * first;
+        else if (enabled)
+            for (int j = 0; j <= (v >> 13); j++)
+                FEATURES[first + j] = kind;
     }
 }
+#undef BANK
+#undef RANGE

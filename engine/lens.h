@@ -75,7 +75,7 @@ static __attribute__((noinline)) void exit_view(void) {
     heap_give((u8 *)sc, SCENE_BYTES);
     sc = 0;
 }
-static void view_init(void) {
+static __attribute__((noinline)) void view_init(void) {
     if (!sc) {
         sc = (struct Camera3 *)heap_take(SCENE_BYTES);
         if (!sc)
@@ -100,7 +100,6 @@ static void view_init(void) {
     s->inside = WORLD->type == 4 || WORLD->type == 8 || WORLD->type == 9;
     s->col = s->next = 0;
     SHOT->rayKey = 0;
-    make_table(SHOT->table);
     s->angle = look;
     s->x = s->y = 0;
     s->eye = 0;
@@ -115,7 +114,8 @@ static void view_init(void) {
     if (!s->inside)
         scenery();
     buildings();
-    for (int i = 1; i < 1536; i++)
+    gate_art();
+    for (int i = 1; i < INV_N; i++)
         s->inv[i] = divide(FOCAL * 256, i);
 }
 /* The live NPC and player sprites use the game's current OBJ tiles and
@@ -213,6 +213,10 @@ static void people(void) {
 }
 static __attribute__((noinline)) int choices(int stage);
 static void prepare_view(void) {
+    // Fly installs this callback after takeoff, before loading the destination.
+    // Set both angles while the map is dark so the first visible view faces south.
+    if (MEM32(RAM_gFieldCallback) == ROM_FieldCallback_FlyIntoMap_THUMB)
+        look = desired = 1u << 14;
     if (waitForUnlock || !field() || (REG_DMA0CNT_H & 0x8000))
         return;
     if (!sc || sc->layout != WORLD->layout || sc->where != *MAPID) {

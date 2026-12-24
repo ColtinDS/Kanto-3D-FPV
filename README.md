@@ -2,11 +2,18 @@
 
 Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance with an English copy of **Pokémon FireRed or LeafGreen**. Walk through the front door of your house, look down the road to Route 1, talk to the people you pass and step into the tall grass. When a battle starts, the game takes over just as it always does.
 
-**Tested and verified on English releases only.** I confirmed FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1 on original cartridges with GB-Link. Other language releases have not been tested and are unsupported.
+**Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.0.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.0/Kanto-3D-FPV-v1.0.0.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.0) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.1/Kanto-3D-FPV-v1.0.1.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.1) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Use the release ZIP linked above to play. Extract it and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally. You need your cartridge, a GBA and GB-Link. You can leave the source files alone. The v1.0.0 ZIP includes the original guide, so check the [online README for the latest flashcart compatibility information](https://github.com/ColtinDS/Kanto-3D-FPV/blob/main/README.md#cartridge-compatibility).
+Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.0.1** at the top of the page and send FPV again. Keep using your existing save.
+
+## What's new in 1.0.1
+
+- Enter route gates through doorways that line up with the path. Inside, the exits and stairs are easier to spot, and you can see across the tables upstairs.
+- Walk into Fuchsia City from Route 15 without the towering fence post. Ledges have continuous stone faces, including on the Sevii Islands.
+- Walk around the TV in your bedroom. The screen appears once, on the front, and the cabinet has a clear top edge.
+- Use **Fly** in first person and land facing south, away from the Pokémon Center. Cancelling Fly keeps your previous direction.
 
 ## Why I made this
 
@@ -28,7 +35,7 @@ On a flashcart, launch your own unmodified copy of the game and use Mystery Gift
 
 ## Cartridge compatibility
 
-The sender identifies the game and revision automatically. There is no version selector.
+The sender identifies the game and revision automatically. I verified these four English versions on original cartridges with GB-Link for the first release. The [1.0.1 test report](docs/TESTING.md) covers the updated builds.
 
 | English cartridge | Game code | Revision | Original retail cartridge |
 | --- | --- | --- | --- |
@@ -78,7 +85,7 @@ The cartridge still controls where you can walk, when you need Surf, where you c
 - The game supplies a flat map. FPV estimates depth and height from the tiles, so unusual building corners, overlapping characters and scenery near map edges can look imperfect.
 - The view can take longer to draw in busy areas. Full-screen menus, warps and scripted scenes may briefly show the original display. FPV resumes when the field is available.
 - The Help feature is unavailable while the program is loaded. In dark areas such as Rock Tunnel, use Flash to make the first-person view available.
-- Separate emulator checks verified a sample on **421 of 425 maps** per version, including all **76 outdoor maps**, and **100 land crossings** per version. The [test report](docs/TESTING.md) lists the four unverified locations and the limits of those checks.
+- The [test report](docs/TESTING.md) covers the new gatehouse, scenery and Fly checks on all four revisions. It also lists the four locations left unverified in the original map survey.
 
 ## Documentation and support
 

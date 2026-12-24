@@ -42,6 +42,8 @@ def inspect(mode=None, party=None, hp=None):
     if "stock" in sys.argv:
         assert ram[0x3B174:0x3B184] != core[:16]
     else:
+        tables = Path("tables.bin").read_bytes()
+        assert ram[0x3FBB0 : 0x3FBB0 + len(tables)] == tables
         assert ram[0x3B174 : 0x3B174 + len(core)] == core
         assert x[0x19000 + 0x3700 : 0x19000 + 0x3700 + len(aux)] == aux
     actual = (x[0x400] & 7, ram[0x24029], struct.unpack_from("<H", ram, 0x24284 + 86)[0])

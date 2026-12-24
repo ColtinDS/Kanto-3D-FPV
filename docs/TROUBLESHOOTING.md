@@ -34,6 +34,8 @@ FPV should work on most GBA flashcarts. The two tested models are SuperChis and 
 
 **I am still looking down at the map.** FPV starts off. Wait until a dialogue box, script, fade or menu finishes, then try the toggle from a normal outdoor position. Release R after toggling. If you reset after receiving the transfer, send it again.
 
+**I landed facing a Pokémon Center door.** Check for **v1.0.1** at the top of the sender. An older copy of the HTML file still sends its original version. Finish any save in progress, restart normally and send FPV from the updated page. The south-facing view applies when you finish a flight with FPV on.
+
 **The view pauses in a menu or battle.** Full-screen pages and battles use the original display. Returning to Start can briefly show a black background while the field redraws. If the view stays unavailable, try a normal outdoor area. In Rock Tunnel, the darkness effect can prevent FPV until Flash is active.
 
 **The game looks or behaves unexpectedly.** Stop without saving. Once any save operation has finished, reset to return to the ordinary game. If the problem remains, check the cartridge normally before attempting another transfer.

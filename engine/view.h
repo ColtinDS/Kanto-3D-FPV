@@ -11,8 +11,10 @@
 #define SCENE_BYTES 0x10400
 #define SHOT_BYTES 0x3c00
 #define TILE_N 208
-// 0..115 live textures, 116..119 terrain classes, 120..126 cliffs, 127..134 prop sides, 135..182 billboards,
-// 183..198 sky, 199..202 height and style lookup, 203..207 siding.
+#define GATE_BANDS 6
+#define INV_N 768
+// 0..115 live textures, 116..119 terrain classes or indoor TV, 120..126 cliffs, 127..134 prop sides, 135..182 billboards,
+// 183..198 sky, 199..202 height and style lookup, 203..207 siding, 208..213 gate faces.
 #define CACHE_N 116
 static struct Shot *SHOT;
 struct Shot {
@@ -30,17 +32,19 @@ struct Shot {
     } rays[CX];
     u32 rayKey, buildingKey;
     u8 *art[4][15];
-    u16 table[128];
+    u16 reservedTable[128]; // Preserve the tested shot offsets.
     u32 usedRows[CACHE_N];
     u32 face[16];
 };
 struct Camera3 {
     const struct Layout *layout;
-    u16 where, padding;
+    u16 where, gate;
     u16 id[TILE_N];
-    u8 slot[1024], tex[TILE_N][256];
+    u8 slot[1024], tex[TILE_N + GATE_BANDS][256];
     u32 next;
-    u16 inv[1536];
+    // Ray cutoff is 280 pixels. Allow for the last crossing and
+    // 32 pixels of ridge depth. Reuse the former high entries for gates.
+    u16 inv[INV_N];
     s32 x, y, dx, dy, eye, horizon;
     u32 angle;
     u16 step;
@@ -60,16 +64,16 @@ typedef char scene_memory[sizeof(struct Camera3) <= SCENE_BYTES ? 1 : -1];
 static struct Camera3 *sc;
 static u8 wanted, visible, complete, debounce, turning;
 static u16 look, desired;
-static int abs_i(int v) {
+static __attribute__((noinline)) int abs_i(int v) {
     return v < 0 ? -v : v;
 }
 static __attribute__((noinline)) int clamp(int v, int low, int high) {
     return v < low ? low : v > high ? high : v;
 }
-static const struct Tileset *bank(int m) {
+static __attribute__((noinline)) const struct Tileset *bank(int m) {
     return sc->layout->tilesets[m >= 640];
 }
-static int index_of(int m) {
+static __attribute__((noinline)) int index_of(int m) {
     return m >= 640 ? m - 640 : m;
 }
 /* Lazily expand a metatile to a linear texture using the live VRAM tiles,
@@ -140,10 +144,10 @@ static const struct MapHeader *neighbor(const struct Connection *c) {
         (const struct MapHeader *const *const *)ROM_gMapGroups;
     return groups[c->group][c->map];
 }
-static int row_kind(const struct Layout *l, int x, int y) {
+static __attribute__((noinline)) int row_kind(const struct Layout *l, int x, int y) {
     return l->map[y * l->width + x] & 1023;
 }
-static void wall_profile(const struct Layout *l, int id, int x, int y, int rows, int height,
+static __attribute__((noinline)) void wall_profile(const struct Layout *l, int id, int x, int y, int rows, int height,
                          int door, int center) {
     const u16 *p = l->map + y * l->width + x;
     int gym = door == 0x15b;
@@ -186,7 +190,7 @@ static void wall_profile(const struct Layout *l, int id, int x, int y, int rows,
         MATERIALS[off] = 0x27;
     }
 }
-static void buildings(void) {
+static __attribute__((noinline)) void buildings(void) {
     // Codes 0..14 belong to billboards, and 15,19,31,47,63 to terrain.
     fill32(FORMS, 0, 1024);
     for (int n = 15; n < 64; n++)
@@ -194,6 +198,8 @@ static void buildings(void) {
             FORMS[n * 16 + u] = n;
     for (int u = 0; u < 16; u++)
         FORMS[29 * 16 + u] = FORMS[30 * 16 + u] = 40;
+    // Eight-pixel steps for low furniture, gate counters and rock ledges.
+    fill32(FORMS + 18 * 16, 0x08080808, 16);
     sc->count = 0;
     sc->pierX = sc->pierY = -100;
     if (sc->inside || WORLD->type > 3)
@@ -381,7 +387,7 @@ static void buildings(void) {
         }
     }
 }
-static int facade(int x, int y, int m, int a) {
+static __attribute__((noinline)) int facade(int x, int y, int m, int a) {
     int across = abs_i(x - sc->pierX), back = y - sc->pierY;
     if (across <= 3 && back >= 1 && back <= 5) {
         // Keep the floating moorings separate from the five roof panels.
@@ -460,11 +466,17 @@ static int solid(int a) {
 }
 #include "features.h"
 #include "scenery.h"
+#include "gates.h"
+#include "television.h"
 /* Heightfield for the live map. Each tile carries a texture number, a
  * height in map pixels and the offset of its lowest front tile. */
-static int describe(int x, int y) {
+static __attribute__((noinline)) int describe(int x, int y) {
     int a = cell(x, y), m = a & 1023;
     int height = 0, foot = y;
+    if (sc->gate)
+        return gate_room(m, a);
+    if (!sc->inside && FEATURES[m] == 6)
+        return gate_outside(x, y, m, a);
     // Mt. Moon's void tile can fill the entire screen up close. Use
     // the rock face from this tileset on the exposed boundary only.
     if (m == 0x2f2 && (u32)sc->layout->tilesets[1] == ROM_gTileset_Cave)
@@ -474,6 +486,18 @@ static int describe(int x, int y) {
             return tex(0x20);
         if (m == 8)
             return tex(8) | (31 << 8);
+        if (m == 0x35)
+            return television();
+        // Freestanding sets have a painted edge on the floor behind them.
+        if (y > 7 && (cell(x, y + 1) & 1023) == 0x35)
+            return tex(cell(x - 1, y) & 1023);
+        if ((cell(x, y - 1) & 1023) == 0x35) {
+            int id = tex(m);
+            // Preserve the console/stand on its real tile, at floor level.
+            u8 *p = sc->tex[id - 1];
+            fill32(p, ((const u32 *)p)[32], 128);
+            return id;
+        }
     }
     if (!sc->inside) {
         int building = facade(x, y, m, a);
@@ -486,8 +510,10 @@ static int describe(int x, int y) {
             return 121 | (29 << 8);
         if (feature == 2)
             return (14 << 8) | tex(1);
+        // Jump ledges share a top-down tile with grass or sand. Project
+        // the stone band from scenery(), using Mt. Ember's own rock there.
         if (feature == 3 && (a & 0xc00))
-            return tex(m == 0x96 ? 0x8f : 0x87) | (15 << 8);
+            return (m >= 0x363 ? 121 : 125) | (18 << 8);
         int kind = decor(m, x, y);
         if (kind)
             return (kind << 8) | (kind <= 4 ? 7 + (m & 1) : kind <= 6 ? tex(m) : tex(1));
@@ -560,7 +586,9 @@ static int pitch(struct Ray *p, int distance, int height) {
 extern void ray(struct Ray *p);
 #define DOT(c, r) (((c) & 7) * 8 + ((c) >> 3) * 640 + ((r) & 7) + (((r) >> 3) * 64))
 static int recip(int x) {
-    return x < 32 ? 0x78000 : (int)over_(16384, x, 10);
+    // Only needed on a turn or a resolution change. The original BIOS
+    // quotient avoids a second normalization table and interpolation.
+    return x < 32 ? 0x78000 : divide(1 << 24, x);
 }
 static void column(int c) {
     struct Camera3 *s = sc;

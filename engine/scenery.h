@@ -5,7 +5,7 @@
 #define SKY ((u8 *)sc->tex + 183 * 256)
 // A room has no sky. Extend the ceiling above the wall rather than
 // projecting the pitch-black off-map tile all the way to the horizon.
-static int room(void) {
+static __attribute__((noinline)) int room(void) {
     return sc->inside && sc->layout->tilesets[0] == (const struct Tileset *)ROM_gTileset_Building;
 }
 static void panorama(void) {
@@ -90,7 +90,7 @@ static void tuft(void) {
         }
     }
 }
-static void prop(int id, int bottom, int top, int height, int stretch) {
+static __attribute__((section(".tables.code"), noinline)) void prop(int id, int bottom, int top, int height, int stretch) {
     const u8 *a = sc->tex[tex(bottom) - 1], *b = top ? sc->tex[tex(top) - 1] : a;
     for (int h = 0; h < height; h++) {
         int row = stretch ? divide(h * 16, height) : h;
@@ -102,7 +102,7 @@ static void prop(int id, int bottom, int top, int height, int stretch) {
         }
     }
 }
-static int grove(void) {
+static __attribute__((noinline)) int grove(void) {
     u32 t = (u32)sc->layout->tilesets[1];
     if (t == ROM_gTileset_ViridianForest || t == ROM_gTileset_BerryForest)
         return 1;
@@ -110,7 +110,7 @@ static int grove(void) {
 }
 // Forest and Safari trees have a wider base and different palettes.
 // The two rows of map cells use three independent columns of artwork.
-static int wide_kind(int m, int type) {
+static __attribute__((noinline)) int wide_kind(int m, int type) {
     static const u16 safari[][3] = {
         {0x305, 0x306, 0x307}, {0x30b, 0x306, 0x30c}, {0x2f5, 0x2f6, 0x2f7},
         {0x320, 0x321, 0x322}, {0x2fd, 0x2fe, 0x2ff}, {0x31d, 0x31e, 0x31f},
@@ -166,7 +166,7 @@ static void broad_canopy(int safari) {
                 }
         }
 }
-static void scenery(void) {
+static __attribute__((noinline)) void scenery(void) {
     classify();
     fill32(ART(0), 0, 12 * 1024);
     canopy();
@@ -279,7 +279,7 @@ static void scenery(void) {
             }
     }
 }
-static int decor(int m, int x, int y) {
+static __attribute__((noinline)) int decor(int m, int x, int y) {
     int type = grove();
     if (type) {
         int id = wide_kind(m, type);

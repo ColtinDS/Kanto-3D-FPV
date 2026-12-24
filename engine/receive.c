@@ -61,7 +61,7 @@ __attribute__((section(".entry"))) u32 receive(u32 *param, const u8 *sb2, const 
         HALF(0x04000084) = 0;
         HALF(0x04000000) = 0x80;
         unpack(dest, RAM_sMapTilesBackup);
-        unpack(dest + SPLIT / 4, RAM___malloc_av__532);
+        unpack(dest + SPLIT / 4, RAM_LoopStage);
         ((void (*)(void))RAM_sMapTilesBackup)();
         for (;;) {
         }

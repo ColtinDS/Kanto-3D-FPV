@@ -1,0 +1,34 @@
+{
+  "BPGE1": {
+    "installer.bin": "caec8d4e67c1f3c5a5c9b1365c5277b462b180ae9f2f8f754131c8ae8c347ff0",
+    "image.bin": "f4c32ba7b318cea1f5e393f3a86e6ca6c3c599b06e985d6dbc8ff4aeef4ee632",
+    "core.bin": "5d6a47f10f42af37c2316623c5bad34a2edbb551ded77c563cd5f3b41ea11dc5",
+    "fast-loop.bin": "3fd2b06ff82b4b3ba1a075653c03ba1ef37c2562ee94280231358d2ec5be02a7",
+    "tables.bin": "830f215ee839829c5bf01f37f9d64cae53d1986ca851b32557e87861fa4ea6a9",
+    "ok.bin": "40ccb10dd055d95d79d670737318a1b43f8b2ab1161e7ef02f3570b0d49f1da2"
+  },
+  "BPRE0": {
+    "installer.bin": "1c974d32906c5d9fc9edf5ce402eb03a47130f83a760eae879d8d13b0c7f0c29",
+    "image.bin": "4818de002f6a869d586d40d94b591528db5b250fe309f7fe9eedf9ce8fcfc8b7",
+    "core.bin": "3c87a8338627b053e0eb2e0f9a858a5967b31e9d60016f702abf6f14ade72c9b",
+    "fast-loop.bin": "f848aa7325c5e2ed0c99979ab70bb65b81cebefbeacfd7ceab9be2f9c9787e3f",
+    "tables.bin": "830f215ee839829c5bf01f37f9d64cae53d1986ca851b32557e87861fa4ea6a9",
+    "ok.bin": "8f30236eb4e066b56c4a506e2187446f7760df671275cabd76c4bcd1ebc52e83"
+  },
+  "BPRE1": {
+    "installer.bin": "76b70f2f114a2a85ac5b626eeab7749c71a9870e397a18313e3617a55e72a857",
+    "image.bin": "fe060e60e233348284fbde7f054f03ba17ab4e19780e5d294e51b784a6a40a7b",
+    "core.bin": "daa6ffc7f46c85d399fa7a17b26b01f4813dfe96100c1fb2511a505f36720c8d",
+    "fast-loop.bin": "c6002967eb8d81f69af25e737b921e0e39cb401eef649e719f3fa8e893e68c28",
+    "tables.bin": "830f215ee839829c5bf01f37f9d64cae53d1986ca851b32557e87861fa4ea6a9",
+    "ok.bin": "e2c5a63c459bcc134a7e5245c7551977aa56a1becc7271a3e759a02335efae23"
+  },
+  "BPGE0": {
+    "installer.bin": "ae5e0223e6910d8bf1773dacb2522be6563722524e1a0873e40cead3791e208a",
+    "image.bin": "38724972a8955acfe6809dd69c81910d6fa001b98f5734b92d075615e934ecd5",
+    "core.bin": "8fda73d0b43df1dd72bd5dbd0662f27817c6badec1289c663e53f2b8e6f4008d",
+    "fast-loop.bin": "8360127767687e6dbd8ad10344ca1a5732f79b58383e3ca57db810c9b39c2b11",
+    "tables.bin": "830f215ee839829c5bf01f37f9d64cae53d1986ca851b32557e87861fa4ea6a9",
+    "ok.bin": "2c5f6ccc400c227cf5ff4068a4f3ce65abc61cddf561fcba712a4f177585707a"
+  }
+}
