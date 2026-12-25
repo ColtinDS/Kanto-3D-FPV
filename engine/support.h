@@ -48,7 +48,7 @@ static __attribute__((noinline)) void fill32(void *d, u32 v, u32 bytes) {
     for (bytes >>= 2; bytes; bytes--)
         *o++ = v;
 }
-static __attribute__((section(".tables.code"), noinline)) u32 mix(u32 a, u32 b, u32 t) { /* t of 32 parts b */
+static __attribute__((noinline)) u32 mix(u32 a, u32 b, u32 t) { /* t of 32 parts b */
     u32 r = 0;
     for (u32 s = 0; s < 15; s += 5)
         r |= ((((a >> s) & 31) * (32 - t) + ((b >> s) & 31) * t + 16) >> 5) << s;

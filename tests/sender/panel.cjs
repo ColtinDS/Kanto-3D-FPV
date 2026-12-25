@@ -90,12 +90,12 @@ const {
       const tabs = page.locator('#tabs button');
       const checks = page.locator('#checks select');
       assert.equal(await tabs.count(), 4);
-      assert.equal(await checks.count(), 14);
+      assert.equal(await checks.count(), 18);
       for (let i = 0; i < 4; i++) {
         await tabs.nth(i).click();
         await checks.nth(i).selectOption(i === 2 ? 'Issue' : 'Pass');
         await page.fill('#notes', 'Observations ' + i);
-        assert.equal(await page.textContent('#progress'), '1 of 14 checked');
+        assert.equal(await page.textContent('#progress'), '1 of 18 checked');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
       await tabs.first().click();
@@ -104,10 +104,12 @@ const {
       const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
       const md = fs.readFileSync(await file.path(), 'utf8');
       assert.equal(md, await page.inputValue('#report'));
+      assert.ok(md.includes('Kanto 3D FPV · v1.1 · Physical cartridge tests'));
+      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.1-hardware.md');
       assert.equal(md.match(/Observations /g).length, 4);
       assert.equal(md.match(/ — Issue/g).length, 1);
       assert.equal(md.match(/ — Pass/g).length, 3);
-      assert.equal(md.match(/ — Untested/g).length, 52);
+      assert.equal(md.match(/ — Untested/g).length, 68);
       console.log('Sheet and export verified at width', width);
     }
     assert.deepEqual(errors, []);

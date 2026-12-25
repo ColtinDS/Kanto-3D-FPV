@@ -21,7 +21,11 @@ The same sender works with original retail cartridges and should work with most 
 
 [Input and view management](../engine/lens.h) keep the direction you look separate from the direction you are walking. A backward step becomes a normal direction input relative to your heading. The game decides whether the step is allowed, whether a ledge triggers, whether a script runs and whether a battle starts. This is why walking backward across a route can preserve your view without moving the player directly.
 
-The [renderer](../engine/view.h) reads the current map and its active tiles. It uses the game's art for the ground and visible objects. [Scenery rules](../engine/scenery.h) infer structures from groups of tiles, so a shop roof can slope back and a side wall can span more than one tile. This also explains why a rare building shape can produce an unexpected outline. Characters use their game sprites. Close-up rendering limits magnification to help keep faces visible.
+The [renderer](../engine/view.h) reads the current map and its active tiles. The game supplies the art for the ground, walls and objects. [Scenery rules](../engine/scenery.h) combine pieces that belong together, such as a plant and its pot. The round pond in Celadon uses twelve flat tiles, so turning sideways keeps the rim on the ground. Characters use their game sprites. Close-up rendering limits magnification to help keep faces visible.
+
+The [building table](../engine/buildings.h) tells the renderer where a building starts and ends. Earlier versions often estimated the shape from a door. An apartment with no entrance could go unrecognized, and the two doors of the Department Store could produce two separate buildings. The updated renderer can give both doors a single roof and keep the apartments next door separate.
+
+The [drawing loop](../engine/rays.s) uses the original frontage when you face the entrance. For a side or back, it selects a section of wall clear of the doorway. Some windows span two tiles, so the loop can read part of each to draw one complete window. A separate rear entrance position puts a door back only where you can use one. In Cerulean and Fuchsia, that position can differ from the front door by a tile.
 
 [Gatehouse rendering](../engine/gates.h) uses each layout to line up the entrance with the path, place the exit mats and draw the steps. The openings represent a passage. The next room loads when you cross the threshold. The [TV renderer](../engine/television.h) assembles a single cabinet and selects the front, side or rear for each viewing direction.
 
@@ -35,19 +39,29 @@ The view uses 120 × 80 samples at rest and reduces horizontal detail while movi
 
 There is no separate battle simulation. Once the cartridge starts a battle, it draws the transition, combatants, command menus and move effects. Its own code handles encounters, items, experience, shiny checks and saving. Changing timing can change an individual random outcome.
 
-## Why one view
+## How the scenery fits in RAM
 
-| Use | Space |
-| --- | ---: |
-| Main program and constants | 16,356 bytes |
-| Persistent session state | 24 bytes |
-| Space left in the 16 KiB Help reserve | 4 bytes |
-| Fast drawing loop | 1,648 of 1,656 bytes |
-| Read-only data and routines | 1,100 of 1,104 bytes |
-| Temporary scene buffer | 65 KiB |
-| Temporary frame and sprite buffer | 15 KiB |
+The GBA keeps FPV in three separate areas during a session. The biggest is the 16 KiB normally used by Help. The other two hold the fast drawing loop and read-only data and routines. Each has its own size limit.
 
-The program stays in memory normally used by Help until the session ends. The larger field buffers are allocated separately when needed. The feature set concentrates on first person, leaving room for field text, the Start overlay and scenery. Normal overhead play remains available with the same toggle.
+### Six bytes per building record
+
+The new layout replaces much of the code that tried to infer a building's shape at run time. Each record uses one byte each for the area, left edge, front row and height. A fifth byte holds the width and rear door position, four bits each. The last byte pairs the wall column with a rule for reading the artwork.
+
+The **185 records use 1,110 bytes** of the main program for **41 map layouts**. Some describe attached buildings or a section visible across a map boundary. When a map loads, FPV prepares up to 24 records for the current view. It puts wall and doorway information into unused rows of the existing height table. The cartridge supplies the tiles, so FPV can draw different sides of a building without carrying a separate set of pictures for each one.
+
+### Memory use by release
+
+| Region | Capacity | 1.0.1 used | 1.1 used | 1.1 free |
+| --- | ---: | ---: | ---: | ---: |
+| Help memory, including session state | 16,384 B | 16,380 B | 16,344 B | 40 B |
+| Read-only data and routines | 1,104 B | 1,100 B | 1,060 B | 44 B |
+| Fast drawing loop | 1,656 B | 1,648 B | 1,656 B | 0 B |
+
+The **16,344 bytes** in Help memory include 16,320 bytes of program code and constants plus 24 bytes of session state. Both the Help area and the read-only area had four bytes free in 1.0.1. The two free spaces are separate. A change must fit in the region where it runs.
+
+The field still uses a temporary **65 KiB scene buffer** and a **15 KiB frame and sprite buffer**. Full-screen menus can give this space back to the game. The cartridge's save storage is separate.
+
+The sender compresses the program for transfer. The packed image shrank by 200 to 204 bytes depending on the game. The table above shows what the program occupies after it is unpacked. See the [linker limits](../engine/link.ld) and [per-game sizes](TESTING.md#offline-tests-for-fpv-11).
 
 ## Four revisions, one download
 

@@ -27,6 +27,8 @@ GAMEPLAY = (
     "maps.held fixture",
     "field.arrival fixture fly",
     "maps.details fixture",
+    "maps.exteriors fixture",
+    "maps.plants fixture",
     "maps.gates fixture",
     "game.native fixture",
     "game.native reload",

@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.1/Kanto-3D-FPV-v1.0.1.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.1/Kanto-3D-FPV-v1.1.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -22,11 +22,18 @@ Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is be
 | GB-Link transfer | [sender/camera.js](../sender/camera.js) and [sender/link](../sender/link) |
 | Field input and returning from menus | [engine/lens.h](../engine/lens.h) and [engine/camera.h](../engine/camera.h) |
 | Scenery and perspective | [engine/view.h](../engine/view.h), [engine/scenery.h](../engine/scenery.h) and [engine/rays.s](../engine/rays.s) |
+| Building footprints, wall samples and rear entrances | [engine/buildings.h](../engine/buildings.h) and [the memory layout](HOW-IT-WORKS.md#how-the-scenery-fits-in-ram) |
 | Gatehouses, terrain and TVs | [engine/gates.h](../engine/gates.h), [engine/features.h](../engine/features.h) and [engine/television.h](../engine/television.h) |
 | Game and revision settings | [tools/bindings.tsv](../tools/bindings.tsv) and [tools/targets.py](../tools/targets.py) |
 | Test coverage | [tests](../tests) and [the testing guide](TESTING.md) |
 
 [build.py](../build.py) coordinates compilation, packing and bundling. The engine uses a single C translation unit with several included headers to fit the GBA memory budget. The linker checks the Help reserve, fast loop and read-only region. See [how it works](HOW-IT-WORKS.md) for the memory layout.
+
+### Changing a building
+
+Each row of [the building table](../engine/buildings.h) describes one exterior or a connected row of buildings. Use unpadded map coordinates, with the origin at the left end of the front wall. Include the full width and height of the artwork. Select a wall column clear of the entrance and check both columns when sampling across a seam. The rear door field counts from one, with zero reserved for a solid back.
+
+Keep each layout within the 24 available records. Include a neighboring map's border when a building is visible across a connection. Check the front, sides and back in the field. For the four north entrances, [the exterior tests](../tests/maps/exteriors.py) also check the destination after walking through the door.
 
 ### Four versions from the same source
 
@@ -44,7 +51,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.0.1.json](../tests/release/v1.0.1.json) are the expected checksums for [v1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies six SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.1.json](../tests/release/v1.1.json) are the expected checksums for [v1.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies six SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |

@@ -64,22 +64,29 @@ typedef char scene_memory[sizeof(struct Camera3) <= SCENE_BYTES ? 1 : -1];
 static struct Camera3 *sc;
 static u8 wanted, visible, complete, debounce, turning;
 static u16 look, desired;
-static __attribute__((noinline)) int abs_i(int v) {
+static __attribute__((section(".tables.code"), noinline)) int abs_i(int v) {
     return v < 0 ? -v : v;
 }
-static __attribute__((noinline)) int clamp(int v, int low, int high) {
+static __attribute__((section(".tables.code"), noinline)) int clamp(int v, int low, int high) {
     return v < low ? low : v > high ? high : v;
 }
 static __attribute__((noinline)) const struct Tileset *bank(int m) {
-    return sc->layout->tilesets[m >= 640];
+    // All metatile IDs are ten bits. The secondary bank starts at 640.
+    return sc->layout->tilesets[(m + 384) >> 10];
 }
 static __attribute__((noinline)) int index_of(int m) {
     return m >= 640 ? m - 640 : m;
 }
+static const u16 *layers(int m) {
+    return bank(m)->metatiles + index_of(m) * 8;
+}
+#define BACKGROUND_ONLY 1024
 /* Lazily expand a metatile to a linear texture using the live VRAM tiles,
  * flips, palette banks and the original two layers. */
 static __attribute__((noinline)) int tex(u32 m) {
     struct Camera3 *s = sc;
+    int bare = m >> 10;
+    m &= 1023;
     int n = s->slot[m];
     if (n)
         return n;
@@ -105,10 +112,10 @@ static __attribute__((noinline)) int tex(u32 m) {
     s->id[n] = m;
     s->slot[m] = n + 1;
     u8 *out = s->tex[n];
-    const u16 *p = bank(m)->metatiles + index_of(m) * 8;
+    const u16 *p = layers(m);
     u32 row[16];
     for (int i = 0; i < 4; i++) {
-        u32 a = p[i], b = p[i + 4];
+        u32 a = p[i], b = bare ? 0 : p[i + 4];
         ((PaintFn)SHOT->code)((u32 *)(0x6000000 + 32 * (a & 1023)),
                               (u32 *)(0x6000000 + 32 * (b & 1023)), a | (b << 16), row);
         u32 *o = (u32 *)out + (i & 1) * 2 + (i >> 1) * 32;
@@ -124,8 +131,10 @@ static __attribute__((noinline)) int tex(u32 m) {
         }
     return n + 1;
 }
-/* A facade belongs to a placed structure, never to a global tile ID.
- * The middle, left corner, right corner and side each get a height code.
+static __attribute__((noinline)) u8 *texture(int m) {
+    return sc->tex[tex(m) - 1];
+}
+/* The placement table describes visual surfaces only.
  * The live map still decides whether the player may enter a cell. */
 #define FORMS ((u8 *)sc->tex[199])
 #define MATERIALS ((u8 *)sc->tex[203])
@@ -144,247 +153,87 @@ static const struct MapHeader *neighbor(const struct Connection *c) {
         (const struct MapHeader *const *const *)ROM_gMapGroups;
     return groups[c->group][c->map];
 }
-static __attribute__((noinline)) int row_kind(const struct Layout *l, int x, int y) {
-    return l->map[y * l->width + x] & 1023;
-}
-static __attribute__((noinline)) void wall_profile(const struct Layout *l, int id, int x, int y, int rows, int height,
-                         int door, int center) {
-    const u16 *p = l->map + y * l->width + x;
-    int gym = door == 0x15b;
-    const u8 *wall = sc->tex[tex(p[gym ? -l->width : 0] & 1023) - 1];
-    const u8 *roof = sc->tex[tex(p[1 - (rows - 2) * l->width] & 1023) - 1];
-    const u8 *trim = sc->tex[tex(p[1 - (rows - 3) * l->width] & 1023) - 1];
-    int eave = rows == 4 ? 23 : 32;
-    for (int i = 0; i < 80; i++) {
-        int c = wall[door == 0x2a3 ? 11 * 16 + 5 : 8 * 16 + 5];
-        if (door != 0x2a3 && door != 0x2ac && (i & 7) == 6)
-            c = wall[10 * 16 + 6];
-        if (i < 4)
-            c = wall[16 * (15 - i) + 7];
-        else if (i >= eave + 4)
-            c = roof[((i & 7) == 5 ? 3 : 6) * 16 + 8];
-        else if (i >= eave)
-            c = door == 0x2a3 ? roof[3 * 16 + 7] : trim[15 * 16 + 6];
-        else if (i >= eave - 2)
-            c = wall[14 * 16 + 7];
-        else if (door == 0x2ac && (i & 7) == 0)
-            c = wall[8 * 16 + 7];
-        if (door == 0x62) {
-            // The common front door belongs to two distinct prefabs.
-            // Sample the active facade palettes for shaded metal and tile.
-            int base = center ? 0x20 : 0x30;
-            eave = center ? 32 : 25;
-            c = i == 0 || i == eave ? 0x27
-                : i < 4             ? 0x25
-                : i < 7             ? 0x24
-                : i < eave - 4      ? ((i & 7) == 5 ? 0x23 : 0x22)
-                : i < eave          ? 0x24
-                : i < eave + 3      ? 0x27
-                : i < eave + 6      ? base + 13
-                : i >= height - 2   ? base + 5
-                                    : base + (((i - eave) & 7) == 0 ? 13 : 12);
-        } else if (i >= height - 2)
-            c = wall[14 * 16 + 7];
-        int off = (i >> 4) * 256 + ((15 - i) & 15) * 16;
-        MATERIALS[off + id] = c;
-        MATERIALS[off] = 0x27;
-    }
-}
+#include "buildings.h"
 static __attribute__((noinline)) void buildings(void) {
-    // Codes 0..14 belong to billboards, and 15,19,31,47,63 to terrain.
     fill32(FORMS, 0, 1024);
     for (int n = 15; n < 64; n++)
         for (int u = 0; u < 16; u++)
             FORMS[n * 16 + u] = n;
-    for (int u = 0; u < 16; u++)
-        FORMS[29 * 16 + u] = FORMS[30 * 16 + u] = 40;
-    // Eight-pixel steps for low furniture, gate counters and rock ledges.
-    fill32(FORMS + 18 * 16, 0x08080808, 16);
+    static const u8 heights[][2] __attribute__((section(".data.profile"))) = {
+        {18, 8}, {28, 144}, {29, 87}, {30, 20}, {44, 103}};
+    for (u32 i = 0; i < sizeof heights / 2; i++)
+        fill32(FORMS + 16 * heights[i][0], heights[i][1] * 0x01010101u, 16);
     sc->count = 0;
     sc->pierX = sc->pierY = -100;
-    if (sc->inside || WORLD->type > 3)
+    if (WORLD->type > 3)
         return;
-    // Metatile at the door, offset from west, width, total rows, empty
-    // pixels above the roof ridge on the top (usually walkable) tile.
-    static const struct Shape {
-        u16 door;
-        u8 left, w, rows, cut;
-    } shapes[] = {
-        {0x2a3, 1, 5, 5, 8},  {0x2ac, 3, 7, 5, 8}, {0x15b, 3, 6, 5, 1}, {0x62, 2, 4, 4, 2},
-        {0x299, 1, 5, 4, 8},  {0x2a2, 2, 5, 4, 8}, {0x2bf, 2, 6, 4, 8}, {0x297, 1, 5, 4, 8},
-        {0x29a, 1, 5, 4, 8},  {0x30c, 1, 5, 4, 8}, {0x2b9, 1, 4, 4, 9}, {0x29b, 2, 5, 4, 1},
-        {0x2eb, 3, 7, 5, 1},  {0x2d2, 2, 6, 4, 1}, {0x2ce, 1, 5, 4, 1}, {0x298, 2, 7, 4, 8},
-        {0x29e, 1, 4, 4, 10}, {0x294, 2, 4, 5, 1}, {0x3d, 3, 7, 5, 1},  {0x2ad, 3, 7, 4, 1},
-        {0x284, 1, 4, 5, 8},  {0x2bc, 4, 9, 5, 1}};
-    u8 used[3 * (sizeof shapes / sizeof shapes[0]) + 1];
-    for (u32 k = 0; k < sizeof used; k++)
-        used[k] = 0;
-    int styles = 0;
-    const struct Layout *main = WORLD->layout;
-    const struct Links *links = WORLD->connections;
-    for (int part = -1; part < (links ? links->count : 0); part++) {
-        int ox = 0, oy = 0;
-        const struct MapHeader *header = WORLD;
-        if (part >= 0) {
-            const struct Connection *c = links->links + part;
-            header = neighbor(c);
-            const struct Layout *other = header->layout;
-            if (other->tilesets[1] != main->tilesets[1])
-                continue;
-            int dir = c->direction;
-            if (dir < 1 || dir > 4)
-                continue;
-            ox = dir < 3 ? c->offset : dir == 3 ? -other->width : main->width;
-            oy = dir > 2 ? c->offset : dir == 2 ? -other->height : main->height;
-        }
-        const struct Layout *l = header->layout;
-        const struct Events *e = header->events;
-        if (!e)
+    // Group 3 contains the towns, routes and islands. Group 1 owns
+    // the four Safari Zone areas, numbered 63 to 66 (143 to 146 here).
+    int group = sc->where & 255, map = sc->where >> 8;
+    int area = group == 3 ? map : group == 1 ? map + 80 : -1;
+    for (unsigned i = 0; i < sizeof sites / sizeof sites[0]; i++) {
+        const struct Site *b = sites + i;
+        if (b->area != area)
             continue;
-        for (int i = 0; i < e->doors && sc->count < 24; i++) {
-            int x = e->door[i].x, y = e->door[i].y;
-            if ((u32)y >= (u32)l->height || (u32)x >= (u32)l->width)
-                continue;
-            int m = row_kind(l, x, y);
-            int behavior = bank(m)->attributes[index_of(m)] & 255;
-            if (behavior != 0x69) {
-                // A ferry terminal is entered from the pier behind it.
-                // One Island's terminal straddles the Treasure Beach seam.
-                if (behavior == 0x65 && (m == 0x2b5 || m == 0x2f9 || m == 0x2e4) &&
-                    (u32)(l->tilesets[1]) >= ROM_gTileset_SeviiIslands123 &&
-                    (u32)(l->tilesets[1]) <= ROM_gTileset_SeviiIslands67 && x + ox >= -7 &&
-                    x + ox < main->width + 7 && y + oy >= -12 && y + oy < main->height + 7) {
-                    sc->pierX = x + ox + 7;
-                    sc->pierY = y + oy + 7;
-                    for (int j = 0; j < 2; j++) {
-                        FORMS[16 + j] = 9 + j;
-                        for (int u = 0; u < 16; u++)
-                            FORMS[(16 + j) * 16 + u] = 78;
-                    }
-                    for (int i = 0; i < 80; i++) {
-                        int k = (i >> 4) * 256 + ((15 - i) & 15) * 16 + 9;
-                        int c = i < 3          ? 0x37
-                                : i < 6        ? 0x35
-                                : i < 24       ? ((i & 7) == 6 ? 0x34 : 0x32)
-                                : i < 28       ? 0x23
-                                : i < 32       ? 0x27
-                                : i < 36       ? 0x2e
-                                : i >= 76      ? 0x25
-                                : (i & 7) == 5 ? 0x2b
-                                               : 0x2c;
-                        MATERIALS[k] = c;
-                        int door = i < 2    ? 0x25
-                                   : i < 5  ? 0x35
-                                   : i < 8  ? 0x34
-                                   : i < 20 ? ((i & 7) == 4 ? 0x32 : 0x33)
-                                   : i < 23 ? 0x37
-                                   : i < 25 ? 0x35
-                                            : c;
-                        int stripe = i >= 36 && i < 76;
-                        MATERIALS[k + 1] = door;
-                        MATERIALS[k + 2] = stripe ? 0x2a : c;
-                        MATERIALS[k + 3] = stripe ? 0x2d : c;
-                        MATERIALS[k + 4] = stripe ? 0x2d : i < 23 ? 0x37 : door;
-                        MATERIALS[k + 5] = stripe ? 0x2a : i >= 8 && i < 11 ? 0x21 : door;
-                    }
-                }
-                continue;
-            }
-            for (u32 k = 0; k < sizeof shapes / sizeof shapes[0]; k++) {
-                const struct Shape *shape = shapes + k;
-                if (m != shape->door)
-                    continue;
-                int left = x - shape->left, w = shape->w, h = shape->rows, cut = shape->cut;
-                int prev = x ? row_kind(l, x - 1, y) : 0;
-                int next = x + 1 < l->width ? row_kind(l, x + 1, y) : 0;
-                int center = m == 0x62 && prev == 0x61;
-                if (center) {
-                    w = 5;
-                    h = 5;
-                    cut = 10;
-                }
-                // Common doors also appear on narrower gates, terraced
-                // buildings, the Safari rest houses and attached gyms.
-                if (m == 0x15b) {
-                    if (prev == 0x15a) {
-                        for (int j = 2; j <= 4 && x + j < l->width; j++)
-                            if (row_kind(l, x + j, y) == 0x15e)
-                                w = j + 4;
-                    } else if (prev == 0x2c3) {
-                        left = x - 1;
-                        w = 3;
-                        h = 4;
-                    } else if (prev == 0x2c5 || prev == 0x31b) {
-                        left = x - 4;
-                        w = 9;
-                    } else
-                        w = 7;
-                }
-                if (m == 0x3d) {
-                    if (prev == 0x64 || prev == 0x2e5) {
-                        left = x - 1;
-                        w = 4;
-                        h = 4;
-                    }
-                    if (prev == 7 || prev == 0x3c) {
-                        left = x - (prev == 7 ? 3 : 1);
-                        w = 5;
-                        h = 3;
-                    }
-                }
-                if (m == 0x298) {
-                    if (next == 0x2bd)
-                        w = 6;
-                    if (prev == 0x2fd || prev == 0x2e1) {
-                        w = 5;
-                        h = prev == 0x2fd ? 5 : 4;
-                    }
-                }
-                if (m == 0x2bf) {
-                    if (prev == 0x2c7)
-                        h = 5;
-                    else {
-                        left = x - 1;
-                        w = 5;
-                    }
-                }
-                if (m == 0x2d2)
-                    h = 5;
-                if (m == 0x2ce && prev == 0x29b)
-                    left = x - 2;
-                // A house crossing the Five Island / Meadow line still
-                // has its trim and wall samples on the side with the door.
-                if (left < 0 || left + 1 >= l->width || y < h - 2 || (y < h - 1 && !center))
-                    break;
-                if (part >= 0 && (left + ox + w <= -7 || left + ox >= main->width + 7 ||
-                                  y + oy < -7 || y + oy - h + 1 >= main->height + 7))
-                    break;
-                int index = center ? 0 : 1 + 3 * k + h - 3;
-                int code = used[index];
-                if (!code) {
-                    if (styles >= 8)
-                        break;
-                    int id = ++styles;
-                    // Four adjacent height codes per style, skipping terrain.
-                    static const u8 codes[] = {20, 24, 32, 36, 40, 48, 52, 56};
-                    code = used[index] = codes[id - 1];
-                    int height = h * 16 - cut;
-                    wall_profile(l, id, left, y, h, height, m, center);
-                    for (int j = 0; j < 4; j++) {
-                        // The first 64 bytes double as the side profile table.
-                        FORMS[code + j] = id + (j == 3 ? 0 : 16);
-                        for (int u = 0; u < 16; u++) {
-                            int edge = j == 1 ? u : j == 2 ? 15 - u : 16;
-                            int round = m == 0x62 ? 6 : 3;
-                            FORMS[(code + j) * 16 + u] = height - (edge < round ? round - edge : 0);
-                        }
-                    }
-                }
-                sc->house[sc->count++] =
-                    (struct House){left + 7 + ox, y + 7 + oy, w, h, code, center};
-                break;
-            }
+        int x = b->x + 7, y = b->y + 7, h = b->height;
+        int k = sc->count++;
+        // 44 belongs to the museum and 47 to terrain.
+        int code = k + 32 + (k >= 12) * 2 + (k >= 13);
+        sc->house[k] = (struct House){x, y, b->span & 15, (h + 15) >> 4, code, h == 70};
+        // Unused rows of the billboard height table store the source
+        // column, its foot, optional fixed pixel and actual rear entrance.
+        FORMS[code] = x + (b->sample & 15);
+        FORMS[64 + code] = y;
+        FORMS[128 + code] = b->sample >> 4;
+        FORMS[176 + code] = b->span >> 4 ? x + (b->span >> 4) - 1 : 255;
+        fill32(FORMS + 16 * code, h * 0x01010101u, 16);
+    }
+
+    // Ferry terminals use a separate shaded profile for metal ribs.
+    // Treasure Beach shares the southern end of One Island's pier.
+    static const struct Port {
+        u16 layout;
+        s8 x, y;
+    } ports[] = {
+        {343, 9, 16}, {342, 15, 24}, {230, 12, 18}, {231, 10, 8}, {233, 10, 28},
+        {234, 12, 14}, {235, 16, 13}, {236, 11, 23}, {241, 12, 13}, {238, 12, -2}};
+    for (unsigned i = 0; i < sizeof ports / sizeof ports[0]; i++)
+        if (ports[i].layout == WORLD->layoutId) {
+            sc->pierX = ports[i].x + 7;
+            sc->pierY = ports[i].y + 7;
         }
+    if (sc->pierX == -100)
+        return;
+    for (int j = 0; j < 2; j++) {
+        FORMS[16 + j] = 9 + j;
+        for (int u = 0; u < 16; u++)
+            FORMS[(16 + j) * 16 + u] = 78;
+    }
+    for (int i = 0; i < 80; i++) {
+        int k = (i >> 4) * 256 + ((15 - i) & 15) * 16 + 9;
+        int c = i < 3          ? 0x37
+                : i < 6        ? 0x35
+                : i < 24       ? ((i & 7) == 6 ? 0x34 : 0x32)
+                : i < 28       ? 0x23
+                : i < 32       ? 0x27
+                : i < 36       ? 0x2e
+                : i >= 76      ? 0x25
+                : (i & 7) == 5 ? 0x2b
+                               : 0x2c;
+        MATERIALS[k] = c;
+        int door = i < 2    ? 0x25
+                   : i < 5  ? 0x35
+                   : i < 8  ? 0x34
+                   : i < 20 ? ((i & 7) == 4 ? 0x32 : 0x33)
+                   : i < 23 ? 0x37
+                   : i < 25 ? 0x35
+                            : c;
+        int stripe = i >= 36 && i < 76;
+        MATERIALS[k + 1] = door;
+        MATERIALS[k + 2] = stripe ? 0x2a : c;
+        MATERIALS[k + 3] = stripe ? 0x2d : c;
+        MATERIALS[k + 4] = stripe ? 0x2d : i < 23 ? 0x37 : door;
+        MATERIALS[k + 5] = stripe ? 0x2a : i >= 8 && i < 11 ? 0x21 : door;
     }
 }
 static __attribute__((noinline)) int facade(int x, int y, int m, int a) {
@@ -401,19 +250,11 @@ static __attribute__((noinline)) int facade(int x, int y, int m, int a) {
         int j = x - b->x, up = b->y - y;
         if ((u32)j >= b->w || (u32)up >= b->rows)
             continue;
-        // Seven Island's Center is flush with row zero. The shared
-        // ridge tile is still available in the primary tileset.
-        if (up == b->rows - 1) {
-            // A walkable cap contributes roof art only to a wall fetch.
-            // Bit 14 on a zero-height tile selects plain ground in the ray.
-            if (b->center && y < 7)
-                return 0x4000 | tex(0x17b + j);
+        if (b->center && y < 7)
+            return 0x4000 | tex(0x17b + j);
+        if (up && !(a & 0xc00))
             return 0x4000 | tex(m);
-        }
-        if (!(a & 0xc00))
-            continue;
-        int k = up ? 3 : (j == 0 ? 1 : j == b->w - 1 ? 2 : 0);
-        return tex(m) | ((b->code + k) << 8) | (up << 14);
+        return tex(m) | (b->code << 8);
     }
     return 0;
 }
@@ -473,10 +314,22 @@ static int solid(int a) {
 static __attribute__((noinline)) int describe(int x, int y) {
     int a = cell(x, y), m = a & 1023;
     int height = 0, foot = y;
+    // The same art spans two rows, or three when shifted by eight pixels.
+    // Only the blocking pot cell owns a plant. Keep the wall/floor layer
+    // on the cells behind and in front of it, including in gatehouses.
+    if (room()) {
+        const u16 *p = layers(m);
+        int top = p[4];
+        if ((top & ~0x12) == 0x60 || p[6] == 0x60) {
+            int pot = top == 0x62 || top == 0x70;
+            if (top == 0x70)
+                m = cell(x, y + 1) & 1023;
+            return tex(m | BACKGROUND_ONLY) | (pot ? 1 << 8 : (a & 0xc00) ? 31 << 8 : 0);
+        }
+    }
     if (sc->gate)
         return gate_room(m, a);
-    if (!sc->inside && FEATURES[m] == 6)
-        return gate_outside(x, y, m, a);
+
     // Mt. Moon's void tile can fill the entire screen up close. Use
     // the rock face from this tileset on the exposed boundary only.
     if (m == 0x2f2 && (u32)sc->layout->tilesets[1] == ROM_gTileset_Cave)
@@ -500,14 +353,42 @@ static __attribute__((noinline)) int describe(int x, int y) {
         }
     }
     if (!sc->inside) {
+        // The museum spans eleven columns. Its steps project beyond
+        // the main wall. Leave the shrubs below the other windows intact.
+        if (sc->where == 0x203 && (unsigned)(x - 19) < 11) {
+            if ((unsigned)(y - 7) < 6)
+                return tex(m) | (29 << 8);
+            if (y == 13 && (unsigned)(x - 23) < 3)
+                return tex(m) | (44 << 8);
+        }
+        // The tower crosses the Route 10 / Lavender seam. Both field
+        // buffers include the front steps (x=18, y=6 in town) with
+        // seven tiles of padding. Keep walkable roof overhangs clear.
+        if ((unsigned)(x - 22) < 7 && (sc->where == 0x0403 || sc->where == 0x1c03)) {
+            unsigned up = (sc->where == 0x0403 ? 13 : 93) - y;
+            if (up < 13)
+                return tex(m) | (28 << 8);
+            if (up < 15)
+                return tex(1);
+        }
         int building = facade(x, y, m, a);
         if (building)
             return building;
+        // The twelve Celadon fountain tiles form one plan view. A solid
+        // rim would project each slice as a separate upright wall.
+        if (sc->where == 0x603 && (unsigned)(m - 0x2cd) < 12)
+            return tex(m);
         int feature = FEATURES[m];
+        if (feature == 6)
+            return gate_outside(x, y, m, a);
+        // The last base near Route 14's sign pairs with 0x24 on its left.
+        // The leaves painted across it belong to the next tree to the south.
+        if (m == 0x2e8 && (u32)sc->layout->tilesets[1] == ROM_gTileset_General + 5 * 24)
+            m = 0x25;  // Standard right base, including its ground shadow.
         if (feature == 4 && ((a & 0xc00) || m == 0x71))
-            return 124 | (30 << 8);
+            return 123 | (30 << 8);
         if (feature == 5 && (a & 0xc00))
-            return 121 | (29 << 8);
+            return 121 | (30 << 8);
         if (feature == 2)
             return (14 << 8) | tex(1);
         // Jump ledges share a top-down tile with grass or sand. Project
@@ -590,7 +471,7 @@ static int recip(int x) {
     // quotient avoids a second normalization table and interpolation.
     return x < 32 ? 0x78000 : divide(1 << 24, x);
 }
-static void column(int c) {
+static __attribute__((noinline)) void column(int c) {
     struct Camera3 *s = sc;
     // Pixel centers on the same pinhole image plane as projected objects.
     // Low-resolution strips cover the same angle as stationary columns.

@@ -3,6 +3,19 @@
  * texels reveal the actual ground, sky or another object behind them. */
 #define ART(n) ((u8 *)sc->tex + (135 + (n) * 4) * 256)
 #define SKY ((u8 *)sc->tex + 183 * 256)
+// A plant uses palette zero over a different floor in each room.
+static __attribute__((section(".tables.code"), noinline)) void prop(int id, int bottom, int top, int height) {
+    const u8 *a = texture(bottom), *b = texture(top);
+    for (int h = 0; h < height; h++) {
+        const u8 *row = (h < 16 ? a : b) + ((15 - h) & 15) * 16;
+        for (int x = 0; x < 16; x++) {
+            int c = row[x];
+            if (id ? (unsigned)(c - 8) < 8 : c >= 16)
+                c = 0;
+            ART(id)[64 * x + h] = c;
+        }
+    }
+}
 // A room has no sky. Extend the ceiling above the wall rather than
 // projecting the pitch-black off-map tile all the way to the horizon.
 static __attribute__((noinline)) int room(void) {
@@ -17,11 +30,19 @@ static void panorama(void) {
         for (int y = 0; y < 32; y++)
             SKY[y] = (1 + (y >> 2)) * 16;
         if (room()) {
+            // Use the standard two-tile plant as the source for both placements.
+            // Release these samples and rewind so wall textures still occupy
+            // the three pinned slots. Map cells cache their bare floors later.
+            fill32(ART(0), 0x20202020, 1024);
+            prop(0, 0x4f, 0x47, 32);
+            sc->next = sc->slot[0x4f] = sc->slot[0x47] = 0;
+            for (int face = 0; face < 4; face++)
+                SHOT->art[face][1] = ART(0);
             // Blank border panels in the general indoor tileset. Start
             // with the same wall and baseboard as the back of a room.
-            const u8 *upper = sc->tex[tex(0x20) - 1];
-            const u8 *base = sc->tex[tex(0x28) - 1];
-            u8 *side = sc->tex[tex(8) - 1];
+            const u8 *upper = texture(0x20);
+            const u8 *base = texture(0x28);
+            u8 *side = texture(8);
             for (int v = 0; v < 16; v++)
                 for (int x = 0; x < 16; x++)
                     side[v * 16 + x] =
@@ -90,18 +111,6 @@ static void tuft(void) {
         }
     }
 }
-static __attribute__((section(".tables.code"), noinline)) void prop(int id, int bottom, int top, int height, int stretch) {
-    const u8 *a = sc->tex[tex(bottom) - 1], *b = top ? sc->tex[tex(top) - 1] : a;
-    for (int h = 0; h < height; h++) {
-        int row = stretch ? divide(h * 16, height) : h;
-        for (int u = 0; u < 16; u++) {
-            u8 c = (row < 16 ? a : b)[((15 - row) & 15) * 16 + u];
-            if (id == 4 ? c == 13 : c >= 8 && c <= 15)
-                c = 0;
-            ART(id)[64 * u + h] = c;
-        }
-    }
-}
 static __attribute__((noinline)) int grove(void) {
     u32 t = (u32)sc->layout->tilesets[1];
     if (t == ROM_gTileset_ViridianForest || t == ROM_gTileset_BerryForest)
@@ -110,7 +119,7 @@ static __attribute__((noinline)) int grove(void) {
 }
 // Forest and Safari trees have a wider base and different palettes.
 // The two rows of map cells use three independent columns of artwork.
-static __attribute__((noinline)) int wide_kind(int m, int type) {
+static inline int wide_kind(int m, int type) {
     static const u16 safari[][3] = {
         {0x305, 0x306, 0x307}, {0x30b, 0x306, 0x30c}, {0x2f5, 0x2f6, 0x2f7},
         {0x320, 0x321, 0x322}, {0x2fd, 0x2fe, 0x2ff}, {0x31d, 0x31e, 0x31f},
@@ -145,7 +154,7 @@ static void broad_canopy(int safari) {
     fill32(ART(8), 0, 3 * 1024);
     for (int band = 0; band < (safari ? 4 : 3); band++)
         for (int j = 0; j < 3; j++) {
-            const u8 *src = sc->tex[tex(safari ? zone[band][j] : forest[band][j]) - 1];
+            const u8 *src = texture(safari ? zone[band][j] : forest[band][j]);
             for (int y = 0; y < 16; y++)
                 for (int x = 0; x < 16; x++) {
                     int h = band * 16 + 15 - y - 4;
@@ -180,42 +189,34 @@ static __attribute__((noinline)) void scenery(void) {
                 int dx = i ? x : 15 - x;
                 sc->tex[6 + i][v * 16 + x] = 3 * (v - 8) * (v - 8) + dx * dx < 172 ? 14 : 13;
             }
-    // Version 1 used the foot, inner rock and cap artwork separately.
-    // Offset the middle bands so edges do not repeat in columns.
-    const int parts[4] = {0x79, 0x7c, 0x71, 0x71};
-    for (int k = 0; k < 4; k++) {
-        const u8 *src = sc->tex[tex(parts[k]) - 1];
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++) {
-                int row = k == 1 && y < 4 ? 8 - y : k == 1 && y > 12 ? 24 - y : y;
-                int c = src[row * 16 + ((x + k * 6) & 15)];
-                if (k == 0 && c < 0x18)
-                    c = 0x1c;
-                sc->tex[123 + k][y * 16 + x] = c;
-            }
-    }
-    if ((u32)sc->layout->tilesets[1] == ROM_gTileset_SeviiIslands123) {
-        for (int i = 0; i < 3; i++)
-            copy32(sc->tex[120 + i], sc->tex[tex(i == 2 ? 0x351 : 0x35c) - 1], 256);
-    }
+    // One continuous rock face with a short lip. Keep the shifted
+    // inner rock in a separate slot for the eight-pixel jump ledges.
+    static const u16 bands[] = {0x35c, 0x351, 0x7c, 0x71};
+    int island = (u32)sc->layout->tilesets[1] == ROM_gTileset_SeviiIslands123;
+    for (int i = island ? 0 : 2; i < 4; i++)
+        copy32(sc->tex[120 + i], texture(bands[i]), 256);
+    const u8 *rock = sc->tex[122];
+    for (int y = 0; y < 16; y++)
+        for (int x = 0; x < 16; x++)
+            sc->tex[124][y * 16 + x] = rock[(y < 4 ? 8 - y : y > 12 ? 24 - y : y) * 16 + ((x + 6) & 15)];
     tuft();
     // The first renderer's flower patches occupied 12 by 7 field pixels.
-    const u8 *petals = sc->tex[tex(4) - 1];
+    const u8 *petals = texture(4);
     for (int u = 0; u < 12; u++)
         for (int h = 0; h < 7; h++) {
             int c = petals[(14 - 2 * h) * 16 + divide(4 * u + 2, 3)];
             if (c != 13)
                 ART(4)[(2 + u) * 64 + h] = c;
         }
-    prop(5, 0xe7, 0, 16, 0);
-    prop(6, 2, 0, 16, 0);
-    prop(7, 3, 0, 16, 0);
+    prop(5, 0xe7, 0xe7, 16);
+    prop(6, 2, 2, 16);
+    prop(7, 3, 3, 16);
     if (sc->layout->tilesets[1] == (const struct Tileset *)ROM_gTileset_PalletTown)
-        prop(8, 0x2ad, 0x2a5, 22, 0);
+        prop(8, 0x2ad, 0x2a5, 22);
     else if (!grove())
-        prop(8, 5, 0, 16, 0);
-    prop(9, 0x168, 0x160, 23, 0);
-    prop(10, 0x169, 0x161, 23, 0);
+        prop(8, 5, 5, 16);
+    prop(9, 0x168, 0x160, 23);
+    prop(10, 0x169, 0x161, 23);
     // A narrow upright for the end of a fence, sampled from its real posts.
     for (int x = 5; x < 11; x++)
         for (int y = 0; y < 19; y++)

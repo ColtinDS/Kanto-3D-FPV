@@ -5,8 +5,8 @@
 #define TV_FRONT 116
 static __attribute__((noinline)) int television(void) {
     u8 *front = sc->tex[TV_FRONT];
-    const u8 *screen = sc->tex[tex(0x35) - 1];
-    const u8 *stand = sc->tex[tex(0x3d) - 1];
+    const u8 *screen = texture(0x35);
+    const u8 *stand = texture(0x3d);
     copy32(front, screen + 5 * 16, 11 * 16);
     copy32(front + 11 * 16, stand, 5 * 16);
     for (int i = 0; i < 256; i++) {

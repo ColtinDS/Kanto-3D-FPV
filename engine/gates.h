@@ -3,13 +3,19 @@
  * Cycling Road. Only synthetic texture slots change, never the live map. */
 #define PANEL(n) (TILE_N + 1 + (n) + (60 << 8))
 #define BAND(n) sc->tex[TILE_N + (n)]
-static __attribute__((noinline)) void gate_art(void) {
+static inline void gate_art(void) {
     int id = WORLD->layoutId;
     // 176 is Route 12. 208/209 are the Saffron halls. 220 is the
     // shared lookout, 221 the Route 2 halls, 222 the League, 223 the
     // two-lane Route 16 hall and 224 the remaining east-west halls.
     int room = id == 176 || (unsigned)(id - 208) < 2 || (unsigned)(id - 220) < 5;
-    sc->gate = room;
+    int tower = (unsigned)(id - 161) < 7;
+    sc->gate = tower ? 2 : room;
+    if (id == 118) {
+        sc->gate = 3; // S.S. Anne exterior
+        return;
+    }
+    room |= tower;
     // The outdoor range includes Routes 2-23 and Viridian Forest.
     // Saffron's city layout is 207. Skip the work on unrelated maps.
     if (!room && ((unsigned)(id - 90) > 27 && id != 207))
@@ -17,9 +23,10 @@ static __attribute__((noinline)) void gate_art(void) {
     fill32(FORMS + 60 * 16, room ? 0x20202020 : 0x30303030, 16);
     // Stack a continuous face bottom first. Windows and metal roof
     // come straight from the loaded graphics, with a separate reveal.
-    static const u16 faces[2][3] = {{0x65, 0x1b5, 0x184}, {0x28f, 0x287, 0x287}};
+    static const u16 faces[][3] = {{0x65, 0x1b5, 0x184}, {0x28f, 0x287, 0x287},
+                                     {0x2a0, 0x298, 0x298}};
     for (int i = 0; i < 3; i++) {
-        const u8 *src = sc->tex[tex(faces[room][i]) - 1];
+        const u8 *src = texture(faces[sc->gate][i]);
         copy32(BAND(i), src, 256);
         copy32(BAND(i + 3), src, 256);
     }
@@ -92,6 +99,25 @@ static __attribute__((noinline)) int gate_outside(int x, int y, int m, int a) {
 }
 
 static __attribute__((noinline)) int gate_room(int m, int a) {
+    // Keep the gangway horizontal, with a short rail on either side.
+    if (sc->gate == 3)
+        return tex(m) | ((m == 0x302 || m == 0x303) ? 18 << 8 : 0);
+    if (sc->gate == 2) {
+        if (!(a & 0xc00))
+            return tex(m);
+        // Each flight covers three rows. List the two columns of each
+        // row in approach order. Lower floors alternate east and west.
+        static const u8 steps[] = {
+            0x9d, 0x9f, 0x96, 0xa4, 0x9e, 0xac, 0xbc, 0xbb, 0xc4, 0xc3, 0xcc, 0xd5,
+            0xb1, 0xb2, 0xb9, 0xba, 0xc1, 0xc2, 0xbe, 0xa6, 0xad, 0xae, 0xb5, 0xb6, 0xa5};
+        for (u32 i = 0; i < sizeof steps; i++)
+            if (m == 0x200 + steps[i])
+                return i < 12 ? 117 | ((61 + (i & 1)) << 8) : 123 + (i & 1);
+        // Leave headstones separate from the uninterrupted perimeter.
+        if ((m <= 0x2a0 && (m | 2) != 0x293) || m == 0x2ce)
+            return PANEL(0);
+        return tex(m) | (15 << 8);
+    }
     // Door panel 291 sits between two wall panels (290 and 292).
     if ((unsigned)(m - 0x290) < 3)
         return m & 1 ? PANEL(3) : PANEL(0);

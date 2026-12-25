@@ -75,7 +75,7 @@ static __attribute__((noinline)) void exit_view(void) {
     heap_give((u8 *)sc, SCENE_BYTES);
     sc = 0;
 }
-static __attribute__((noinline)) void view_init(void) {
+static inline void view_init(void) {
     if (!sc) {
         sc = (struct Camera3 *)heap_take(SCENE_BYTES);
         if (!sc)
@@ -97,7 +97,8 @@ static __attribute__((noinline)) void view_init(void) {
     }
     s->layout = WORLD->layout;
     s->where = *MAPID;
-    s->inside = WORLD->type == 4 || WORLD->type == 8 || WORLD->type == 9;
+    // The S.S. Anne approach is a separate map with the outdoor harbor tileset.
+    s->inside = (WORLD->type == 4 || WORLD->type == 8 || WORLD->type == 9) && WORLD->layoutId != 118;
     s->col = s->next = 0;
     SHOT->rayKey = 0;
     s->angle = look;
@@ -125,6 +126,27 @@ static void people(void) {
     u16 *out = SHOT->oam;
     for (int k = 0; k < 128; k++)
         out[4 * k] = 0x200;
+    // The moored ship is a single 128x64 field sprite built from four
+    // 64x32 pieces. Use the game's own tiles only while it is present.
+    if (s->gate == 3 && s->dy == 1024) {
+        const u16 *boat = (const u16 *)(RAM_gSprites + 68);
+        if (boat[20] == 0xe0c0 && (boat[31] & 5) == 1) {
+            // The last walkable square is y=14. Keep affine scale
+            // within the 2x hardware limit even as the warp starts.
+            int scale = 512 - (s->y >> 10);
+            int shift = divide(8192, scale);
+            int left = 0xc038 - shift + (s->x >> 10) - 632;
+            int top = 0x42fc + shift;
+            for (int i = 0; i < 4; i++) {
+                out[4*i] = top + (i >> 1) * shift;
+                out[4*i+1] = left + (i & 1) * shift * 2;
+                out[4*i+2] = boat[2] + i * 32;
+            }
+            out[3] = out[15] = scale;
+            out[7] = out[11] = 0;
+            return;
+        }
+    }
     int x, y;
     camera_at(&x, &y);
     // LeafGreen keeps the sprite centers in unwrapped field pixels. Their

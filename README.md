@@ -4,16 +4,18 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.0.1/Kanto-3D-FPV-v1.0.1.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.1) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.1/Kanto-3D-FPV-v1.1.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.0.1** at the top of the page and send FPV again. Keep using your existing save.
+Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.1** at the top of the page and send FPV again. Keep using your existing save.
 
-## What's new in 1.0.1
+## What's new in 1.1
 
-- Enter route gates through doorways that line up with the path. Inside, the exits and stairs are easier to spot, and you can see across the tables upstairs.
-- Walk into Fuchsia City from Route 15 without the towering fence post. Ledges have continuous stone faces, including on the Sevii Islands.
-- Walk around the TV in your bedroom. The screen appears once, on the front, and the cabinet has a clear top edge.
-- Use **Fly** in first person and land facing south, away from the Pokémon Center. Cancelling Fly keeps your previous direction.
+- **Walk around a building.** Houses, shops and apartment blocks have distinct sides and backs. You can still enter Celadon Mansion through the door behind it.
+- **Take a lap around Celadon.** The Department Store keeps both entrances under one roof. The round pond stays flat from every direction, and the fence beside the other pond follows the water's edge.
+- **Visit Lavender Town.** Pokémon Tower has a continuous exterior from town to Route 10. Inside, the stairs and landings are easier to follow. The surrounding cliffs have a single rim.
+- **Look for the smaller details.** Indoor plants have leaves above their pots. The fences on Routes 13 and 14 stay level. At the Vermilion pier, you can see the S.S. Anne ahead while it's docked.
+
+**How it fits.** A building takes just six bytes to describe. FPV reads its artwork from the cartridge and reuses memory already set aside for drawing the scene. That leaves more room for detail, even with a slightly smaller transfer. See the [full changelog](CHANGELOG.md) and [memory breakdown](docs/HOW-IT-WORKS.md#how-the-scenery-fits-in-ram).
 
 ## Why I made this
 
@@ -35,9 +37,9 @@ On a flashcart, launch your own unmodified copy of the game and use Mystery Gift
 
 ## Cartridge compatibility
 
-The sender identifies the game and revision automatically. I verified these four English versions on original cartridges with GB-Link for the first release. The [1.0.1 test report](docs/TESTING.md) covers the updated builds.
+The sender identifies the game and revision automatically. I verified these four English versions on original cartridges with GB-Link for the first release. The [FPV v1.1 test report](docs/TESTING.md) covers the current emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
 
-| English cartridge | Game code | Revision | Original retail cartridge |
+| English cartridge | Game code | Revision | Original cartridge tested with FPV 1.0.0 |
 | --- | --- | --- | --- |
 | FireRed 1.0 | BPRE | 0 | Working |
 | FireRed 1.1 | BPRE | 1 | Working |
@@ -82,10 +84,10 @@ The cartridge still controls where you can walk, when you need Surf, where you c
 
 ## What to expect
 
-- The game supplies a flat map. FPV estimates depth and height from the tiles, so unusual building corners, overlapping characters and scenery near map edges can look imperfect.
+- FPV builds the view from a flat map. Walls can repeat a window pattern, and tall roofs can go out of view up close. Unusual corners, overlapping characters and scenery near map edges can still look imperfect.
 - The view can take longer to draw in busy areas. Full-screen menus, warps and scripted scenes may briefly show the original display. FPV resumes when the field is available.
 - The Help feature is unavailable while the program is loaded. In dark areas such as Rock Tunnel, use Flash to make the first-person view available.
-- The [test report](docs/TESTING.md) covers the new gatehouse, scenery and Fly checks on all four revisions. It also lists the four locations left unverified in the original map survey.
+- The [test report](docs/TESTING.md) covers the new building, pond and plant checks on all four English revisions. It also lists the four locations left unverified in the original map survey.
 
 ## Documentation and support
 

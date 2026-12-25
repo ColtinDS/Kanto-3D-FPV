@@ -28,6 +28,8 @@ ray:
     add r2,r10,r2,lsl #1
     ldrh r0,[r2]
     cmp r0,#0
+    moveq r0,r9
+    moveq r1,r8
     beq .newcell
 .loaded:
     and r4,r0,#255
@@ -74,7 +76,7 @@ ray:
 .projected:
     cmp r2,lr
     bge .floor
-    push {r4-r8,r10}
+    push {r4-r10}
     mov r5,r2
     mov r3,r0,lsl #16
     add r8,r8,r3,lsr #30
@@ -124,7 +126,7 @@ ray:
     beq .wall
     b .stack
 .wall_end:
-    pop {r4-r8,r10}
+    pop {r4-r10}
     cmp lr,#0
     blt .done
 .floor:
@@ -242,8 +244,6 @@ ray:
 @ Same 64x64 grid used by the vertical and horizontal lookups. An empty
 @ entry is populated from the retail map by a Thumb helper once per cell.
 .newcell:
-    mov r0,r9
-    mov r1,r8
     push {lr}
     bl .load
     pop {lr}
@@ -342,6 +342,18 @@ ray:
     ldrb r3,[r3,r2,lsr #8]
     cmp r3,#0
     beq .vertical
+    @ Keep the first two rows at full scale. Fit the upper floors
+    @ of tall blocks and the roof into half their overhead height.
+    cmp r5,#119
+    blo .low_rise
+    mov r5,r5,lsr #1
+    add r5,r5,#16
+    mvn r2,#0
+    str r2,[r12,#104]
+    b .vertical
+.low_rise:
+    cmp r5,#80
+    bhs .vertical
     push {r0,r1,r12,lr}
     mov r0,r12
     mov r2,r5
@@ -367,10 +379,14 @@ ray:
     b .projected
 .choose_face:
     and r2,r0,#0x3f00
-    @ Gate faces have contiguous bands, independent of the tiles behind them.
+    @ Cliffs (30) and gates (60..62) both start with the texture ID
+    @ stored in the cell, then continue through consecutive bands.
+    cmp r2,#0x1e00
+    moveq r2,#0x3c00
     sub r3,r2,#0x3c00
     cmp r3,#0x300
     bhs .normal_face
+.bands:
     and r8,r0,#255
     add r8,r8,#0x50000
     @ Profiles 61/62 use their skirt on north/south faces and the
@@ -380,30 +396,102 @@ ray:
     addeq r8,r8,r3,lsr #7
     b .face_setup
 .normal_face:
-    cmp r2,#0x1d00
-    moveq r8,#0x40000
+    @ Site records supply a fixed foot for every row of the building.
+    @ Side and rear samples stay in a door-free bay unless this
+    @ southbound ray is lined up with a real rear entrance.
+    cmp r2,#0x2000
+    blo .other_face
+    ldr r3,[r12,#84]
+    add r3,r3,r2,lsr #8
+    ldrb r4,[r3]
+    cmp r4,#0
     beq .face_setup
-    cmp r2,#0x1e00
-    moveq r8,#0x30000
-    beq .face_setup
-    @ A northbound ray sees the facade. Select a siding profile on other faces.
+    ldrb r8,[r3,#64]
     ldr r2,[r12,#80]
     cmp r2,#0
-    ldreq r2,[r12,#12]
+    bne .wall_bay
+    ldr r2,[r12,#12]
     cmp r2,#0
     ble .face_setup
+    ldrb r2,[r3,#176]
+    cmp r2,r9
+    bne .wall_bay
+    @ Northern exits at Cerulean x31 and Fuchsia x39 are a tile
+    @ east of their front door. Map the frame onto the exit itself.
+    cmp r9,#38
+    cmpne r9,#46
+    subeq r9,r9,#1
+    b .face_setup
+.wall_bay:
+    mov r9,r4
+    ldrb r4,[r3,#128]
+    @ Some windows straddle the seam between two 16px metatiles.
+    @ Start halfway into the first and wrap into the next.
+    cmp r4,#14
+    blo .single_bay
+    beq .double_bay
+    tst r0,#0x80000
+    addne r9,r9,#1
+    eor r0,r0,#0x80000
+    b .face_setup
+    .pushsection .tables.bays,"ax",%progbits
+    .balign 4
+.double_bay:
+    @ Two metatiles of glass and trim fill one complete panel.
+    tst r0,#0x80000
+    addne r9,r9,#1
+    and r4,r0,#0x70000
+    bic r0,r0,#0xf0000
+    orr r0,r0,r4,lsl #1
+    orrne r0,r0,#0x10000
+    b .face_setup
+.single_bay:
+    @ Reflect the unlettered half of the panel. Keep signs and
+    @ protruding chimney tiles on the front of the building.
+    cmp r4,#13
+    bne .fixed_sample
+    tst r0,#0x80000
+    eorne r0,r0,#0xf0000
+    b .face_setup
+.fixed_sample:
+    cmp r4,#0
+    bicne r0,r0,#0xf0000
+    orrne r0,r0,r4,lsl #16
+    b .face_setup
+    .popsection
+.other_face:
+    @ A northbound ray sees the facade. Preserve the height code in r2.
+    ldr r3,[r12,#80]
+    cmp r3,#0
+    ldreq r3,[r12,#12]
+    cmp r3,#0
+    ble .face_setup
+    @ Tower sides and rear share the solid window bay west of the
+    @ entrance. Restore the ray's original x and y at .wall_end.
+    cmp r2,#0x1c00
+    moveq r9,#23
+    @ Field rows 1..13 in town and 81..93 on the route. Convert
+    @ bit 6 to an 80-tile offset, then anchor at the front steps.
+    andeq r8,r8,#64
+    addeq r8,r8,r8,lsr #2
+    addeq r8,r8,#13
+    beq .face_setup
+    @ Pewter Museum. Use a complete window bay on the flanks.
+    cmp r2,#0x1d00
+    moveq r9,#20
+    moveq r8,#12
+    beq .face_setup
     @ Indoor TV. The northbound face above keeps the original screen.
     @ Side crossings use the case, the southbound view the vented back.
-    and r3,r0,#255
-    cmp r3,#117
-    bne .not_tv
+    and r4,r0,#255
+    cmp r4,#117
+    bne .ordinary_side
     mov r8,#0x50000
-    cmp r2,#4
+    cmp r3,#4
     addeq r8,r8,#118
     addne r8,r8,#119
     b .face_setup
-.not_tv:
-    and r2,r0,#0x3f00
+.ordinary_side:
     ldr r3,[r12,#84]
     ldrb r2,[r3,r2,lsr #8]
     cmp r2,#0
@@ -413,6 +501,7 @@ ray:
     ldr r2,[r12,#104]
     cmp r2,#0
     beq .regular
+    blt .upper_floors
     mov r6,r2
     ldr r7,[r12,#108]
     mul r2,r6,lr
@@ -422,18 +511,17 @@ ray:
     mov r2,#0
     str r2,[r12,#104]
     b .regular
+.upper_floors:
+    mov r6,r6,lsl #1
+    mov r7,r7,lsl #1
+    sub r7,r7,#0x20000
+    mov r2,#0
+    str r2,[r12,#104]
+    b .regular
 .profile:
     cmp r8,#0x50000
     andhs r0,r8,#255
     addhs r0,r0,r7,lsr #16
-    bhs .draw_stack
-    cmp r8,#0x40000
-    movhs r0,r7,lsr #16
-    addhs r0,r0,#121
-    bhs .draw_stack
-    cmp r8,#0x30000
-    movhs r0,r7,lsr #16
-    addhs r0,r0,#124
     bhs .draw_stack
     @ Pick a rib of a terminal roof once, keeping that sample for
     @ the entire vertical strip, including the pier door frame.
@@ -442,7 +530,6 @@ ray:
     blo .ordinary
     cmp r0,#10
     bhi .ordinary
-    mov r1,r4
     and r3,r4,#7
     cmp r0,#9
     bne .door
@@ -452,11 +539,11 @@ ray:
     addeq r8,r8,#2
     b .rib
 .door:
-    cmp r1,#0
-    cmpne r1,#15
+    cmp r4,#0
+    cmpne r4,#15
     addeq r8,r8,#3
-    cmp r1,#7
-    cmpne r1,#8
+    cmp r4,#7
+    cmpne r4,#8
     addeq r8,r8,#4
 .rib:
     orr r8,r8,#64
