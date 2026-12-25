@@ -4,11 +4,11 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.1/Kanto-3D-FPV-v1.1.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.1.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.1.0/Kanto-3D-FPV-v1.1.0.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1.0) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.1** at the top of the page and send FPV again. Keep using your existing save.
+Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.1.0** at the top of the page and send FPV again. Keep using your existing save.
 
-## What's new in 1.1
+## What's new in 1.1.0
 
 - **Walk around a building.** Houses, shops and apartment blocks have distinct sides and backs. You can still enter Celadon Mansion through the door behind it.
 - **Take a lap around Celadon.** The Department Store keeps both entrances under one roof. The round pond stays flat from every direction, and the fence beside the other pond follows the water's edge.
@@ -37,7 +37,7 @@ On a flashcart, launch your own unmodified copy of the game and use Mystery Gift
 
 ## Cartridge compatibility
 
-The sender identifies the game and revision automatically. I verified these four English versions on original cartridges with GB-Link for the first release. The [FPV v1.1 test report](docs/TESTING.md) covers the current emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
+The sender identifies the game and revision automatically. I verified these four English versions on original cartridges with GB-Link for the first release. The [FPV v1.1.0 test report](docs/TESTING.md) covers the current emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
 
 | English cartridge | Game code | Revision | Original cartridge tested with FPV 1.0.0 |
 | --- | --- | --- | --- |

@@ -1,12 +1,12 @@
 # Kanto 3D FPV changelog
 
-## [1.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1)
+## [1.1.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1.0)
 
 ### Making more room in RAM
 
 A front door used to be the starting point for drawing a building. That worked for a small house, but it could split the Celadon Department Store at its two entrances or miss an apartment block with no door at all.
 
-In 1.1, a compact building list replaces much of the code that tried to work out each building's shape from its doors. Each entry uses **six bytes** to describe the position, size, wall artwork and any rear entrance. One entry can cover a whole row of attached buildings. All **185 entries across 41 map layouts** fit in **1,110 bytes**.
+In 1.1.0, a compact building list replaces much of the code that tried to work out each building's shape from its doors. Each entry uses **six bytes** to describe the position, size, wall artwork and any rear entrance. One entry can cover a whole row of attached buildings. All **185 entries across 41 map layouts** fit in **1,110 bytes**.
 
 When you enter an area, FPV uses spare rows in its scenery height table to hold the wall and doorway details for that view. It reads the artwork directly from the game. That saves the space a second table or extra copies of the graphics would take.
 
@@ -40,10 +40,10 @@ Even with the extra scenery, FPV now uses less RAM. The main program now has **4
 
 ### Sender and testing
 
-- Added four checks to the offline cartridge checklist for the two Celadon ponds, the skyline and building backs. The sender and exported test notes show **v1.1**.
+- Added four checks to the offline cartridge checklist for the two Celadon ponds, the skyline and building backs. The sender and exported test notes show **v1.1.0**.
 - Added emulator tests for indoor plants, the Route 13 and 14 fence, the round pond from all four directions and all four rear entrances. The release check compares six files per game, including the complete simulated transfer.
 
-[Release notes](docs/releases/v1.1.md) · [Compare with 1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.0.1...v1.1)
+[Release notes](docs/releases/v1.1.0.md) · [Compare with 1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.0.1...v1.1.0)
 
 ## [1.0.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.0.1)
 

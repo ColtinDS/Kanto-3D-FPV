@@ -51,7 +51,7 @@ The **185 records use 1,110 bytes** of the main program for **41 map layouts**. 
 
 ### Memory use by release
 
-| Region | Capacity | 1.0.1 used | 1.1 used | 1.1 free |
+| Region | Capacity | 1.0.1 used | 1.1.0 used | 1.1.0 free |
 | --- | ---: | ---: | ---: | ---: |
 | Help memory, including session state | 16,384 B | 16,380 B | 16,344 B | 40 B |
 | Read-only data and routines | 1,104 B | 1,100 B | 1,060 B | 44 B |
@@ -61,7 +61,7 @@ The **16,344 bytes** in Help memory include 16,320 bytes of program code and con
 
 The field still uses a temporary **65 KiB scene buffer** and a **15 KiB frame and sprite buffer**. Full-screen menus can give this space back to the game. The cartridge's save storage is separate.
 
-During the build, the [packaging script](../tools/pack.py) compresses the program for each game revision. The [bundler](../tools/bundle.py) embeds all four compressed images in the offline sender, which transfers only the one that matches the cartridge. The packed image shrank by 200 to 204 bytes depending on the game. The table above shows what the program occupies after it is unpacked. See the [linker limits](../engine/link.ld) and [per-game sizes](TESTING.md#offline-tests-for-fpv-11).
+During the build, the [packaging script](../tools/pack.py) compresses the program for each game revision. The [bundler](../tools/bundle.py) embeds all four compressed images in the offline sender, which transfers only the one that matches the cartridge. The packed image shrank by 200 to 204 bytes depending on the game. The table above shows what the program occupies after it is unpacked. See the [linker limits](../engine/link.ld) and [per-game sizes](TESTING.md#offline-tests-for-fpv-110).
 
 ## Four revisions, one download
 

@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.1/Kanto-3D-FPV-v1.1.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.1.0/Kanto-3D-FPV-v1.1.0.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -51,7 +51,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.1.json](../tests/release/v1.1.json) are the expected checksums for [v1.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies six SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.1.0.json](../tests/release/v1.1.0.json) are the expected checksums for [v1.1.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1.0). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies six SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |

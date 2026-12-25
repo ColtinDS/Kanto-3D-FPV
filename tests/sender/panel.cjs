@@ -104,8 +104,8 @@ const {
       const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
       const md = fs.readFileSync(await file.path(), 'utf8');
       assert.equal(md, await page.inputValue('#report'));
-      assert.ok(md.includes('Kanto 3D FPV · v1.1 · Physical cartridge tests'));
-      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.1-hardware.md');
+      assert.ok(md.includes('Kanto 3D FPV · v1.1.0 · Physical cartridge tests'));
+      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.1.0-hardware.md');
       assert.equal(md.match(/Observations /g).length, 4);
       assert.equal(md.match(/ — Issue/g).length, 1);
       assert.equal(md.match(/ — Pass/g).length, 3);

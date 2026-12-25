@@ -53,7 +53,7 @@ d.onStatus=({stage,detail,result})=>{
   if(stage==='open')status('Waiting for game','Choose Wireless Communication on the GBA.');
   if(stage==='joining')status('GBA found','Opening a wireless session…');
   if(stage==='linked'||stage==='checking')status('Checking cartridge','Reading the game code and revision.');
-  if(stage==='checked') { el('cart').textContent=cartridge(detail); log('Kanto 3D FPV · v1.1 · '+cartridge(detail)); }
+  if(stage==='checked') { el('cart').textContent=cartridge(detail); log('Kanto 3D FPV · v1.1.0 · '+cartridge(detail)); }
   if(stage==='reserving')status('Preparing FPV','Checking for enough free memory on the GBA.');
   if(stage==='sending'){
     const {done,total}=detail;

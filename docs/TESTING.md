@@ -1,4 +1,4 @@
-# Kanto 3D FPV 1.1 · Compatibility and testing
+# Kanto 3D FPV 1.1.0 · Compatibility and testing
 
 ## Physical hardware
 
@@ -6,9 +6,9 @@
 
 ColtinDS confirmed all four original cartridge revisions with GB-Link for 1.0.0. ColtinDS also tested **SuperChis** and **ChisFlash 1.1** and expects FPV to work on most GBA flashcarts running an unmodified supported game. The revisions used for those two flashcart sessions were not recorded.
 
-The current release checks use the offline sender, Chrome with a simulated adapter, and local copies of the four games in mGBA. The earlier cartridge results establish hardware compatibility for the versions tested at the time. A physical transfer of FPV v1.1 is still unconfirmed.
+The current release checks use the offline sender, Chrome with a simulated adapter, and local copies of the four games in mGBA. The earlier cartridge results establish hardware compatibility for the versions tested at the time. A physical transfer of FPV v1.1.0 is still unconfirmed.
 
-## Offline tests for FPV 1.1
+## Offline tests for FPV 1.1.0
 
 | English game | Target | Packed image | Change from FPV 1.0.1 | Rear entrances | Gate transitions | TV rooms | Ledge maps |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -33,7 +33,7 @@ The current release checks use the offline sender, Chrome with a simulated adapt
 ## Other release checks
 
 - **Identification.** The local verifier checked the 16 MiB size, code, revision and SHA-1 of each supplied image against the [pret/pokefirered reference list](https://github.com/pret/pokefirered#readme). The sender only sees the cartridge's reported identity. The receiver independently checks the game header. These checks cannot authenticate a physical cartridge.
-- **Sender.** The Node test replayed the camera server from the bundled page and compared the installer and transfer bytes with independent builds. All 40 cases passed, covering four accepted identities, malformed data, unsupported games, languages and revisions, allocation failure and a mismatched receipt. Chrome tests used a simulated USB adapter and status events for firmware refusal, connect, waiting, disconnect, progress and all four labels. The 18-item checklist kept separate notes for each game and exported a report marked v1.1 at 390 and 1,050 pixels wide.
+- **Sender.** The Node test replayed the camera server from the bundled page and compared the installer and transfer bytes with independent builds. All 40 cases passed, covering four accepted identities, malformed data, unsupported games, languages and revisions, allocation failure and a mismatched receipt. Chrome tests used a simulated USB adapter and status events for firmware refusal, connect, waiting, disconnect, progress and all four labels. The 18-item checklist kept separate notes for each game and exported a report marked v1.1.0 at 390 and 1,050 pixels wide.
 - **Startup.** mGBA ran an in-memory test copy with the cartridge's own Mystery Gift interpreter and simulated link replies. The title sequence ran with the camera installed and off. The tests rejected a damaged transfer, insufficient RAM and each of the other three receivers on every game.
 - **Field.** The test party stopped at the Pallet Town water boundary without Surf. Other checks covered leaving a house, a cave, four close-up directions, sprite depth, repeated toggling and held movement. The Start test checked 2,487 active frames per game, including the party, Bag, Trainer Card, Options, save cancellation and closing the menu. A separate check returned from the Pokédex. The 8,490-frame conversation test covered a sign, multi-page dialogue, both healing responses, PC and shop interaction.
 - **Battles and saving.** Each version reached the native battle transition and commands, opened the Bag and party, ran attack animations, used a Potion, won a fight and showed the experience reward. A separate replay caught a Pokémon, saved a two-member party to blank emulated Flash, then loaded it through Continue with and without the camera. Audio checks measured signal activity and timing in the field and battle. The command view held its horizontal positions for 600 frames with and without the camera. No personal saves were used.
@@ -41,7 +41,7 @@ The current release checks use the offline sender, Chrome with a simulated adapt
 
 ## Original map survey and limitations
 
-The map and crossing files below record the **1.0.0** survey. The targeted FPV 1.1 results are listed above. Use `--wide` to repeat the full survey with the current source.
+The map and crossing files below record the **1.0.0** survey. The targeted FPV 1.1.0 results are listed above. Use `--wide` to repeat the full survey with the current source.
 
 Each game received its own map sweep. [Map samples](results/maps.tsv) retain both the initial result and the final tested position. Each pass required entering the view, turning and leaving it. Of the 421 passes per game, 399 passed initially, 14 at a different spawn, two after dialogue, four with later story conditions and two in Rock Tunnel with Flash active. This includes all 76 outdoor maps. The story and Flash flags were changed only in the test environment.
 
