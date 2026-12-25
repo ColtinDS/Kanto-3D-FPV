@@ -45,7 +45,7 @@ The GBA keeps FPV in three separate areas during a session. The biggest is the 1
 
 ### Six bytes per building record
 
-The new layout replaces much of the code that tried to infer a building's shape at run time. Each record uses one byte each for the area, left edge, front row and height. A fifth byte holds the width and rear door position, four bits each. The last byte pairs the wall column with a rule for reading the artwork.
+The new layout replaces much of the code that tried to infer a building's shape at run time. The first three bytes of each record identify the area, left edge and front row. The fourth byte stores the width in its lower four bits and the rear door position in its upper four bits. The fifth byte gives the height in pixels. The sixth pairs the wall column with a rule for reading the artwork.
 
 The **185 records use 1,110 bytes** of the main program for **41 map layouts**. Some describe attached buildings or a section visible across a map boundary. When a map loads, FPV prepares up to 24 records for the current view. It puts wall and doorway information into unused rows of the existing height table. The cartridge supplies the tiles, so FPV can draw different sides of a building without carrying a separate set of pictures for each one.
 
@@ -61,7 +61,7 @@ The **16,344 bytes** in Help memory include 16,320 bytes of program code and con
 
 The field still uses a temporary **65 KiB scene buffer** and a **15 KiB frame and sprite buffer**. Full-screen menus can give this space back to the game. The cartridge's save storage is separate.
 
-The sender compresses the program for transfer. The packed image shrank by 200 to 204 bytes depending on the game. The table above shows what the program occupies after it is unpacked. See the [linker limits](../engine/link.ld) and [per-game sizes](TESTING.md#offline-tests-for-fpv-11).
+During the build, the [packaging script](../tools/pack.py) compresses the program for each game revision. The [bundler](../tools/bundle.py) embeds all four compressed images in the offline sender, which transfers only the one that matches the cartridge. The packed image shrank by 200 to 204 bytes depending on the game. The table above shows what the program occupies after it is unpacked. See the [linker limits](../engine/link.ld) and [per-game sizes](TESTING.md#offline-tests-for-fpv-11).
 
 ## Four revisions, one download
 
