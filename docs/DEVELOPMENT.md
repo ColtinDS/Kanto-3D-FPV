@@ -31,6 +31,10 @@ Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is be
 
 [build.py](../build.py) coordinates compilation, packing and bundling. The engine uses a single C translation unit with several included headers to fit the GBA memory budget. The [linker](../engine/link.ld) checks the Help reserve, fast loop, two placement banks, read-only region and temporary startup area. See [how it works](HOW-IT-WORKS.md) for the memory layout.
 
+### Checking the Saffron City Gym walls
+
+Inside Saffron City Gym, some outer walls that appear black in the overhead view may show visual glitches in first person. A fix is planned for **v1.2.3**. See the [visual check](TESTING.md#saffron-city-gym-visual-check) when working on indoor rendering. In FPV, **L** steps left and **R** steps right without turning, so you can compare adjacent positions with the same heading.
+
 ### Changing a building
 
 Each row of [the building table](../engine/buildings.h) describes one exterior or a connected row of buildings. Use unpadded map coordinates, with the origin at the left end of the front wall. Include the full width and height of the artwork. Select a wall column clear of the entrance and check both columns when sampling across a seam. The rear door field counts from one, with zero reserved for a solid back.

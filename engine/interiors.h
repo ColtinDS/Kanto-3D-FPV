@@ -81,6 +81,10 @@ static __attribute__((noinline)) int fittings(int m) {
             RUN(0x2a8, 0x2aa, DESK), RUN(0x2ab, 0x2ac, CASE), RUN(0x2b3, 0x2b4, HOUSING), RUN(0x2e0, 0x2e2, DESK),
             RUN(0x2e8, 0x2ea, DESK), RUN(0x2f0, 0x2f2, DESK), RUN(0x30d, 0x30f, DESK),
             RUN(0x311, 0x312, DESK)),
+        // Known issue in Saffron City Gym (fix planned for v1.2.3)
+        // Some outer walls that appear black overhead can show visual
+        // glitches in first person. Compare views from adjacent tiles.
+
         // Gym mats end at the doorway. The pink puzzle walls share
         // Fuchsia's floor art. Their collision stays with the game.
         SET(10, RUN(0x282, 0x282, FLOOR), RUN(0x28a, 0x28a, BARE), RUN(0x29a, 0x29a, WALL), RUN(0x29b, 0x29b, DOOR), RUN(0x29c, 0x29c, WALL)),

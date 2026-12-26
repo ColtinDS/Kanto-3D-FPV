@@ -6,6 +6,12 @@
 
 In earlier flashcart testing, ColtinDS also confirmed **SuperChis** and **ChisFlash 1.1**. The game revisions used in those two sessions were not recorded. Most GBA flashcarts running a supported, unmodified game are expected to work.
 
+## Saffron City Gym visual check
+
+Inside Saffron City Gym, some outer walls that appear black in the overhead view may show visual glitches in first person. A fix is planned for **v1.2.3**. The automated Gym exit checks cover the doorways, so a passing result does not rule out this wall issue.
+
+To compare the two views, face an outer wall and use **R + SELECT** to switch views. In FPV, press **L** to step left or **R** to step right without turning. Record which room and direction show the glitch.
+
 ## Offline tests for FPV 1.2.2
 
 The following results come from separate automated tests using the offline sender, a simulated adapter and local copies of the four games. The packed image is the compressed program for one cartridge. The receiver and link messages are separate.

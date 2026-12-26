@@ -19,7 +19,7 @@ The same sender works with original retail cartridges and should work with most 
 
 ## What changes in the field
 
-[Input and view management](../engine/lens.h) keep the direction you look separate from the direction you are walking. A backward step becomes a normal direction input relative to your heading. The game decides whether the step is allowed, whether a ledge triggers, whether a script runs and whether a battle starts. This is why walking backward across a route can preserve your view without moving the player directly.
+[Input and view management](../engine/lens.h) keep the direction you look separate from the direction you are walking. In first person, press **L** to step left or **R** to step right without turning. Use **←** and **→** on the D-pad to turn. The game receives each backward or sideways step as a normal direction input relative to your heading. The game decides whether the step is allowed, whether a ledge triggers, whether a script runs and whether a battle starts. This is why walking backward across a route can preserve your view without moving the player directly.
 
 The [renderer](../engine/view.h) reads the current map and its active tiles. The game supplies the art for the ground, walls and objects. [Scenery rules](../engine/scenery.h) combine pieces that belong together, such as a plant and its pot. The round pond in Celadon uses twelve flat tiles, so turning sideways keeps the rim on the ground. Characters use their game sprites. Close-up rendering limits magnification to help keep faces visible.
 
@@ -32,6 +32,8 @@ The [drawing loop](../engine/rays.s) uses the original frontage when you face th
 [Interior rules](../engine/interiors.h) check which graphics the room uses before choosing a height or a side view. A PC in the overhead game can have its top, screen and feet painted on three different squares. FPV combines those parts into one cabinet, keeps the screen on the front and leaves the floor clear. Staircases use the direction of the game's transition to put the slope beside the landing.
 
 Outdoors, [the terrain rules](../engine/features.h) separate overlapping artwork. A tree can have a few leaves painted over a fence on the next square. FPV draws the full tree from its own tiles and uses the fence height on the shared square. The same principle keeps paths flat even when the game blocks a step beyond an exit.
+
+**Known rendering issue.** Inside Saffron City Gym, some outer walls that appear black in the overhead view may show visual glitches in first person. A fix is planned for **v1.2.3**.
 
 Some outdoor spaces, including the S.S. Anne deck and island harbors, use indoor map types. FPV recognizes those layouts and draws sky and level water beyond the rails. In Icefall Cave, crossing the waterfall refreshes the view so the water meets the pool on the correct side of the drop.
 

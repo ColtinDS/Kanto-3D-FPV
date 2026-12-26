@@ -68,7 +68,8 @@ If the wrong game or save appears, stop without saving. See [troubleshooting](do
 | **R + SELECT** | Switch between first person and the overhead view |
 | **← / →** | Turn left or right a quarter turn per press |
 | **↑ / ↓** | Walk forward or backward |
-| **L / R** | Step left or right while facing the same direction |
+| **L** | Step left without turning |
+| **R** | Step right without turning |
 | **A** | Talk, read a sign or interact |
 | **START** | Open the regular Start menu over the scene |
 | **B** | Back out of menus and dialogue as usual |
@@ -83,6 +84,7 @@ The cartridge still controls where you can walk, when you need Surf, where you c
 
 ## What to expect
 
+- **Known issue in v1.2.2.** Inside Saffron City Gym, some outer walls that appear black in the overhead view may show visual glitches in first person. A fix is planned for **v1.2.3**.
 - FPV builds the view from a flat map. Walls can repeat a window pattern, and tall roofs can go out of view up close. Unusual corners, overlapping characters and scenery near map edges can still look imperfect.
 - The view can take longer to draw in busy areas. Full-screen menus, warps and scripted scenes may briefly show the original display. FPV resumes when the field is available.
 - The Help feature is unavailable while the program is loaded. In dark areas such as Rock Tunnel, use Flash to make the first-person view available.

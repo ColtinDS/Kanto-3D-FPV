@@ -35,6 +35,8 @@ static inline void lens_input(void) {
         return;
     int swing = (keys & RIGHT ? 1 : 0) - (keys & LEFT ? 1 : 0);
     int walk = (keys & UP ? 1 : 0) - (keys & DOWN ? 1 : 0);
+    // In FPV, L steps left and R steps right without turning. Release R
+    // after R + SELECT before using it to move sideways.
     int side = ((keys & R) && !debounce ? 1 : 0) - (keys & L ? 1 : 0);
     {
         int dir = -1;

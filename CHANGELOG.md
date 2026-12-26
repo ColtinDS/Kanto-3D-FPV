@@ -22,6 +22,12 @@ The camera now stores only the angles it uses for turns and the skyline. I also 
 
 The cartridge checklist now covers the Route 10 entrances, cave walls and ladder directions. The emulator tests add 14 cave views to the 27 Gym and landmark views checked across all four English revisions.
 
+### Player notes for v1.2.2
+
+**Sideways movement.** In first person, press **L** to step left or **R** to step right without turning. Use **←** and **→** on the D-pad to turn.
+
+**Known issue.** Inside Saffron City Gym, some outer walls that appear black in the overhead view may show visual glitches in first person. A fix is planned for **v1.2.3**.
+
 [Release notes](docs/releases/v1.2.2.md) · [Compare with 1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.2.1...v1.2.2)
 
 ## [1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.1)

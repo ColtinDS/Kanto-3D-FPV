@@ -42,6 +42,10 @@ FPV should work on most GBA flashcarts. The two tested models are SuperChis and 
 
 **I landed facing a Pokémon Center door.** Check for **v1.2.2** at the top of the sender. An older copy of the HTML file still sends its original version. Finish any save in progress, restart normally and send FPV from the updated page. The south-facing view applies when you finish a flight with FPV on.
 
+**How do I move sideways?** In first person, press **L** to step left or **R** to step right without turning. Use **←** and **→** on the D-pad to turn. If you just used **R + SELECT**, release both buttons before pressing **R** again.
+
+**Some walls look wrong inside Saffron City Gym.** The outer walls that appear black from overhead may show visual glitches in first person. A fix is planned for **v1.2.3**. Use **R + SELECT** to check the same spot from overhead.
+
 **A roof, wall or pond looks wrong.** Check for **v1.2.2** in the sender header. The connection log shows the game revision separately as 1.0 or 1.1. Step back to see the roof, then use **R + SELECT** to compare the same spot from overhead. If you see an extra door, a repeated pond rim or a wall cutting across a path, include both views and the direction you faced in your report.
 
 **A cave entrance looks like solid rock.** Check for **v1.2.2** at the top of the sender and resend FPV if needed. Some entrances stay sealed until you open them in the game. Use **R + SELECT** to compare the same spot from overhead. If a usable opening is missing in first person, include the location, floor, direction and both views in your report.
