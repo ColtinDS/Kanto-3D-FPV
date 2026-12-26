@@ -20,10 +20,10 @@ for n, x, y in [
     pts = [(x + int(n == 15), k) for k in range(max(0, y - 6), y + 1) if not cell(x, k) & 3072]
     a, px, py = first(3, n, pts, 0)
     s = scene(a)
-    assert struct.unpack_from("<hh", a, s + 66028 + 8 * 24) == (x + 7, y + 7)
+    assert struct.unpack_from("<hh", a, s + 80) == (x + 7, y + 7)
     assert a[s + 1448 + 199 * 256 + 16] == 9
     capture("pier10_%d" % n)
     print(n, px, py)
 a, x, y = first(3, 46, [(12, 8), (12, 6), (10, 7)], 2)
-assert struct.unpack_from("<hh", a, scene(a) + 66028 + 8 * 24) == (19, 5)
+assert struct.unpack_from("<hh", a, scene(a) + 80) == (19, 5)
 capture("pier10_reverse")

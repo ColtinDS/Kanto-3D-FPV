@@ -73,7 +73,7 @@ def start(g, n, x, y, turns):
             return
         if (
             pose(a)[6:] == (((1 - turns) & 3) * 16384, 120, 0)
-            and u16(a, scene(a) + 57812) == 120
+            and u16(a, scene(a) + 52) == 120
             and not v(a, "complete")
         ):
             return a
@@ -110,7 +110,7 @@ def facades():
             opts = options(w, h, cell)
             a, x, y = first(g, n, [(px, py), opts[0], opts[-1], opts[len(opts) // 3]], 0)
             s = scene(a)
-            count = u32(a, s + 66024)
+            count = u32(a, s + 72)
             houses = [struct.unpack_from("<hhBBBB", a, s + 66028 + 8 * i) for i in range(count)]
             assert len(doors) <= count <= 24, (g, n, count, doors, houses)
             # Five Island has a house with three columns in town and
@@ -152,7 +152,7 @@ def facades():
         s = scene(a)
         assert any(
             struct.unpack_from("<hhBB", a, s + 66028 + 8 * j) == (4, 16, 5, 4)
-            for j in range(u32(a, s + 66024))
+            for j in range(u32(a, s + 72))
         )
         capture("edge10_meadow")
         print("Five Island house checked from both maps")

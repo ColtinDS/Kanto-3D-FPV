@@ -47,25 +47,7 @@ static __attribute__((noinline)) void present(void);
 // camera is drawing. It never points into save data.
 #define HOLD_PAGE MEM32(RAM_IntrMain_Buffer_2040)
 static void fast_copy(void *to, const void *from, u32 bytes);
-static SAFE void vblank(void) {
-    // A cold texture lookup can cross the VBlank deadline. In that case
-    // preserve exactly the displayed OAM, not the partly rendered next view.
-    // The retail wait clears gMain.intrCheck bit 0. If it is still set,
-    // the renderer has not yet reached the wait (including its prologue).
-    u32 page = (MEM16(MAIN + 0x1c) & 1) && VC == FIELD_VBL ? HOLD_PAGE : 0;
-    if (page)
-        fast_copy((void *)page, (void *)0x07000000, 1024);
-    CALL(ROM_VBlankIntr);
-    if (page && VC == FIELD_VBL) {
-        fast_copy((void *)0x07000000, (void *)page, 1024);
-        // Start prints into BG0 before the callback returns. Protect the
-        // shared 39 tiles even during those intermediate VBlanks.
-        if (MEM8(RAM_sStartMenuWindowId) != 255)
-            fast_copy((void *)0x0600a7a0, (void *)(page - 2848), 39 * 32);
-        for (int i = 1; i < 12; i++)
-            MEM16(0x05000000 + i * 32) = MEM16(page + 1024 + i * 2);
-    }
-}
+static SAFE void vblank(void);
 
 /* Outside the Help tile buffer. The cartridge's original IRQ dispatcher
  * occupies the start of IntrMain_Buffer. The unused tail holds this.
@@ -146,3 +128,26 @@ void cold(void) {
 }
 
 #include "camera.h"
+
+static SAFE void vblank(void) {
+    // A cold texture lookup can cross the VBlank deadline. In that case
+    // preserve exactly the displayed OAM, not the partly rendered next view.
+    // The retail wait clears gMain.intrCheck bit 0. If it is still set,
+    // the renderer has not yet reached the wait (including its prologue).
+    u32 page = (MEM16(MAIN + 0x1c) & 1) && VC == FIELD_VBL ? HOLD_PAGE : 0;
+    if (page)
+        fast_copy((void *)page, (void *)0x07000000, 1024);
+    CALL(ROM_VBlankIntr);
+    if (page && VC == FIELD_VBL) {
+        fast_copy((void *)0x07000000, (void *)page, 1024);
+        // Resolve the owning frame even when the live scene changes
+        // during a callback. Do not assume a fixed palette or page offset.
+        const struct Shot *frame = (const struct Shot *)(page - __builtin_offsetof(struct Shot, held));
+        // Start prints into BG0 before the callback returns. Protect the
+        // shared 39 tiles even during those intermediate VBlanks.
+        if (MEM8(RAM_sStartMenuWindowId) != 255)
+            fast_copy((void *)0x0600a7a0, frame->pixels + (FRAME_BYTES - 39 * 32) / 4, 39 * 32);
+        for (int i = 1; i < 12; i++)
+            MEM16(0x05000000 + i * 32) = frame->sky[i];
+    }
+}

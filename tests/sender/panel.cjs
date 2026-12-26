@@ -104,8 +104,8 @@ const {
       const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
       const md = fs.readFileSync(await file.path(), 'utf8');
       assert.equal(md, await page.inputValue('#report'));
-      assert.ok(md.includes('Kanto 3D FPV · v1.2.1 · Physical cartridge tests'));
-      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.2.1-hardware.md');
+      assert.ok(md.includes('Kanto 3D FPV · v1.2.2 · Physical cartridge tests'));
+      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.2.2-hardware.md');
       for (const item of ['Pokémon Center PC', 'Escalators and stairs', 'Poké Mart', 'Furniture and corners', 'Route 12', 'Forest paths',
           'Cave exits', 'Gyms', 'Rails and cliffs', 'S.S. Anne', 'Island ferries', 'Island landmarks']) {
         assert.ok(md.includes(item + ' — '));

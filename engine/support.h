@@ -48,26 +48,24 @@ static __attribute__((noinline)) void fill32(void *d, u32 v, u32 bytes) {
     for (bytes >>= 2; bytes; bytes--)
         *o++ = v;
 }
-/* A quarter of a turn, reflected for the other quadrants. */
-static const s16 SIN[65] __attribute__((section(".sites_a"))) = {
-    0,     402,   804,   1205,  1606,  2006,  2404,  2801,  3196,  3590,  3981,  4370,  4756,
-    5139,  5520,  5897,  6270,  6639,  7005,  7366,  7723,  8076,  8423,  8765,  9102,  9434,
-    9760,  10080, 10394, 10702, 11003, 11297, 11585, 11866, 12140, 12406, 12665, 12916, 13160,
-    13395, 13623, 13842, 14053, 14256, 14449, 14635, 14811, 14978, 15137, 15286, 15426, 15557,
-    15679, 15791, 15893, 15986, 16069, 16143, 16207, 16261, 16305, 16340, 16364, 16379, 16384};
+/* Both the skyline and every turn step use multiples of 512 angle units.
+ * Keep just the samples the camera can actually reach. */
+static const s16 SIN[33] __attribute__((section(".sites_a"))) = {
+    0, 804, 1606, 2404, 3196, 3981, 4756, 5520,
+    6270, 7005, 7723, 8423, 9102, 9760, 10394, 11003,
+    11585, 12140, 12665, 13160, 13623, 14053, 14449, 14811,
+    15137, 15426, 15679, 15893, 16069, 16207, 16305, 16364,
+    16384};
 static int divide(int a, int b) {
     register int r0 __asm__("r0") = a;
     register int r1 __asm__("r1") = b;
     __asm__ volatile("swi 6" : "+r"(r0), "+r"(r1)::"r2", "r3", "cc");
     return r0;
 }
-static __attribute__((noinline)) int qsin(u32 i) {
-    int p = SIN[(i & 64) ? 64 - (i & 63) : (i & 63)];
-    return (i & 128) ? -p : p;
-}
-static inline s32 sin14(u32 a) {
-    int i = a >> 8, p = qsin(i);
-    return p + (((qsin(i + 1) - p) * (int)(a & 255)) >> 8);
+static __attribute__((noinline)) s32 sin14(u32 a) {
+    u32 i = a >> 9;
+    int p = SIN[(i & 32) ? 32 - (i & 31) : (i & 31)];
+    return (i & 64) ? -p : p;
 }
 #define NO_META 1023
 static int wrap(int a, int b) {

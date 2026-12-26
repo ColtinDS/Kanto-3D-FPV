@@ -1,11 +1,12 @@
 /* Encode one inclusive tile range in 16 bits. Bits 0..9 select a tile,
  * 10..13 select its class, 14..15 give the number of additional tiles.
- * Class 7 changes the active secondary bank. Keep common ranges first. */
+ * Class 7 selects a bank below 128 or an open cave mouth above it.
+ * Common ranges come first. Closed story gates use different tiles. */
 #define RANGE(kind, first, n) ((first) | ((kind) << 10) | (((n) - 1) << 14))
 #define BANK(n) RANGE(7, n, 1)
 static void classify(void) {
     static const u16 ranges[] = {
-        BANK(0),
+        BANK(0), RANGE(7, 0x0a9, 1),
         // Collision also marks the far side of exits through the trees.
         // These are ordinary ground tiles, even on the unreachable side.
         RANGE(8, 0x009, 1), RANGE(8, 0x010, 2), RANGE(8, 0x0d4, 1),
@@ -89,7 +90,7 @@ static void classify(void) {
         RANGE(6, 0x283, 1), RANGE(8, 0x286, 2),
         RANGE(8, 0x281, 1), RANGE(14, 0x288, 3),
         RANGE(1, 0x2a7, 1),
-        BANK(61),
+        BANK(61), RANGE(7, 0x346, 1),
         RANGE(4, 0x396, 1), // Bond Bridge east beach
         // Two tree pairs flank the walkable forest opening.
         RANGE(11, 0x330, 1), RANGE(14, 0x331, 2), RANGE(10, 0x333, 1),
@@ -104,7 +105,10 @@ static void classify(void) {
         RANGE(8, 0x2c4, 2), RANGE(14, 0x2fb, 2),
         RANGE(1, 0x281, 4), RANGE(1, 0x285, 1), RANGE(1, 0x290, 1), RANGE(1, 0x298, 1), RANGE(1, 0x2a4, 3),
         RANGE(1, 0x2f0, 3), RANGE(1, 0x30a, 1), RANGE(4, 0x305, 2),
-        BANK(63),
+        BANK(63), RANGE(7, 0x358, 1),
+        // The two stone posts and the sealed door at Dotted Hole
+        // sit in front of the cliff. Never stack the cliff on them.
+        RANGE(1, 0x32e, 1), RANGE(1, 0x367, 1), RANGE(1, 0x357, 1),
         RANGE(11, 0x304, 1), RANGE(10, 0x305, 1), RANGE(8, 0x306, 2), RANGE(8, 0x30e, 2),
         // The solitary tree is painted across three columns.
         RANGE(8, 0x35b, 3), RANGE(12, 0x360, 1), RANGE(13, 0x361, 1), RANGE(14, 0x362, 1),
@@ -120,7 +124,7 @@ static void classify(void) {
     int enabled = 1;
     for (u32 i = 0; i < sizeof ranges / sizeof ranges[0]; i++) {
         int v = ranges[i], first = v & 1023, kind = (v >> 10) & 15;
-        if (kind == 7)
+        if (kind == 7 && first < 128)
             enabled = !first || (u32)sc->layout->tilesets[1] == ROM_gTileset_General + 24 * first;
         else if (enabled)
             for (int j = 0; j <= (v >> 14); j++)

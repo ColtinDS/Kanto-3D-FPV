@@ -30,7 +30,7 @@ def probe(i, n, x, y):
         return "no-start"
     if not (v(a, "visible") and u16(a, 0x400) == 0x1541 and scene(a) == cam and pose(a)[6] == head):
         return "menu"
-    p = shot(a)
+    p = shot(a) + 5736  # Shot.pixels
     if a[p : p + 9600] != a[0x9700 : 0x9700 + 9600]:
         return "scene"
     run(4, "B")

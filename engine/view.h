@@ -20,56 +20,62 @@
 #define CACHE_N 116
 static struct Shot *SHOT;
 struct Shot {
-    u32 pixels[FRAME_BYTES / 4];
-    u32 code[PAINT_WORDS];
-    u16 oam[512];
-    u16 depth[CX];
-    u16 held[512];
     u16 sky[16];
     s16 fallback[16];
     u8 wide[16], tall[16];
     u32 staged[16];
+    u32 rayKey, buildingKey;
+    u8 *art[4][15];
+    u16 reservedTable[128];
+    u32 face[16];
+    u32 usedRows[CACHE_N];
+    u16 oam[512];
     struct Direction {
         int dx, dy, ax, ay;
     } rays[CX];
-    u32 rayKey, buildingKey;
-    u8 *art[4][15];
-    u16 reservedTable[128]; // Preserve the tested shot offsets.
-    u32 usedRows[CACHE_N];
-    u32 face[16];
+    u16 depth[CX];
+    u16 held[512];
+    u32 code[PAINT_WORDS];
+    u32 pixels[FRAME_BYTES / 4];
 };
 struct Camera3 {
     const struct Layout *layout;
     u16 where, gate;
-    u16 id[TILE_N];
-    u8 slot[1024], tex[TILE_N + GATE_BANDS][256];
-    u32 next;
-    // Ray cutoff is 280 pixels. Allow for the last crossing and
-    // 32 pixels of ridge depth. Reuse the former high entries for gates.
-    u16 inv[INV_N];
+    u8 inside, pad[3];
     s32 x, y, dx, dy, eye, horizon;
     u32 angle;
     u16 step;
     u16 col;
     int reserved[2];
     u16 shown;
-    u8 choice, inside;
+    u8 choice, _pad;
     int realX, realY;
     int centerX, centerY;
-    u16 grid[4096];
     int count;
-    struct House house[24];
+    u32 next;
     s16 pierX, pierY;
+    // Only the 116 live texture slots require reverse lookup. Keep the
+    // remaining space for alignment with the slot and texture buffers.
+    u16 id[CACHE_N], reservedIds[170 - CACHE_N];
+    u8 slot[1024], tex[TILE_N + GATE_BANDS][256];
+    u32 reservedCache;
+    // Ray cutoff is 280 pixels. Allow for the last crossing and
+    // 32 pixels of ridge depth. Reuse the former high entries for gates.
+    u16 inv[INV_N];
+    u8 reservedGrid[60];
+    u16 grid[4096];
+    int reservedHouses;
+    struct House house[24];
 };
 typedef char shot_memory[sizeof(struct Shot) <= SHOT_BYTES ? 1 : -1];
 typedef char scene_memory[sizeof(struct Camera3) <= SCENE_BYTES ? 1 : -1];
 static struct Camera3 *sc;
 static u8 wanted, visible, complete, debounce, turning;
 static u16 look, desired;
-static __attribute__((noinline)) int abs_i(int v) {
+static inline __attribute__((always_inline)) int abs_i(int v) {
     return v < 0 ? -v : v;
 }
-static __attribute__((noinline)) int clamp(int v, int low, int high) {
+static inline __attribute__((always_inline)) int clamp(int v, int low, int high) {
     return v < low ? low : v > high ? high : v;
 }
 static __attribute__((noinline)) const struct Tileset *bank(int m) {
@@ -79,6 +85,12 @@ static __attribute__((noinline)) const struct Tileset *bank(int m) {
 static __attribute__((noinline)) int index_of(int m) {
     return m >= 640 ? m - 640 : m;
 }
+static __attribute__((noinline)) u32 attributes(int m) { return bank(m)->attributes[index_of(m)]; }
+
+static __attribute__((noinline)) int behavior(int m) {
+    return attributes(m) & 255;
+}
+
 static const u16 *layers(int m) {
     return bank(m)->metatiles + index_of(m) * 8;
 }
@@ -306,7 +318,7 @@ static __attribute__((noinline)) int solid(int a) {
     if (!(a & 0xc00))
         return 0;
     int m = a & 1023;
-    u32 attr = bank(m)->attributes[index_of(m)];
+    u32 attr = attributes(m);
     return !(attr & 0x400) && (attr & 255) - 0x10u >= 16 && (attr & 0xfc) != 0x38;
 }
 #include "features.h"
@@ -315,28 +327,38 @@ static int center_room(void);
 #include "gates.h"
 #include "television.h"
 #include "interiors.h"
+static __attribute__((noinline)) int cave(int y, int a, int m) {
+    int id = WORLD->layoutId;
+    // Project only the wall behind a threshold. The same tile IDs
+    // in Seafoam and the spa border pools instead of passages.
+    if (m == 0x2c9 || (m == 0x319 && id == 341) ||
+        (m == 0x28c && id != 159 && id != 383) ||
+        ((unsigned)(id - 321) < 14 && (unsigned)(m - 0x309) < 2))
+        return PANEL(4);
+    if (m == 0x294)
+        return tex(0x2d9);
+    if (m == 0x137 && id == 293 && sc->centerY > y)
+        return tex(m) | (31 << 8);
+    // Upper rungs are on rock. Preserve drop holes and down ladders.
+    if ((unsigned)(m - 0x28e) < 2 || m == 0x2b5 || (m == 0x32f && id == 346))
+        return PANEL(2);
+    if (m >= 0x296 && m != 0x2af && behavior(m) == 0x61)
+        return tex(0x281);
+    if (!solid(a))
+        return tex(m);
+    // Loose rocks, signs, Braille panels and the two stone pedestals.
+    if ((unsigned)(m - 0x282) < 2 || m == 0x2cd || m == 0x2c0 ||
+        (m >= 0x350 && behavior(m) == 8) || (m == 0x347 && id == 314))
+        return tex(m) | (15 << 8);
+    return PANEL(0);
+}
 /* Heightfield for the live map. Each tile carries a texture number, a
  * height in map pixels and the offset of its lowest front tile. */
 static __attribute__((noinline)) int describe(int x, int y) {
     int a = cell(x, y), m = a & 1023;
     int height = 0, foot = y;
-    if (WORLD->type == 4 && !room()) {
-        // The portal belongs one square beyond the walkable warp. Lost
-        // Cave uses different rock tiles for each compass direction.
-        if (m == 0x2c9 || (m == 0x28c && (cell(x, y + 1) & 1023) == 0x294))
-            return PANEL(3);
-        if (m == 0x294)
-            return tex(0x2d9);
-        if ((unsigned)(WORLD->layoutId - 321) < 14 && (a & 0xc00)) {
-            if (m == 0x282)
-                return tex(m) | (15 << 8);
-            return (unsigned)(m - 0x309) < 2 ? PANEL(3) : PANEL(0);
-        }
-        // Only the approach from below sees the vertical face. From the
-        // upper pool the waterfall extends out along the surface.
-        if (m == 0x137 && WORLD->layoutId == 293 && sc->centerY > y)
-            return tex(m) | (31 << 8);
-    }
+    if (sc->gate == 6)
+        return cave(y, a, m);
     // Only the blocking pot cell owns a plant. Keep the wall/floor layer
     // on the cells behind and in front of it, including in gatehouses.
     if (room()) {
@@ -355,14 +377,10 @@ static __attribute__((noinline)) int describe(int x, int y) {
     if (sc->gate)
         return gate_room(m, a);
 
-    // Mt. Moon's void tile can fill the entire screen up close. Use
-    // the rock face from this tileset on the exposed boundary only.
-    if (m == 0x2f2 && (u32)sc->layout->tilesets[1] == ROM_gTileset_Cave)
-        return tex(0x2c4) | (47 << 8);
     if (room()) {
         if (y < 7)
             return tex(0x20);
-        if ((a & 0xc00) && !(bank(m)->attributes[index_of(m)] & 255)) {
+        if ((a & 0xc00) && !behavior(m)) {
             int flight = stairs(x, y);
             if (flight)
                 return flight;
@@ -417,6 +435,12 @@ static __attribute__((noinline)) int describe(int x, int y) {
         if (sc->where == 0x603 && (unsigned)(m - 0x2cd) < 12)
             return tex(m);
         int feature = FEATURES[m];
+        // Inset the rock face one square so the full opening remains
+        // visible from the narrow approach beside the Route 10 fence.
+        if (feature == 7)
+            return tex(0xd9);
+        if ((m == 0x7c || m == 0x35c) && FEATURES[cell(x, y + 1) & 1023] == 7)
+            return 126 | (30 << 8);
         if (feature == 6)
             return gate_outside(x, y, m, a);
         // Remove only painted leaves over a live floor. Other composites
@@ -451,9 +475,9 @@ static __attribute__((noinline)) int describe(int x, int y) {
     }
     if (solid(a)) {
         // Remaining service counters use the same low profile.
-        if (sc->inside && (bank(m)->attributes[index_of(m)] & 255) == 0x80)
+        if (sc->inside && behavior(m) == 0x80)
             return tex(m) | (20 << 8);
-        if (!sc->inside && (bank(m)->attributes[index_of(m)] & 255) == 0x84)
+        if (!sc->inside && behavior(m) == 0x84)
             return tex(m) | (19 << 8);
         // A table pushed up against a cabin bulkhead must not become
         // a third or fourth wall band when viewed across the room.

@@ -64,4 +64,4 @@ def shot(x):
 
 def pose(x):
     s = scene(x)
-    return struct.unpack_from("<iiiiiiIHH", x, s + 57772) if s > 0 else [-1] * 9
+    return struct.unpack_from("<iiiiiiIHH", x, s + 12) if s > 0 else [-1] * 9

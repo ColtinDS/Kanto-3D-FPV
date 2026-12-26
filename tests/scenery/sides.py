@@ -64,7 +64,7 @@ def place(name, city, x, y, turns):
         a = snapshot()
         if (
             pose(a)[6:] == (((1 - turns) & 3) * 16384, 120, 0)
-            and u16(a, scene(a) + 57812) == 120
+            and u16(a, scene(a) + 52) == 120
             and not v(a, "complete")
         ):
             break

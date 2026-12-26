@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.1/Kanto-3D-FPV-v1.2.1.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.2/Kanto-3D-FPV-v1.2.2.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -55,7 +55,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.2.1.json](../tests/release/v1.2.1.json) are the expected checksums for [v1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.2.2.json](../tests/release/v1.2.2.json) are the expected checksums for [v1.2.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.2). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |
@@ -73,6 +73,6 @@ A mismatch names the affected version and file. Keep these reference values fixe
 
 ## Test organization
 
-The [landmark checks](../tests/maps/landmarks.py) verify Gym exits and other scenery with the game running in mGBA. The [sender checks](../tests/sender) run in Node.js and Chrome. [Emulator support](../tests/emulator) and [test fixtures](../tests/fixtures) are separate from the engine. They support tests grouped by [game state](../tests/game), [battle](../tests/battle), [field controls](../tests/field), [map connections](../tests/maps) and [scenery](../tests/scenery). Run the [private verifier](TESTING.md#reproducing-the-tests) to select the right revision and create a disposable test directory.
+The [landmark checks](../tests/maps/landmarks.py) verify Gym exits and other scenery with the game running in mGBA. The [cave checks](../tests/maps/tunnels.py) cover both floors of Rock Tunnel with Flash, exterior entrances, exits and ladder placement. The [sender checks](../tests/sender) run in Node.js and Chrome. [Emulator support](../tests/emulator) and [test fixtures](../tests/fixtures) are separate from the engine. They support tests grouped by [game state](../tests/game), [battle](../tests/battle), [field controls](../tests/field), [map connections](../tests/maps) and [scenery](../tests/scenery). Run the [private verifier](TESTING.md#reproducing-the-tests) to select the right revision and create a disposable test directory.
 
 When contributing, describe what changed, which checks you ran and any hardware you used. For flashcart runs, include the flashcart model and the game revision as separate details. The [hardware results](TESTING.md#physical-hardware) include SuperChis and ChisFlash 1.1. Keep the original credits and component licenses with the source.

@@ -44,7 +44,7 @@ def hit(pad, n=35):
 
 
 def check_background(a):
-    p = shot(a)
+    p = shot(a) + 5736  # Shot.pixels
     assert pose(a)[7:] == (120, 0)
     assert a[p : p + 9600] == a[0x9700 : 0x9700 + 9600]
 

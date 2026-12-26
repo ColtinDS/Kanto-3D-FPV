@@ -156,7 +156,7 @@ def sweep(s):
         cpu.mem_write(target.RAM_gMapHeader, bytes(data[hdr & 0xffffff:(hdr & 0xffffff) + 28]))
         cpu.mem_write(address, struct.pack("<IBBH", layout, g, n, 0))
         cpu.mem_write(address + 8, bytes(TEXTURES - 8))
-        cpu.mem_write(address + TEXTURES + 214 * 256, bytes(4))
+        cpu.mem_write(address + 76, bytes(4))
         call("scenery")
         call("buildings")
         for i, a in enumerate(cells):

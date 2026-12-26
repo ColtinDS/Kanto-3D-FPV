@@ -50,7 +50,7 @@ def measure(x):
     j = npcid(x)
     npc = details(x, j)
     pl = details(x, x[EWRAM + 0x3707D])
-    so = shot(x) + 9600 + 84 * 4
+    so = shot(x) + 1192  # Shot.oam
     o = next(
         (
             so + i * 8

@@ -35,6 +35,8 @@ Outdoors, [the terrain rules](../engine/features.h) separate overlapping artwork
 
 Some outdoor spaces, including the S.S. Anne deck and island harbors, use indoor map types. FPV recognizes those layouts and draws sky and level water beyond the rails. In Icefall Cave, crossing the waterfall refreshes the view so the water meets the pool on the correct side of the drop.
 
+The [cave rules](../engine/view.h) use rock from the current tileset to draw the wall. This keeps bits of the floor and neighboring rocks out of the wall texture. The renderer places an arch or the rungs of an upward ladder behind the tile that triggers the transition. The tile itself stays clear. Downward ladders and holes are drawn on the floor. Outdoors, the terrain rules distinguish an open cave mouth from a sealed entrance.
+
 The game signals a successful Fly trip as it loads the destination. At that point FPV sets the current and target headings to south before the field becomes visible. Cancelling Fly, walking through a door or crossing a route does not trigger this change.
 
 The view uses 120 × 80 samples at rest and reduces horizontal detail while moving. On complex scenes it can take multiple game frames to finish drawing. Connected routes can keep the previous complete view visible while the next one is prepared.
@@ -47,7 +49,7 @@ There is no separate battle simulation. Once the cartridge starts a battle, it d
 
 ## How the scenery fits in RAM
 
-FPV uses the 16 KiB normally set aside for Help as its main workspace. In 1.2.0 the building list moved out of that space into two smaller areas of RAM. In 1.2.1 those areas hold the same buildings in fewer bytes, leaving room for more scenery data.
+FPV uses the 16 KiB normally set aside for Help as its main workspace. In 1.2.0 the building list moved out of that space into two smaller areas of RAM. Since 1.2.1 those areas have held the same buildings in fewer bytes, leaving room for more scenery data.
 
 ### Sharing building shapes
 
@@ -67,20 +69,22 @@ More of the [one-time setup](../engine/launch.s) now runs from temporary storage
 
 The renderer still uses a **65 KiB scene buffer** and a **15 KiB frame and sprite buffer**. A house never needs an outdoor cliff and an indoor staircase at the same time. FPV can use the same part of the scene buffer for both, and does the same for computer cabinets and table edges. Full-screen menus can release these buffers. The cartridge's save storage is separate.
 
-### Memory use in 1.2.1
+The [angle table](../engine/support.h) now stores 33 samples per quarter turn, down from 65. Turns and the skyline already use only those 33 positions. Grouping frequently accessed fields near the start of the camera structure also lets the GBA use shorter instructions to read them.
+
+### Memory use in 1.2.2
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
-| Help memory, including 24 bytes of session state | 16,384 B | 16,372 B | 12 B |
-| Area headers, shared shapes and other data | 444 B | 442 B | 2 B |
+| Help memory, including 24 bytes of session state | 16,384 B | 16,368 B | 16 B |
+| Area headers, shared shapes and other data | 444 B | 436 B | 8 B |
 | Building positions and other scenery data | 748 B | 746 B | 2 B |
-| Read-only data and routines | 2,196 B | 2,184 B | 12 B |
+| Read-only data and routines | 2,196 B | 2,176 B | 20 B |
 | Fast drawing loop | 1,656 B | 1,652 B | 4 B |
 | One-time setup, cleared before play | 384 B | 348 B | 36 B |
 
 The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another. The table includes all the data in each region, including the scenery that now uses the space saved on building records.
 
-The [packaging script](../tools/pack.py) compresses each program for transfer. The [packed images](TESTING.md#offline-tests-for-fpv-121) are 132 bytes larger than in 1.2.0. The table shows the space the program uses after unpacking.
+The [packaging script](../tools/pack.py) compresses each program for transfer. The [packed images](TESTING.md#offline-tests-for-fpv-122) are 68 bytes smaller than in 1.2.1 on both FireRed revisions and LeafGreen 1.1, and 72 bytes smaller on LeafGreen 1.0. The table shows the space the program uses after unpacking.
 
 ## Four revisions, one download
 

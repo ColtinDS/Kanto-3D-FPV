@@ -35,6 +35,8 @@ GAMEPLAY = (
     "maps.trees fixture postgame",
     "maps.gates fixture",
     "maps.landmarks fixture postgame",
+    "maps.tunnels fixture lit",
+    "maps.tunnels fixture postgame",
     "game.native fixture",
     "game.native reload",
     "game.native reload stock",

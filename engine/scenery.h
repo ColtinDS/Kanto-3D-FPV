@@ -26,7 +26,7 @@ static __attribute__((noinline)) int room(void) {
     return sc->inside && ((u32)sc->layout->tilesets[0] == ROM_gTileset_Building || ship_room());
 }
 static void room_art(void);
-static void panorama(void) {
+static __attribute__((noinline)) void panorama(void) {
     if (sc->inside) {
         // Exact RGB555 ramps for the two ceiling blends. Keep index 0 free.
         static const u16 ceiling[][11] = {
@@ -180,6 +180,16 @@ static void broad_canopy(int safari) {
                 }
         }
 }
+// Cut a recessed arch into two bottom-first bands of local cliff rock.
+static __attribute__((noinline)) void arch(u8 *p, int height, int rim, int dark) {
+    for (int x = 1; x < 8; x++) {
+        int h = height - ((7 - x) * (7 - x) >> 3);
+        for (int j = 0; j < h; j++) {
+            u8 *row = p + (j ^ 15) * 16;
+            row[x] = row[15-x] = x == 1 || j >= h - 2 || j < 2 ? rim : dark;
+        }
+    }
+}
 static __attribute__((noinline)) void scenery(void) {
     classify();
     fill32(ART(0), 0, 12 * 1024);
@@ -200,6 +210,11 @@ static __attribute__((noinline)) void scenery(void) {
     int island = (u32)sc->layout->tilesets[1] == ROM_gTileset_SeviiIslands123;
     for (int i = island ? 0 : 2; i < 4; i++)
         copy32(sc->tex[120 + i], texture(bands[i]), 256);
+    // Kindle Road and Three Island use the Kanto stone even though
+    // they share the secondary tileset used by the two mountains.
+    int pale = WORLD->layoutId == 280 || WORLD->layoutId == 343;
+    copy32(sc->tex[125], sc->tex[pale ? 120 : 122], 512);
+    arch(sc->tex[125], 19, 0x1e, 0x15);
     const u8 *rock = sc->tex[122];
     for (int y = 0; y < 16; y++)
         for (int x = 0; x < 16; x++)
@@ -229,24 +244,19 @@ static __attribute__((noinline)) void scenery(void) {
     // Side profiles keep the board, post and box narrow when walking
     // past them. The front keeps the original writing and roof artwork.
     fill32(ART(-2), 0, 2048);
-    for (int k = 0; k < 2; k++)
-        for (int x = 0; x < 16; x++) {
-            int end = k ? 22 : 16;
-            u8 *p = ART(k - 2) + x * 64;
-            for (int y = 0; y < end; y++) {
-                int edge = abs_i(2 * x - 15);
-                int width = y < (k ? 5 : 3) ? 3 : k ? (y > 19 ? 5 : 9) : 5;
-                if (edge > width)
-                    continue;
-                p[y] = edge == width || y == 5 || y == end - 1 ? 0x27
-                       : y < 5                                 ? 0x25
-                       : k                                     ? (y > 16    ? 0x23
-                                                                  : y == 14 ? 0x25
-                                                                            : 0x22)
-                                                               : 0x24;
-                p[63] = y + 1;
-            }
+    static const u8 shape[] __attribute__((section(".sites_a"))) = {
+        0x35,0x35,0x35,0x55,0x55,0x57,0x54,0x54,0x54,0x54,0x54,0x54,0x54,0x54,0x54,0x57,
+        0x35,0x35,0x35,0x35,0x35,0x97,0x92,0x92,0x92,0x92,0x92,0x92,0x92,0x92,0x95,0x92,
+        0x92,0x93,0x93,0x93,0x53,0x57
+    };
+    for (int i=0; i<38; i++) {
+        int w = shape[i]>>4, y=i<16?i:i-16;
+        for (int j = 0; j <= w; j++) {
+            u8 *q = ART(i<16 ? -2 : -1)+64*(7-(w>>1)+j);
+            q[y] = !j || j==w ? 0x27 : 0x20 | (shape[i]&15);
+            q[63] = y+1;
         }
+    }
     int type = grove();
     if (type)
         broad_canopy(type == 2);
@@ -310,7 +320,7 @@ static inline __attribute__((always_inline)) int decor(int m, int x, int y) {
         return 14;
     if (m == 4)
         return 7;
-    if ((bank(m)->attributes[index_of(m)] & 255) == 2)
+    if (behavior(m) == 2)
         return 5 + ((x + y) & 1);
     return 0;
 }

@@ -5,7 +5,7 @@
 #define VMAP ((const struct VMap *)RAM_VMap)
 #define CAMERA ((const volatile s32 *)(RAM_VMap + 0x10)) /* gFieldCamera; x, y in words 4, 5 */
 
-static inline s32 sin14(u32 a);
+static s32 sin14(u32 a);
 
 static void fast_copy(void *to, const void *from,
                       u32 bytes) { /* CpuFastSet; multiples of 32 bytes */

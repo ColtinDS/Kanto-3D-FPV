@@ -55,7 +55,8 @@ def check():
             cell = rendered(s, col, row)
             assert cell and (cell >> 8) & 63 == profile, (name, col, row, hex(cell))
             if profile == 60:
-                assert (cell & 255) == 212, (name, "door", hex(cell))
+                expected = 213 if name.startswith(("moon", "lost-")) else 212
+                assert (cell & 255) == expected, (name, "door", hex(cell))
     print("PASS", len(gyms), "Gym exits and", len(SAMPLES), "landmark views")
 
 

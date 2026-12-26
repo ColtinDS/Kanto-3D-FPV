@@ -15,11 +15,14 @@ static __attribute__((noinline)) void gate_art(void) {
         sc->gate = 3; // S.S. Anne exterior
         return;
     }
-    if (WORLD->type == 4 && !room()) {
+    if (WORLD->type == 4 && !room() && id != 281) {
+        sc->gate = 6;
+        static const u16 faces[] = {0x299, 0x2c4, 0x297, 0x28f};
         fill32(FORMS + 60 * 16, 0x20202020, 16);
-        static const u16 rock[] = {0x2c4, 0x299, 0x294, 0x28c};
         for (int i = 0; i < 4; i++)
-            copy32(BAND(i + (i >= 2)), texture(rock[i]), 256);
+            copy32(BAND(i), texture(faces[i]), 256);
+        copy32(BAND(4), BAND(0), 512);
+        arch(BAND(4), 25, 0x8e, 0xa4);
         return;
     }
     if (id == 315)
@@ -63,7 +66,7 @@ static __attribute__((noinline)) void gate_art(void) {
         {0x01, 0x22, 0x22, 0x22}, {0x01, 0x11, 0x11, 0x11},
         {0x00, 0x00, 0x00, 0x00},
     };
-    static const u8 color[][10] = {
+    static const u8 color[][10] __attribute__((section(".sites_a"))) = {
         {0x27, 0x21, 0x25, 0x26, 0x15, 0x15, 0x15, 0x23, 0x24, 0x34},
         {0x12, 0x04, 0xc3, 0x03, 0x09, 0x05, 0x0a, 0x0d, 0x07, 0x06}
     };
@@ -103,7 +106,7 @@ static __attribute__((noinline)) void gate_art(void) {
     }
 }
 
-static inline __attribute__((always_inline)) int gate_outside(int x, int y, int m, int a) {
+static __attribute__((noinline)) int gate_outside(int x, int y, int m, int a) {
     if (m == 0x191)
         return PANEL(3);
     if (!(a & 0xc00))

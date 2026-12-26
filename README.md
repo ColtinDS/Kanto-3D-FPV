@@ -4,18 +4,17 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.1/Kanto-3D-FPV-v1.2.1.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.1) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.2.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.2/Kanto-3D-FPV-v1.2.2.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.2) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.2.1** at the top of the page and send FPV again. Keep using your existing save.
+Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.2.2** at the top of the page and send FPV again. Keep using your existing save.
 
-## What's new in 1.2.1
+## What's new in 1.2.2
 
-- **Take on the Gyms.** All eight exits have visible doorways. Koga's invisible walls are invisible again, and you can see down the rows of trash cans in Vermilion Gym.
-- **Cross Nugget Bridge.** The rails stay low at the Cerulean City boundary. Fixed tall posts along Cycling Road, the fences around Fuchsia's Pokémon and a stray pillar at Bond Bridge.
-- **Head out to sea.** Step onto the S.S. Anne's open deck or look out over the water at all nine island harbors. Celio's Network Machine on One Island now has one continuous front panel.
-- **Explore the caves.** Openings line up with the paths in Mt. Moon, Lost Cave and the Tanoby Chambers. Icefall Cave's waterfall changes as you move between the upper and lower pools.
+- **Find Rock Tunnel from either side of Route 10.** Both entrances now look like openings in the cliff. Inside, the rock walls meet cleanly at corners without strips of floor running up them.
+- **Tell which way a ladder goes.** Look for rungs on the wall to climb up or a ladder at your feet to head down.
+- **Follow the passage.** Cave exits across Kanto and the Sevii Islands line up with the paths you can take. Sealed entrances still open as you progress through the game.
 
-See the [full changelog](CHANGELOG.md) for every fix and the [memory breakdown](docs/HOW-IT-WORKS.md#how-the-scenery-fits-in-ram) for how all 185 building placements fit in 284 fewer bytes.
+Rock Tunnel still needs **Flash** for first person in the dark. See the [full changelog](CHANGELOG.md) for the cave fixes and [how the renderer works](docs/HOW-IT-WORKS.md#how-the-scenery-fits-in-ram) for the memory changes.
 
 ## Why I made this
 
@@ -37,9 +36,9 @@ On a flashcart, launch your own unmodified copy of the game and use Mystery Gift
 
 ## Cartridge compatibility
 
-The sender identifies the game and revision automatically. I verified **FPV v1.2.1** on all four English cartridges with GB-Link. The [test report](docs/TESTING.md) also covers the separate emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
+The sender identifies the game and revision automatically. I verified **FPV v1.2.2** on all four English cartridges with GB-Link. The [test report](docs/TESTING.md) also covers the separate emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
 
-| English cartridge | Game code | Revision | Cartridge tested with FPV 1.2.1 |
+| English cartridge | Game code | Revision | Cartridge tested with FPV 1.2.2 |
 | --- | --- | --- | --- |
 | FireRed 1.0 | BPRE | 0 | Working |
 | FireRed 1.1 | BPRE | 1 | Working |
@@ -87,7 +86,7 @@ The cartridge still controls where you can walk, when you need Surf, where you c
 - FPV builds the view from a flat map. Walls can repeat a window pattern, and tall roofs can go out of view up close. Unusual corners, overlapping characters and scenery near map edges can still look imperfect.
 - The view can take longer to draw in busy areas. Full-screen menus, warps and scripted scenes may briefly show the original display. FPV resumes when the field is available.
 - The Help feature is unavailable while the program is loaded. In dark areas such as Rock Tunnel, use Flash to make the first-person view available.
-- The [test report](docs/TESTING.md) covers 27 matching views across all four English revisions and the wider LeafGreen 1.1 survey. It lists the four locations that remain unverified.
+- The [test report](docs/TESTING.md) covers 41 matching views across all four English revisions and the wider LeafGreen 1.1 survey. It lists the four locations that remain unverified.
 
 ## Documentation and support
 

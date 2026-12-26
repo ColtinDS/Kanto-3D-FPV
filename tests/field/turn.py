@@ -22,7 +22,7 @@ for turn in range(1, 5):
             black += 1
         if (
             pose(a)[6:] == (target, 120, 0)
-            and u16(a, scene(a) + 57812) == 120
+            and u16(a, scene(a) + 52) == 120
             and not v(a, "complete")
         ):
             print(

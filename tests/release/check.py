@@ -1,4 +1,4 @@
-"""Replay the offline sender, then check each byte stream against the v1.2.1 fingerprints."""
+"""Replay the offline sender, then check each byte stream against the v1.2.2 fingerprints."""
 
 import hashlib
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tools.targets import BUILD, ROM_SHA1, ROOT
 
-BASELINE = Path(__file__).with_name("v1.2.1.json")
+BASELINE = Path(__file__).with_name("v1.2.2.json")
 ARTIFACTS = {
     "core.bin", "fast-loop.bin", "tables.bin", "site-a.bin", "site-b.bin",
     "startup.bin", "installer.bin", "image.bin", "ok.bin",
@@ -16,11 +16,11 @@ ARTIFACTS = {
 
 def compare(directory, expected):
     if expected.keys() != ROM_SHA1.keys():
-        raise ValueError("The v1.2.1 reference must cover all four cartridge revisions")
+        raise ValueError("The v1.2.2 reference must cover all four cartridge revisions")
     mismatches = []
     for key, checks in expected.items():
         if checks.keys() != ARTIFACTS:
-            raise ValueError(f"Incomplete v1.2.1 baseline for {key}")
+            raise ValueError(f"Incomplete v1.2.2 baseline for {key}")
         for name, reference in checks.items():
             path = directory / key / name
             if not path.is_file():
@@ -37,8 +37,8 @@ def main():
     expected = json.loads(BASELINE.read_text(encoding="ascii"))
     errors = compare(BUILD, expected)
     if errors:
-        raise SystemExit("v1.2.1 comparison failed\n" + "\n".join(errors))
-    print("All four v1.2.1 revisions match, including receiver, image and complete exchange.")
+        raise SystemExit("v1.2.2 comparison failed\n" + "\n".join(errors))
+    print("All four v1.2.2 revisions match, including receiver, image and complete exchange.")
 
 
 if __name__ == "__main__":

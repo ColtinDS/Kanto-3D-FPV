@@ -1,5 +1,29 @@
 # Kanto 3D FPV changelog
 
+## [1.2.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.2)
+
+### Rock Tunnel
+
+- **Both Route 10 entrances.** You can see the dark opening in the cliff from either end of the tunnel, including the narrow approach beside the fence.
+- **Walls and corners.** Fixed the strips of floor and broken rock patterns that ran up the walls on both floors. The stone now wraps around corners, and small rocks stay low.
+- **Ladders.** Ladders going up have a full set of rungs against the rock. Ladders going down stay at floor level so you can tell the two apart.
+
+### Caves across Kanto and the Sevii Islands
+
+- **Entrances and exits.** Open passages now appear recessed into the rock, with the opening aligned to the tile you can walk onto. This includes Diglett’s Cave, Mt. Moon, Seafoam Islands, Cerulean Cave, Three Isle Path, Lost Cave, Tanoby Key and Navel Rock.
+- **Water and drops.** Fixed false openings along the water in Seafoam Islands and stray ladder graphics in Ember Spa. Holes in the floor remain visible from the approach.
+- **Mt. Ember and Dotted Hole.** Fixed the stone posts, tablets and pedestals that could stretch into walls. The Ruby Path and Dotted Hole entrances appear open once you unlock them in the game.
+
+The game still controls where you can walk and when a passage opens. **Flash still works the same way.** In a dark Rock Tunnel, the game uses the overhead view until you light it up.
+
+### Memory and testing
+
+The camera now stores only the angles it uses for turns and the skyline. I also grouped frequently used camera data together so the GBA can reach it with shorter instructions. The packed program is **68 to 72 bytes smaller** than in 1.2.1, depending on the cartridge revision. Both drawing buffers stay the same size.
+
+The cartridge checklist now covers the Route 10 entrances, cave walls and ladder directions. The emulator tests add 14 cave views to the 27 Gym and landmark views checked across all four English revisions.
+
+[Release notes](docs/releases/v1.2.2.md) · [Compare with 1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.2.1...v1.2.2)
+
 ## [1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.1)
 
 ### Gyms
