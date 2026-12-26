@@ -18,9 +18,14 @@ static __attribute__((section(".tables.code"), noinline)) void prop(int id, int 
 }
 // A room has no sky. Extend the ceiling above the wall rather than
 // projecting the pitch-black off-map tile all the way to the horizon.
-static __attribute__((noinline)) int room(void) {
-    return sc->inside && sc->layout->tilesets[0] == (const struct Tileset *)ROM_gTileset_Building;
+static __attribute__((noinline)) int ship_room(void) {
+    return (u32)sc->layout->tilesets[1] == ROM_gTileset_Building + 20 * 24 &&
+           WORLD->layoutId != 123; // Open deck
 }
+static __attribute__((noinline)) int room(void) {
+    return sc->inside && ((u32)sc->layout->tilesets[0] == ROM_gTileset_Building || ship_room());
+}
+static void room_art(void);
 static void panorama(void) {
     if (sc->inside) {
         int cave = WORLD->type == 4;
@@ -38,19 +43,13 @@ static void panorama(void) {
             sc->next = sc->slot[0x4f] = sc->slot[0x47] = 0;
             for (int face = 0; face < 4; face++)
                 SHOT->art[face][1] = ART(0);
-            // Blank border panels in the general indoor tileset. Start
-            // with the same wall and baseboard as the back of a room.
-            const u8 *upper = texture(0x20);
-            const u8 *base = texture(0x28);
-            u8 *side = texture(8);
-            for (int v = 0; v < 16; v++)
-                for (int x = 0; x < 16; x++)
-                    side[v * 16 + x] =
-                        v < 3 ? upper[(v + 3) * 16 + x] : base[(v < 10 ? 5 : v) * 16 + x];
+            // Reserve one continuous wall, including the ceiling trim. Never
+            // fetch the tile above the void to draw the top half of a corner.
+            room_art();
         }
         return;
     }
-    static const u16 sky[] = {0,      0x7ea9, 0x7ecc, 0x7eee, 0x7f10, 0x7f33,
+    static const u16 sky[] __attribute__((section(".sites_b"))) = {0,      0x7ea9, 0x7ecc, 0x7eee, 0x7f10, 0x7f33,
                               0x7f78, 0x7fff, 0x7b9a, 0x6710, 0x5b2e, 0x46a7};
     for (int i = 1; i <= 11; i++)
         SHOT->sky[i] = sky[i];
@@ -120,33 +119,28 @@ static __attribute__((noinline)) int grove(void) {
 // Forest and Safari trees have a wider base and different palettes.
 // The two rows of map cells use three independent columns of artwork.
 static inline int wide_kind(int m, int type) {
-    static const u16 safari[][3] = {
-        {0x305, 0x306, 0x307}, {0x30b, 0x306, 0x30c}, {0x2f5, 0x2f6, 0x2f7},
-        {0x320, 0x321, 0x322}, {0x2fd, 0x2fe, 0x2ff}, {0x31d, 0x31e, 0x31f},
-        {0x318, 0x319, 0x31a}, {0x30d, 0x30e, 0x30f}, {0x325, 0x326, 0x327}};
-    if (type == 1) {
-        if ((unsigned)(m - 0x290) < 3)
-            return 1 + m - 0x290;
-        if ((unsigned)(m - 0x2a0) < 3)
-            return 1 + m - 0x2a0;
-        if ((unsigned)(m - 0x298) < 3)
-            return 4 + m - 0x298;
-        if ((unsigned)(m - 0x2a3) < 3)
-            return 4 + m - 0x2a3;
-    } else {
-        if (m == 0x2fc)
-            return 3;
-        if (m == 0x304 || m == 0x323)
-            return 6;
-        for (int r = 0; r < 9; r++)
-            for (int c = 0; c < 3; c++)
-                if (m == safari[r][c])
-                    return (r < 4 ? 1 : 4) + c;
-    }
-    return 0;
+    // The two rows use profiles 1,2,3 and 4,12,13 (left to right).
+    // Profile 8 keeps the fence where a treetop overhangs it.
+    static const u8 forest[] __attribute__((section(".data.grove"))) = {
+        1, 3,                          // 28e..28f single tree
+        1, 2, 3, 0, 0, 0, 3, 0,       // 290..297 overlapping crowns
+        4, 12, 13, 0, 0, 0, 1, 0,     // 298..29f offset row
+        1, 2, 3, 4, 12, 13};          // 2a0..2a5
+    static const u8 safari[] __attribute__((section(".data.grove"))) = {
+        1, 2, 3,                        // 2f5..2f7
+        0, 0, 0, 0, 3, 4, 12, 13,
+        0, 0, 0, 0, 13, 1, 2, 3,       // 300..307
+        8, 8, 8, 1, 3, 4, 12, 13,
+        0, 0, 0, 4, 13, 1, 2, 3,       // 310..317
+        4, 12, 13, 0, 0, 4, 12, 13,
+        1, 2, 3, 4, 0, 4, 12, 13,      // 320..327
+        1, 2, 3, 1, 2, 3};
+    if (type == 1)
+        return (unsigned)(m - 0x28e) < sizeof forest ? forest[m - 0x28e] : 0;
+    return (unsigned)(m - 0x2f5) < sizeof safari ? safari[m - 0x2f5] : 0;
 }
 static void broad_canopy(int safari) {
-    static const u16 forest[][3] = {
+    static const u16 forest[][3] __attribute__((section(".sites_b"))) = {
         {0x2a3, 0x2a4, 0x2a5}, {0x2a0, 0x2a1, 0x2a2}, {0x288, 0x299, 0x28a}};
     static const u16 zone[][3] = {
         {0x30d, 0x30e, 0x30f}, {0x305, 0x306, 0x307}, {0x318, 0x319, 0x31a}, {0x308, 0x309, 0x30a}};
@@ -285,25 +279,10 @@ static __attribute__((noinline)) int decor(int m, int x, int y) {
     if (type) {
         int id = wide_kind(m, type);
         if (id)
-            return id <= 4 ? id : id + 7;
-        if (type == 2 && (m == 0xe6 || (unsigned)(m - 0x308) < 3))
-            return 8;
+            return id;
     }
-    int primary = sc->layout->tilesets[1] == (const struct Tileset *)ROM_gTileset_PalletTown;
-    if (!primary && !type && m == 5)
+    if (!type && m == 5)
         return 11;
-    if (primary) {
-        if (m == 0x2ad)
-            return 11;
-        if (m == 0x284)
-            return 8;
-        if (m == 0x2aa || m == 0x2ab)
-            return 14;
-        if (m == 0x2ba)
-            m = 0x1f;
-        if (m == 0x2b2)
-            m = 0x1e;
-    }
     if (m >= 0x1c && m <= 0x1f)
         return 3 + (m & 1);
     if ((m >= 0x14 && m <= 0x17) || (m >= 0x24 && m <= 0x27))

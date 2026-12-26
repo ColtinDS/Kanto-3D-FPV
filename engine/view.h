@@ -14,7 +14,9 @@
 #define GATE_BANDS 6
 #define INV_N 768
 // 0..115 live textures, 116..119 terrain classes or indoor TV, 120..126 cliffs, 127..134 prop sides, 135..182 billboards,
-// 183..198 sky, 199..202 height and style lookup, 203..207 siding, 208..213 gate faces.
+// 183..198 sky, 199..202 height and style lookup, 203..207 siding, 208..213 wall/door bands.
+// Indoors, reuse 116..118 for the TV, 119..126 for steps, 127 for the lower
+// landing, 128..131 for the terminal and 134 for the edge of a table.
 #define CACHE_N 116
 static struct Shot *SHOT;
 struct Shot {
@@ -64,10 +66,10 @@ typedef char scene_memory[sizeof(struct Camera3) <= SCENE_BYTES ? 1 : -1];
 static struct Camera3 *sc;
 static u8 wanted, visible, complete, debounce, turning;
 static u16 look, desired;
-static __attribute__((section(".tables.code"), noinline)) int abs_i(int v) {
+static __attribute__((noinline)) int abs_i(int v) {
     return v < 0 ? -v : v;
 }
-static __attribute__((section(".tables.code"), noinline)) int clamp(int v, int low, int high) {
+static __attribute__((noinline)) int clamp(int v, int low, int high) {
     return v < low ? low : v > high ? high : v;
 }
 static __attribute__((noinline)) const struct Tileset *bank(int m) {
@@ -136,6 +138,7 @@ static __attribute__((noinline)) u8 *texture(int m) {
 }
 /* The placement table describes visual surfaces only.
  * The live map still decides whether the player may enter a cell. */
+#define FEATURES ((u8 *)sc->tex[116])
 #define FORMS ((u8 *)sc->tex[199])
 #define MATERIALS ((u8 *)sc->tex[203])
 struct Connection {
@@ -159,8 +162,8 @@ static __attribute__((noinline)) void buildings(void) {
     for (int n = 15; n < 64; n++)
         for (int u = 0; u < 16; u++)
             FORMS[n * 16 + u] = n;
-    static const u8 heights[][2] __attribute__((section(".data.profile"))) = {
-        {18, 8}, {28, 144}, {29, 87}, {30, 20}, {44, 103}};
+    static const u8 heights[][2] = {
+        {23, 5}, {18, 8}, {20, 8}, {24, 32}, {25, 31}, {26, 31}, {28, 144}, {29, 87}, {30, 20}, {44, 103}};
     for (u32 i = 0; i < sizeof heights / 2; i++)
         fill32(FORMS + 16 * heights[i][0], heights[i][1] * 0x01010101u, 16);
     sc->count = 0;
@@ -171,8 +174,10 @@ static __attribute__((noinline)) void buildings(void) {
     // the four Safari Zone areas, numbered 63 to 66 (143 to 146 here).
     int group = sc->where & 255, map = sc->where >> 8;
     int area = group == 3 ? map : group == 1 ? map + 80 : -1;
-    for (unsigned i = 0; i < sizeof sites / sizeof sites[0]; i++) {
-        const struct Site *b = sites + i;
+    // The placement list is split across two read-only data banks.
+    const unsigned first = sizeof sitesA / sizeof *sitesA;
+    for (unsigned i = 0; i < first + sizeof sitesB / sizeof *sitesB; i++) {
+        const struct Site *b = i < first ? sitesA + i : sitesB + (i - first);
         if (b->area != area)
             continue;
         int x = b->x + 7, y = b->y + 7, h = b->height;
@@ -194,7 +199,7 @@ static __attribute__((noinline)) void buildings(void) {
     static const struct Port {
         u16 layout;
         s8 x, y;
-    } ports[] = {
+    } ports[] __attribute__((section(".sites_b"))) = {
         {343, 9, 16}, {342, 15, 24}, {230, 12, 18}, {231, 10, 8}, {233, 10, 28},
         {234, 12, 14}, {235, 16, 13}, {236, 11, 23}, {241, 12, 13}, {238, 12, -2}};
     for (unsigned i = 0; i < sizeof ports / sizeof ports[0]; i++)
@@ -254,7 +259,8 @@ static __attribute__((noinline)) int facade(int x, int y, int m, int a) {
             return 0x4000 | tex(0x17b + j);
         if (up && !(a & 0xc00))
             return 0x4000 | tex(m);
-        return tex(m) | (b->code << 8);
+        // A crown can cover the base of a real wall in the overhead map.
+        return tex(m | (FEATURES[m] == 8 ? BACKGROUND_ONLY : 0)) | (b->code << 8);
     }
     return 0;
 }
@@ -298,7 +304,7 @@ static int cell(int x, int y) {
     int edge = edge_tile(sc->layout, x, y);
     return sc->inside ? edge | 0xc00 : edge;
 }
-static int solid(int a) {
+static __attribute__((noinline)) int solid(int a) {
     if (!(a & 0xc00))
         return 0;
     int m = a & 1023;
@@ -307,8 +313,10 @@ static int solid(int a) {
 }
 #include "features.h"
 #include "scenery.h"
+static int center_room(void);
 #include "gates.h"
 #include "television.h"
+#include "interiors.h"
 /* Heightfield for the live map. Each tile carries a texture number, a
  * height in map pixels and the offset of its lowest front tile. */
 static __attribute__((noinline)) int describe(int x, int y) {
@@ -320,6 +328,9 @@ static __attribute__((noinline)) int describe(int x, int y) {
     if (room()) {
         const u16 *p = layers(m);
         int top = p[4];
+        int face = furniture(x, y, a, p);
+        if (face)
+            return face;
         if ((top & ~0x12) == 0x60 || p[6] == 0x60) {
             int pot = top == 0x62 || top == 0x70;
             if (top == 0x70)
@@ -337,14 +348,27 @@ static __attribute__((noinline)) int describe(int x, int y) {
     if (room()) {
         if (y < 7)
             return tex(0x20);
-        if (m == 8)
-            return tex(8) | (31 << 8);
+        if ((a & 0xc00) && !(bank(m)->attributes[index_of(m)] & 255)) {
+            int flight = stairs(x, y);
+            if (flight)
+                return flight;
+            // Bevels carry the black void in either upper quadrant.
+            // Do not cover stair triggers or the door on an exit mat.
+            const u16 *p = layers(m);
+            if (m >= 640 && ((p[0] & ~0x400) == 0x5010 || (p[1] & ~0x400) == 0x5010))
+                return p[4] == 0x5f ? PANEL(3) : PANEL(0);
+        }
+        if (m == 8 || (unsigned)(m - 0x1a) < 3)
+            return m == 0x1b ? PANEL(3) : PANEL(0);
         if (m == 0x35)
             return television();
         // Freestanding sets have a painted edge on the floor behind them.
         if (y > 7 && (cell(x, y + 1) & 1023) == 0x35)
             return tex(cell(x - 1, y) & 1023);
         if ((cell(x, y - 1) & 1023) == 0x35) {
+            // The TV front still needs the unmodified trim from 0x3d.
+            if (m == 0x3d)
+                return tex(9);
             int id = tex(m);
             // Preserve the console/stand on its real tile, at floor level.
             u8 *p = sc->tex[id - 1];
@@ -381,10 +405,16 @@ static __attribute__((noinline)) int describe(int x, int y) {
         int feature = FEATURES[m];
         if (feature == 6)
             return gate_outside(x, y, m, a);
-        // The last base near Route 14's sign pairs with 0x24 on its left.
-        // The leaves painted across it belong to the next tree to the south.
-        if (m == 0x2e8 && (u32)sc->layout->tilesets[1] == ROM_gTileset_General + 5 * 24)
-            m = 0x25;  // Standard right base, including its ground shadow.
+        // Remove only painted leaves over a live floor. Other composites
+        // map to rail, foot L/R, canopy L/R, lawn or Pallet's mailbox.
+        if (feature == 14)
+            return tex(1);
+        if (feature == 8)
+            return tex(m | BACKGROUND_ONLY);
+        if (feature >= 9) {
+            static const u8 clean[] = {0xe7, 0x24, 0x25, 0x1e, 0x1f, 1, 5};
+            m = clean[feature - 9];
+        }
         if (feature == 4 && ((a & 0xc00) || m == 0x71))
             return 123 | (30 << 8);
         if (feature == 5 && (a & 0xc00))
@@ -397,19 +427,20 @@ static __attribute__((noinline)) int describe(int x, int y) {
             return (m >= 0x363 ? 121 : 125) | (18 << 8);
         int kind = decor(m, x, y);
         if (kind)
-            return (kind << 8) | (kind <= 4 ? 7 + (m & 1) : kind <= 6 ? tex(m) : tex(1));
+            return (kind << 8) | (kind <= 4 ? 7 + (m & 1) : kind <= 6 ? tex(13) : tex(1));
         if (feature == 1 && solid(a))
             return tex(m) | (15 << 8);
-        if (m == 14 || m == 15 || (grove() == 1 && (m == 0x288 || m == 0x28a)))
-            return tex(1);
     }
     if (solid(a)) {
-        // The countertop is horizontal. A clerk can occupy the very
-        // next tile, as allowed by the game's counter interaction.
+        // Remaining service counters use the same low profile.
         if (sc->inside && (bank(m)->attributes[index_of(m)] & 255) == 0x80)
-            return tex(m);
+            return tex(m) | (20 << 8);
         if (!sc->inside && (bank(m)->attributes[index_of(m)] & 255) == 0x84)
             return tex(m) | (19 << 8);
+        // A table pushed up against a cabin bulkhead must not become
+        // a third or fourth wall band when viewed across the room.
+        if (y <= 8 && ship_room())
+            return tex(m) | (31 << 8) | ((8 - y) << 14);
         for (int i = 0; i < 3 && solid(cell(x, foot + 1)); i++)
             foot++;
         int num = 1;

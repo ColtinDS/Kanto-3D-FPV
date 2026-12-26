@@ -98,14 +98,14 @@ def check():
             for x in columns:
                 for y in (5, 6):
                     tile = rendered(s, x, y)
-                    assert tile >> 8 == 18, (name, x, y, hex(tile))
+                    assert tile >> 8 == 20, (name, x, y, hex(tile))
         print("PASS", name, flush=True)
 
-    # The single-story Route 2 halls reuse the tiles. Preserve their height.
+    # The Route 2 halls share the same glass top and recessed side.
     for n in (0, 2, 3):
         for y in (4, 7):
             s = look(15, n, 8, y, 0, f"route2-{n}-{y}")
-            assert rendered(s, 11, y) >> 8 == 15
+            assert rendered(s, 11, y) >> 8 == 20
         print("PASS Route 2 hall", n, flush=True)
 
 

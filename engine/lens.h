@@ -116,6 +116,9 @@ static inline void view_init(void) {
         scenery();
     buildings();
     gate_art();
+    if (room() && center_room())
+        for (int x = 0; x < 16; x++)
+            FORMS[61 * 16 + x] = 31 - 3 * (x >> 1);
     for (int i = 1; i < INV_N; i++)
         s->inv[i] = divide(FOCAL * 256, i);
 }

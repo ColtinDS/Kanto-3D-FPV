@@ -64,8 +64,8 @@ const {
     });
     await page.goto(require('url').pathToFileURL(require('path').resolve('dist/Kanto-3D-FPV.html'))
       .href);
-    require("assert").ok((await page.title()).includes("· v1.1.0 ·"));
-    require("assert").match(await page.locator('.hero .label').innerText(), /v1\.1\.0$/i);
+    require("assert").ok((await page.title()).includes("· v1.2.0 ·"));
+    require("assert").match(await page.locator('.hero .label').innerText(), /v1\.2\.0$/i);
     require("assert").equal(await page.locator('h1').innerText(), 'Kanto 3D FPV');
     console.log(await page.locator('#title').innerText(), await page.locator('#connect').isEnabled());
     await page.click('#connect');

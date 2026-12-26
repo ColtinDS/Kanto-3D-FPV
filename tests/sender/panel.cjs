@@ -90,12 +90,12 @@ const {
       const tabs = page.locator('#tabs button');
       const checks = page.locator('#checks select');
       assert.equal(await tabs.count(), 4);
-      assert.equal(await checks.count(), 18);
+      assert.equal(await checks.count(), 24);
       for (let i = 0; i < 4; i++) {
         await tabs.nth(i).click();
         await checks.nth(i).selectOption(i === 2 ? 'Issue' : 'Pass');
         await page.fill('#notes', 'Observations ' + i);
-        assert.equal(await page.textContent('#progress'), '1 of 18 checked');
+        assert.equal(await page.textContent('#progress'), '1 of 24 checked');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
       await tabs.first().click();
@@ -104,12 +104,15 @@ const {
       const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
       const md = fs.readFileSync(await file.path(), 'utf8');
       assert.equal(md, await page.inputValue('#report'));
-      assert.ok(md.includes('Kanto 3D FPV · v1.1.0 · Physical cartridge tests'));
-      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.1.0-hardware.md');
+      assert.ok(md.includes('Kanto 3D FPV · v1.2.0 · Physical cartridge tests'));
+      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.2.0-hardware.md');
+      for (const item of ['Pokémon Center PC', 'Escalators and stairs', 'Poké Mart', 'Furniture and corners', 'Route 12', 'Forest paths']) {
+        assert.ok(md.includes(item + ' — '));
+      }
       assert.equal(md.match(/Observations /g).length, 4);
       assert.equal(md.match(/ — Issue/g).length, 1);
       assert.equal(md.match(/ — Pass/g).length, 3);
-      assert.equal(md.match(/ — Untested/g).length, 68);
+      assert.equal(md.match(/ — Untested/g).length, 92);
       console.log('Sheet and export verified at width', width);
     }
     assert.deepEqual(errors, []);

@@ -1,0 +1,46 @@
+{
+  "BPGE1": {
+    "installer.bin": "f98a07fe21ebc32848f89ce7af6ecb0679042c37c724533d263efc430561a355",
+    "image.bin": "88aa1aafc02406591a9d695fe2dd8bbb71e01951b9f4e98cce633227d6ff571e",
+    "core.bin": "c1b0a0fc1211cf54f63bbfd25284da11dd6e5d110033740ff3b1ceab3201eb9c",
+    "fast-loop.bin": "27943e6e9aefff8f36dea8ec9e56e74502ce605c40d66687bde94538c8b66b36",
+    "tables.bin": "c6d1a4ddce7be75db6e1ebae0a2d26b34d99a0b609b1e6ab0d4e76e25811ccee",
+    "site-a.bin": "6172b2623a6fc3f7501c8979eda005499fe03eddf5fa6ee3b7254785c23fb874",
+    "site-b.bin": "3198bbcabcbb1a0beed544673949a76ae3dedc9cdd8f244c4f0efa6c6c5ac351",
+    "startup.bin": "f528252a881d41dd57e9b7fb1fe0016b513793a7902e814481dba4c81caf0537",
+    "ok.bin": "09b35638b976462ca7c384c5dfd799d149b73005aaa2719a8d3f61d36cac3caa"
+  },
+  "BPRE0": {
+    "installer.bin": "3e76d34ee3d813c4aaadf81fcf9d46e497a832660d76857bced536c0b3c9b417",
+    "image.bin": "3112f6109608be1a6642dff8d6f425f8c3e9098f117fe747bf3bcbb73d59d07b",
+    "core.bin": "0c53b69c3816875541734b7a0c36791a75c14cfcfac9eddd7eb6a56bf9f6bde7",
+    "fast-loop.bin": "52246d9277e66cfdde6727cf1ab26059121259c90c7f66728ba91e7c7a6c6e8f",
+    "tables.bin": "c6d1a4ddce7be75db6e1ebae0a2d26b34d99a0b609b1e6ab0d4e76e25811ccee",
+    "site-a.bin": "6172b2623a6fc3f7501c8979eda005499fe03eddf5fa6ee3b7254785c23fb874",
+    "site-b.bin": "3198bbcabcbb1a0beed544673949a76ae3dedc9cdd8f244c4f0efa6c6c5ac351",
+    "startup.bin": "93b0d33ee9dc251388c77893bd72548edfa83a61d8b8fe83b6f130b7a85dd7ab",
+    "ok.bin": "695045e2a77be89c7251fba1f79ab674fef2d2c4fdf45ebdab59c565f7a0fe83"
+  },
+  "BPRE1": {
+    "installer.bin": "4fbb1535085d6233d53531a5cc8ba5be5d43aa72d875bcc0a50f292bbe33c7ef",
+    "image.bin": "138b95159e56f1dd08f4a434662467ac54bc6e243b4b435f955d514e0eba4ce0",
+    "core.bin": "c544bb602100a849271d9b786161983a7d0f7d56adc6138ec53a2565f003e47d",
+    "fast-loop.bin": "bbcf4acdac18b1962605d7af3c048b00aca3f6d46058aa21f100b7559108a08e",
+    "tables.bin": "c6d1a4ddce7be75db6e1ebae0a2d26b34d99a0b609b1e6ab0d4e76e25811ccee",
+    "site-a.bin": "6172b2623a6fc3f7501c8979eda005499fe03eddf5fa6ee3b7254785c23fb874",
+    "site-b.bin": "3198bbcabcbb1a0beed544673949a76ae3dedc9cdd8f244c4f0efa6c6c5ac351",
+    "startup.bin": "901ccd87d3860c89e0483613a38b299dc3c05ac147abccdc6c34bd02272b4ff4",
+    "ok.bin": "a42eca28479a8c349a15ff48d4237b1ce07d5a4f7cd7c693fcb5294980c605cb"
+  },
+  "BPGE0": {
+    "installer.bin": "77a7c9dadbd9e779bcd7420a92109bcfea95f2a0b2385e8ca68044c755c63015",
+    "image.bin": "c990d3015735d9e95461cd2395940b7d6e806500def3910709b02fa47b729334",
+    "core.bin": "7a794d3d39669bfee5f196615649d5e99cf5f3ad925956dbf218cbdff3411056",
+    "fast-loop.bin": "f95b36874d20a1980ea515cdcc7dd5034567be8e3d3a488ee825a69785bdc1e4",
+    "tables.bin": "c6d1a4ddce7be75db6e1ebae0a2d26b34d99a0b609b1e6ab0d4e76e25811ccee",
+    "site-a.bin": "6172b2623a6fc3f7501c8979eda005499fe03eddf5fa6ee3b7254785c23fb874",
+    "site-b.bin": "3198bbcabcbb1a0beed544673949a76ae3dedc9cdd8f244c4f0efa6c6c5ac351",
+    "startup.bin": "63f5d5eaf8c250f0bd9377d58d5baf820bc63d32271d3c25505af3ba98e6aa8d",
+    "ok.bin": "674cf061c8205c31c1002872a2a8e491ec3d495c018387611e3725ccc648b18e"
+  }
+}

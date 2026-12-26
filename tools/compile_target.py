@@ -13,7 +13,8 @@ ZIG = Path(ziglang.__file__).parent / ("zig.exe" if os.name == "nt" else "zig")
 
 
 # AUX is a reserved Windows device name, even with a file extension.
-SECTION_FILES = {"core": "core.bin", "aux": "fast-loop.bin", "tables": "tables.bin"}
+SECTION_FILES = {"core": "core.bin", "aux": "fast-loop.bin", "tables": "tables.bin",
+                 "sites_a": "site-a.bin", "sites_b": "site-b.bin", "startup": "startup.bin"}
 
 
 def invoke(*args):
@@ -67,7 +68,7 @@ def compile_engine(output):
     sizes = {}
     with image.open("rb") as binary:
         elf = ELFFile(binary)
-        for name in ("core", "state", "aux", "tables"):
+        for name in (*SECTION_FILES, "state"):
             section = elf.get_section_by_name("." + name)
             sizes[name] = section["sh_size"]
             if name in SECTION_FILES:

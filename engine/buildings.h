@@ -14,7 +14,7 @@ struct Site {
 };
 #define SITE(area, x, y, w, z, bay, pixel, rear) \
     {area, x, y, (w) | ((rear) << 4), z, (bay) | ((pixel) << 4)}
-static const struct Site sites[] __attribute__((section(".data.sites"))) = {
+static const struct Site sitesA[] __attribute__((section(".sites_a"))) = {
     // Pallet
     SITE(0, 5, 7, 5, 72, 2, 14, 0),
     SITE(0, 14, 7, 5, 72, 2, 14, 0),
@@ -100,6 +100,8 @@ static const struct Site sites[] __attribute__((section(".data.sites"))) = {
     SITE(10, 43, 12, 7, 79, 5, 6, 0),
     SITE(10, 17, 14, 12, 71, 0, 15, 0),
     SITE(10, 18, 21, 4, 71, 0, 15, 0),
+};
+static const struct Site sitesB[] __attribute__((section(".sites_b"))) = {
     SITE(10, 22, 21, 4, 56, 0, 15, 0),
     SITE(10, 26, 21, 3, 71, 0, 10, 0),
     SITE(10, 38, 21, 4, 62, 3, 13, 0),
@@ -116,7 +118,8 @@ static const struct Site sites[] __attribute__((section(".data.sites"))) = {
     SITE(10, 19, 44, 12, 55, 0, 15, 0),
     SITE(10, 39, 44, 12, 55, 0, 15, 0),
     // Saffron (alternate layout)
-    SITE(11, 39, 4, 4, 61, 0, 15, 0),
+    // Keep the east roof/tree join inside the wall strip in the smaller layout.
+    SITE(11, 40, 4, 4, 61, 0, 15, 0),
     SITE(11, 27, 5, 6, 72, 1, 0, 0),
     SITE(11, 33, 5, 7, 79, 5, 6, 0),
     SITE(11, 7, 7, 12, 71, 0, 15, 0),

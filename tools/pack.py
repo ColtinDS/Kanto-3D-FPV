@@ -71,12 +71,17 @@ def package(output):
     parts = []
     for name in ("core", "aux"):
         raw = (output / SECTION_FILES[name]).read_bytes()
-        if name == "aux":
-            # Stage the same 0x680-byte loop copy immediately before the
-            # read-only tables. Startup clears only the temporary copy.
-            tables = (output / SECTION_FILES["tables"]).read_bytes()
-            assert len(raw) <= 0x678 and len(tables) <= 0x450
-            raw = raw.ljust(0x680, b"\0") + tables
+        if name == "core":
+            # Zero the same game fields as a clean boot, leaving only
+            # the immutable placement banks and lookup tables populated.
+            for label, address in (("sites_a", 0x203F190), ("sites_b", 0x203F468), ("tables", 0x203F76C)):
+                offset = address - 0x203B174
+                assert len(raw) <= offset
+                raw = raw.ljust(offset, b"\0") + (output / SECTION_FILES[label]).read_bytes()
+            assert len(raw) <= 0x2040000 - 0x203B174
+        else:
+            startup = (output / SECTION_FILES["startup"]).read_bytes()
+            raw = (raw.ljust(0x680, b"\0") + startup).ljust(0x800, b"\0")
         encoded = encode(raw)
         if decode(encoded) != raw:
             raise ValueError(f"LZ77 round trip failed for {name}")

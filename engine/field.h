@@ -85,7 +85,7 @@ struct House {
     s16 x, y;
     u8 w, rows, code, center;
 };
-static void camera_at(s32 *x, s32 *y) {
+static __attribute__((section(".tables.code"), noinline)) void camera_at(s32 *x, s32 *y) {
     const s16 *pos = HERE;
     const s32 sx = CAMERA[4], sy = CAMERA[5]; /* pos moves on as a step starts */
     *x = pos[0] * 16 + 120 + (sx > 0 ? sx - 16 : sx < 0 ? sx + 16 : 0);

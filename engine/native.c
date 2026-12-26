@@ -113,7 +113,7 @@ static SAFE __attribute__((noreturn)) void game_loop(void) {
             enabled = 0;
     }
 }
-void cold(void) {
+static __attribute__((section(".startup"), noinline)) void initialize(void) {
     for (volatile u32 *p = __bss_start; p < __bss_end; p++)
         *p = 0;
     MEM16(0x05000000) = 0x7fff;
@@ -134,12 +134,14 @@ void cold(void) {
     CALL(ROM_SetNotInSaveFailedScreen);
     if (MEM32(RAM_gFlashMemoryPresent) != 1)
         CALL(ROM_DoSoftReset);
-    // RAM_LoopStage holds only the transient loop. The packed
-    // read-only lookup tables begin immediately after these 0x680 bytes.
-    for (u32 i = 0; i < 0x680; i += 4) {
+    for (u32 i = 0; i < 0x680; i += 4)
         MEM32(RAM_IntrMain_Buffer_384 + i) = MEM32(RAM_LoopStage + i);
+}
+void cold(void) {
+    initialize();
+    // Reclaim the one-time setup and transient loop together.
+    for (u32 i = 0; i < 0x800; i += 4)
         MEM32(RAM_LoopStage + i) = 0;
-    }
     game_loop();
 }
 

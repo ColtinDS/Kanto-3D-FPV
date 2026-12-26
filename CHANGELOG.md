@@ -1,5 +1,43 @@
 # Kanto 3D FPV changelog
 
+## [1.2.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.0)
+
+### Pokémon Centers and stairs
+
+- **PCs.** The screen, controls and base now form one cabinet. The screen appears only on the front. Walk around it and you'll see the side panels and back. The floor in front of the PC stays clear.
+- **Escalators.** The steps, sloping sides and landings line up on both floors. You can ride up and back down from the same spots you use in the overhead view.
+- **Other staircases.** Interior stairs follow the direction they rise or descend. The steps sit beside the landing, leaving the approach open. The side trim follows the slope in gatehouses and Pokémon Tower.
+
+### Poké Marts and the Celadon Department Store
+
+- **At the checkout.** The counter comes up off the floor to table height, and the register sits on top. The clerk stays visible across the counter.
+- **Along the aisles.** Shelves keep their height when you turn to look down the aisle. Glass display cases have a low top and a shallow edge when viewed from either end.
+- **Department Store.** Adjusted the shelves and registers inside and the table on the roof.
+
+### Houses and other interiors
+
+- **Tables and seats.** Glass, wood and blue tables now show a tabletop with a narrow edge from the side. Fixed oversized tables in Vermilion City's Pokémon Fan Club and the house next door, the Route 2 gatehouses, island homes, the café, offices and S.S. Anne cabins. The upstairs gatehouse tables also have a recessed edge.
+- **Walls and corners.** Fixed black wedges, repeated wall trim and floor tiles that stood upright in Pokémon Centers, shops and homes across Kanto and the Sevii Islands. Also corrected walls in the Underground Paths, Pokémon Mansion and aboard the S.S. Anne.
+- **Room details.** Fixed the floor trim around TVs. Adjusted the height of beds, seats, potted plants, lab cases and desks with monitors or papers. Corrected the side views of home PCs and wall screens, the equipment in the Sea Cottage and the desk in the Warden's house.
+
+### Trees and paths across Kanto and the Sevii Islands
+
+- **Route 12.** Fixed the tall green columns beside the fence and the pier. The fence stays level and the rock face meets the shore under the trees.
+- **Overlapping scenery.** Where treetops share a tile with grass, a path, water, a fence or a building, FPV now separates the tree from the scenery underneath. This keeps the mailbox in Pallet Town, tree bases on Route 14 and stonework on Route 23 distinct from the leaves above them.
+- **Saffron City.** Moved a roof one tile so it meets the trees at the edge of the building in the alternate city layout.
+- **Wider trees.** The broad trees in Viridian Forest, the Safari Zone, Berry Forest and Pattern Bush now draw across their full width. Fixed the trees flanking forest entrances and the lone tree by the dock on Birth Island.
+- **Paths at exits.** A strip of path beyond an exit can be off limits in the overhead game. FPV keeps it at ground level instead of turning it into a wall. The game still decides where you can walk.
+
+### Making room in RAM
+
+FPV now keeps the building list in two small areas of RAM that the game leaves available during play. That frees up **1,110 bytes** in the main program for the new scenery rules. Indoors, furniture and stairs reuse space that holds outdoor scenery on other maps. The compressed program is about **2.4 KiB larger** than in 1.1.0. The scene and frame buffers stay the same size, and FPV still runs entirely in temporary memory.
+
+### Sender and testing
+
+The offline cartridge checklist now has **24 checks**, including new ones for PCs, stairs, shops, furniture, Route 12 and forest paths. The automated tests now check both directions of all 19 Pokémon Center escalators, all 12 Poké Mart checkouts, indoor object placement and outdoor tree tiles across all four supported English revisions.
+
+[Release notes](docs/releases/v1.2.0.md) · [Compare with 1.1.0](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.1.0...v1.2.0)
+
 ## [1.1.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.1.0)
 
 ### Making more room in RAM

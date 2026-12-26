@@ -86,7 +86,10 @@ def all_pots(s):
             x, y = i % w, i // w
             assert cells[i] & 0xc00 and y > 0
             assert query(x, y) >> 8 == 1, (g, n, x, y)
-            assert query(x, y - 1) >> 8 == (31 if cells[i - w] & 0xc00 else 0)
+            wall = 31 if cells[i - w] & 0xc00 else 0
+            if sec == target.ROM_gTileset_Building + 48 and cells[i - w] & 1023 == 0x2D3:
+                wall = 60  # Continuous wall behind the left Center plant.
+            assert query(x, y - 1) >> 8 == wall
             if overlay(cells[i])[0] == 0x70:
                 assert overlay(cells[i + w]) == (0x72, 0x73, 0, 0)
                 assert query(x, y + 1) >> 8 == 0

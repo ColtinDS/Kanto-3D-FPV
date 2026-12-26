@@ -29,6 +29,10 @@ The [drawing loop](../engine/rays.s) uses the original frontage when you face th
 
 [Gatehouse rendering](../engine/gates.h) uses each layout to line up the entrance with the path, place the exit mats and draw the steps. The openings represent a passage. The next room loads when you cross the threshold. The [TV renderer](../engine/television.h) assembles a single cabinet and selects the front, side or rear for each viewing direction.
 
+[Interior rules](../engine/interiors.h) check which graphics the room uses before choosing a height or a side view. A PC in the overhead game can have its top, screen and feet painted on three different squares. FPV combines those parts into one cabinet, keeps the screen on the front and leaves the floor clear. Staircases use the direction of the game's transition to put the slope beside the landing.
+
+Outdoors, [the terrain rules](../engine/features.h) separate overlapping artwork. A tree can have a few leaves painted over a fence on the next square. FPV draws the full tree from its own tiles and uses the fence height on the shared square. The same principle keeps paths flat even when the game blocks a step beyond an exit.
+
 The game signals a successful Fly trip as it loads the destination. At that point FPV sets the current and target headings to south before the field becomes visible. Cancelling Fly, walking through a door or crossing a route does not trigger this change.
 
 The view uses 120 × 80 samples at rest and reduces horizontal detail while moving. On complex scenes it can take multiple game frames to finish drawing. Connected routes can keep the previous complete view visible while the next one is prepared.
@@ -41,27 +45,34 @@ There is no separate battle simulation. Once the cartridge starts a battle, it d
 
 ## How the scenery fits in RAM
 
-The GBA keeps FPV in three separate areas during a session. The biggest is the 16 KiB normally used by Help. The other two hold the fast drawing loop and read-only data and routines. Each has its own size limit.
+The GBA has a fixed amount of RAM. FPV uses the 16 KiB normally set aside for Help as its main workspace. In 1.1.0, only 40 bytes remained there. The main change in 1.2.0 is where the renderer keeps information that stays the same throughout a session.
 
 ### Six bytes per building record
 
-The new layout replaces much of the code that tried to infer a building's shape at run time. The first three bytes of each record identify the area, left edge and front row. The fourth byte stores the width in its lower four bits and the rear door position in its upper four bits. The fifth byte gives the height in pixels. The sixth pairs the wall column with a rule for reading the artwork.
+The first three bytes of each [building record](../engine/buildings.h) identify the area, left edge and front row. The fourth stores the width and rear door position. The fifth gives the height in pixels. The sixth pairs the wall column with a rule for reading the artwork.
 
-The **185 records use 1,110 bytes** of the main program for **41 map layouts**. Some describe attached buildings or a section visible across a map boundary. When a map loads, FPV prepares up to 24 records for the current view. It puts wall and doorway information into unused rows of the existing height table. The cartridge supplies the tiles, so FPV can draw different sides of a building without carrying a separate set of pictures for each one.
+The **185 records across 41 layouts** still take **1,110 bytes**. FPV moved them out of the main program into two small areas of RAM that are available while it runs. The first holds 74 records and the second holds 111, along with smaller tables for ports and trees. When a map loads, FPV prepares up to 24 records for the view and reuses spare rows in the height table for walls and doorways.
 
-### Memory use by release
+### Reusing space as you play
 
-| Region | Capacity | 1.0.1 used | 1.1.0 used | 1.1.0 free |
-| --- | ---: | ---: | ---: | ---: |
-| Help memory, including session state | 16,384 B | 16,380 B | 16,344 B | 40 B |
-| Read-only data and routines | 1,104 B | 1,100 B | 1,060 B | 44 B |
-| Fast drawing loop | 1,656 B | 1,648 B | 1,656 B | 0 B |
+The code that sets up the session runs once from temporary storage. After copying the fast drawing loop to its working address, [startup](../engine/native.c) clears that temporary space. The game can use it again during play.
 
-The **16,344 bytes** in Help memory include 16,320 bytes of program code and constants plus 24 bytes of session state. Both the Help area and the read-only area had four bytes free in 1.0.1. The two free spaces are separate. A change must fit in the region where it runs.
+The renderer still uses a **65 KiB scene buffer** and a **15 KiB frame and sprite buffer**. A house never needs an outdoor cliff and an indoor staircase at the same time. FPV can use the same part of the scene buffer for both, and does the same for computer cabinets and table edges. Full-screen menus can release these buffers. The cartridge's save storage is separate.
 
-The field still uses a temporary **65 KiB scene buffer** and a **15 KiB frame and sprite buffer**. Full-screen menus can give this space back to the game. The cartridge's save storage is separate.
+### Memory use in 1.2.0
 
-During the build, the [packaging script](../tools/pack.py) compresses the program for each game revision. The [bundler](../tools/bundle.py) embeds all four compressed images in the offline sender, which transfers only the one that matches the cartridge. The packed image shrank by 200 to 204 bytes depending on the game. The table above shows what the program occupies after it is unpacked. See the [linker limits](../engine/link.ld) and [per-game sizes](TESTING.md#offline-tests-for-fpv-110).
+| Region | Capacity | Used | Free |
+| --- | ---: | ---: | ---: |
+| Help memory, including 24 bytes of session state | 16,384 B | 16,328 B | 56 B |
+| Building records, first bank | 444 B | 444 B | 0 B |
+| Building records and scenery data, second bank | 748 B | 748 B | 0 B |
+| Read-only data and routines | 2,196 B | 2,172 B | 24 B |
+| Fast drawing loop | 1,656 B | 1,656 B | 0 B |
+| One-time setup, cleared before play | 384 B | 264 B | 120 B |
+
+The read-only area grew from 1,104 to 2,196 bytes by using storage reserved for a library allocator that these games leave unused. The new rules use most of the space freed in the main program. The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another.
+
+The [packaging script](../tools/pack.py) compresses each program for transfer. The [packed images](TESTING.md#offline-tests-for-fpv-120) are 2,484 to 2,488 bytes larger than in 1.1.0. The table shows the space the program uses after unpacking.
 
 ## Four revisions, one download
 

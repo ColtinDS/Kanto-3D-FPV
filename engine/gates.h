@@ -1,4 +1,4 @@
-/* Gatehouses share a tileset with unrelated rooms. Select the eight
+/* Room boundaries share the same panel and doorway routine. Select the eight
  * retail layouts, then use the local metatiles, including both halls of
  * Cycling Road. Only synthetic texture slots change, never the live map. */
 #define PANEL(n) (TILE_N + 1 + (n) + (60 << 8))
@@ -8,25 +8,30 @@ static inline void gate_art(void) {
     // 176 is Route 12. 208/209 are the Saffron halls. 220 is the
     // shared lookout, 221 the Route 2 halls, 222 the League, 223 the
     // two-lane Route 16 hall and 224 the remaining east-west halls.
-    int room = id == 176 || (unsigned)(id - 208) < 2 || (unsigned)(id - 220) < 5;
+    int hall = id == 176 || (unsigned)(id - 208) < 2 || (unsigned)(id - 220) < 5;
     int tower = (unsigned)(id - 161) < 7;
-    sc->gate = tower ? 2 : room;
+    sc->gate = tower ? 2 : hall;
     if (id == 118) {
         sc->gate = 3; // S.S. Anne exterior
         return;
     }
-    room |= tower;
+    int indoors = sc->gate || room();
+    int panel = sc->gate;
+    if (!panel && indoors)
+        panel = id == 10 ? 5 : ship_room() ? 6 : (unsigned)(id - 173) < 2 ? 7 : 3 + center_room();
     // The outdoor range includes Routes 2-23 and Viridian Forest.
     // Saffron's city layout is 207. Skip the work on unrelated maps.
-    if (!room && ((unsigned)(id - 90) > 27 && id != 207))
+    if (!indoors && ((unsigned)(id - 90) > 27 && id != 207))
         return;
-    fill32(FORMS + 60 * 16, room ? 0x20202020 : 0x30303030, 16);
+    fill32(FORMS + 60 * 16, indoors ? 0x20202020 : 0x30303030, 16);
     // Stack a continuous face bottom first. Windows and metal roof
     // come straight from the loaded graphics, with a separate reveal.
     static const u16 faces[][3] = {{0x65, 0x1b5, 0x184}, {0x28f, 0x287, 0x287},
-                                     {0x2a0, 0x298, 0x298}};
+                                     {0x2a0, 0x298, 0x298}, {0x28, 0x20, 0x20},
+                                     {0x28c, 0x284, 0x284}, {0x28d, 0x285, 0x285}, {0x291, 0x28c, 0x28c},
+                                     {0x28d, 0x28d, 0x28d}};
     for (int i = 0; i < 3; i++) {
-        const u8 *src = texture(faces[sc->gate][i]);
+        const u8 *src = texture(faces[panel][i]);
         copy32(BAND(i), src, 256);
         copy32(BAND(i + 3), src, 256);
     }
@@ -57,30 +62,34 @@ static inline void gate_art(void) {
         int edge = x < 8 ? x : 15 - x;
         if (h < 25) {
             int pair = portal[h][edge >> 1];
-            ((u8 *)sc->tex)[(TILE_N + 3) * 256 + i] = color[room][edge & 1 ? pair & 15 : pair >> 4];
+            ((u8 *)sc->tex)[(TILE_N + 3) * 256 + i] = color[indoors][edge & 1 ? pair & 15 : pair >> 4];
         }
-        if (room) {
+        if (indoors && panel != 4) {
+            int recolor = sc->gate ? 0 : 0xd0;
             // Indoor maps have no outdoor terrain table or cliff textures,
-            // so slots 116-123 are free for two bands each of front,
+            // so slots 119-126 are free for two bands each of front,
             // lower side, upper side, and landing. Texture IDs start at 1.
             // Vertical risers on 1F. On the landing, treads recede west.
             static const u8 step[] = {0xc2, 0xce, 0xc4, 0xc1};
-            ((u8 *)sc->tex)[116 * 256 + i] = step[h & 3];
+            ((u8 *)sc->tex)[119 * 256 + i] = step[h & 3] ^ recolor;
             static const u8 landing[] = {0xc1, 0xc2, 0xc2, 0xc1, 0xc1, 0xc2, 0xc3, 0xc1,
                                          0xc1, 0xc3, 0xce, 0xc1, 0xc1, 0xce, 0xc4, 0xc2};
-            ((u8 *)sc->tex)[122 * 256 + i] = landing[(i >> 8) * 8 + (x >> 1)];
+            ((u8 *)sc->tex)[125 * 256 + i] = landing[(i >> 8) * 8 + (x >> 1)] ^ recolor;
             // On the flanks follow the tread outline instead of wrapping
             // stripes around the corner. Keep the shadow under each lip.
             for (int k = 0; k < 2; k++) {
-                int drop = 3 * (1 + (x >> 2)) + k * 12 - h;
+                int drop = 3 * (1 + (x >> 2)) + k * 12 + 3 - h;
                 static const u8 trim[] = {0xc1, 0xc4, 0xce, 0xc2, 0xc3, 0xc3};
-                ((u8 *)sc->tex)[(118 + k * 2) * 256 + i] =
-                    drop < 6 ? trim[drop < 0 ? 0 : drop] : h < 2 ? 0xc2 : 0xce;
+                ((u8 *)sc->tex)[(121 + k * 2) * 256 + i] =
+                    (drop < 6 ? trim[drop < 0 ? 0 : drop] : h < 2 ? 0xc2 : 0xce) ^ recolor;
             }
         }
     }
-    for (int i = 0; i < 32; i++)
-        FORMS[61 * 16 + i] = (1 + (i >> 2)) * 3;
+    for (int i = 0; i < 32; i++) {
+        int rise = (2 + (i >> 2)) * 3;
+        FORMS[61 * 16 + i] = rise;
+        FORMS[21 * 16 + (i ^ 15)] = rise;
+    }
 }
 
 static __attribute__((noinline)) int gate_outside(int x, int y, int m, int a) {
@@ -112,7 +121,7 @@ static __attribute__((noinline)) int gate_room(int m, int a) {
             0xb1, 0xb2, 0xb9, 0xba, 0xc1, 0xc2, 0xbe, 0xa6, 0xad, 0xae, 0xb5, 0xb6, 0xa5};
         for (u32 i = 0; i < sizeof steps; i++)
             if (m == 0x200 + steps[i])
-                return i < 12 ? 117 | ((61 + (i & 1)) << 8) : 123 + (i & 1);
+                return i < 12 ? 120 | ((61 + (i & 1)) << 8) : 126 + (i & 1);
         // Leave headstones separate from the uninterrupted perimeter.
         if ((m <= 0x2a0 && (m | 2) != 0x293) || m == 0x2ce)
             return PANEL(0);
@@ -125,21 +134,19 @@ static __attribute__((noinline)) int gate_room(int m, int a) {
         return PANEL(3);
     if (m == 8 || !m || m == 0x2cd || m == 0x2cf)
         return PANEL(0);
-    // In these three rows, solid tiles in the left half are door frames.
-    // The tables (2d6/7, 2de/f) also appear on Route 2. Only lower them
-    // upstairs in layout 220. Profile 18 is the eight-pixel furniture height.
+    // Glass table quadrants have already been handled by furniture().
     if ((unsigned)(m - 0x2d0) <= 19 && (a & 0xc00))
-        return m & 4 ? tex(m) | ((WORLD->layoutId == 220 ? 18 : 15) << 8) : PANEL(0);
+        return PANEL(0);
     // 3 rows of 6 stair tiles at stride 8. The left pair is the
     // upper landing, the middle pair is walkable, the right pair rises.
     int local = m - 0x2aa;
     if ((unsigned)local < 22 && (local & 7) < 6) {
         int col = local & 7;
         if (col < 2)
-            return local < 8 || local >= 16 ? tex(0x2a5) | (18 << 8) : 123 + col;
+            return local < 8 || local >= 16 ? tex(0x2a5) | (18 << 8) : 126 + col;
         if (col < 4)
             return tex(0x281);
-        return 117 | ((61 + (col & 1)) << 8);
+        return 120 | ((61 + (col & 1)) << 8);
     }
     if (m == 0x28d || (unsigned)(m - 0x2a4) < 3 || m == 0x295 || m == 0x296)
         return tex(0x2a5) | (18 << 8);

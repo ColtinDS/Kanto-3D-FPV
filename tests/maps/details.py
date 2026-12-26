@@ -65,7 +65,7 @@ def look(g, n, x, y, direction, name):
         raise BusyField((name, x, y))
     assert pos(s) == (x, y, g, n), (name, pos(s))
     assert verify(s, 1) == "on" and pose(s)[6] == direction << 14, (name, verify(s, 1), pose(s)[6])
-    assert s[EWRAM + 0x3FBB0 : EWRAM + 0x3FBB0 + len(TABLES)] == TABLES
+    assert s[EWRAM + 0x3F76C : EWRAM + 0x3F76C + len(TABLES)] == TABLES
     capture(name)
     return s
 

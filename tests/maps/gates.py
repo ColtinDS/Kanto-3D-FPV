@@ -39,7 +39,7 @@ tables = Path("tables.bin").read_bytes()
 
 def check(target, angle):
     s = snapshot()
-    assert s[EWRAM + 0x3FBB0 : EWRAM + 0x3FBB0 + len(tables)] == tables, "tables changed"
+    assert s[EWRAM + 0x3F76C : EWRAM + 0x3F76C + len(tables)] == tables, "tables changed"
     assert pos(s)[2:] == target, (pos(s), target)
     assert verify(s, 1) == "on", (pos(s), verify(s, 1))
     assert pose(s)[6] == angle << 14, (pose(s)[6], angle)

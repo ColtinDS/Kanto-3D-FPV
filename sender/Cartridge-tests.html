@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kanto 3D FPV · v1.1.0 · Cartridge test notes</title>
+<title>Kanto 3D FPV · v1.2.0 · Cartridge test notes</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5ec;color:#18352d;font:16px/1.5 system-ui,sans-serif}
 main{max-width:870px;margin:auto;padding:28px 20px 56px}header,.top,.actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
@@ -21,7 +21,7 @@ button{cursor:pointer;border:none;color:white;font-weight:600;background:#155a42
 @media(max-width:650px){.tabs{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}section{padding:16px}main{padding:16px 12px}#checks label{grid-template-columns:1fr;gap:6px}}
 </style></head>
 <body><main>
-<header><b>Kanto 3D FPV &nbsp; / &nbsp; v1.1.0</b><a href="Kanto-3D-FPV.html" target="_blank" rel="noopener">Open GB-Link sender ↗</a></header>
+<header><b>Kanto 3D FPV &nbsp; / &nbsp; v1.2.0</b><a href="Kanto-3D-FPV.html" target="_blank" rel="noopener">Open GB-Link sender ↗</a></header>
 <h1>Cartridge test notes</h1>
 <p><strong>Tested and verified on English releases only.</strong> Choose the game version shown by the sender. For a flashcart test, record the model in Notes. FPV should work on most GBA flashcarts. Earlier testing covered SuperChis and ChisFlash 1.1. Each cartridge has its own notes. Switch between versions here to compare results. This page records your observations only. It has no connection to the adapter.</p>
 <aside><strong>Before you start</strong> · Back up and verify the save on each cartridge. Cancel any prompt to discard a Wonder Card. Stop without saving if the game behaves unexpectedly. Never cut power during a save.</aside>
@@ -46,6 +46,12 @@ const items=[
 ['Transfer and restart','Select Mystery Gift → Wonder Cards. Choose Receive if prompted, then select Wireless Communication. Confirm transfer and automatic restart at the correct title.'],
 ['Continue','Check your usual save, finish the recap and verify your location and party.'],
 ['First-person view (FPV)','Hold R, tap SELECT and release both. Check turning, walking and talking to someone up close.'],
+['Pokémon Center PC','Look at the front and sides, then use the PC. Check for a single screen, a solid base and clear floor in front.'],
+['Escalators and stairs','Ride up and down at a Pokémon Center. Check both landings and the stair rails from the side. Try a house staircase too.'],
+['Poké Mart','Look along the counter and down each aisle. Check the register, shelves and display cases, then talk to the clerk.'],
+['Furniture and corners','Walk around a table in a house or the Vermilion Pokémon Fan Club. Look for a low edge on each side and gaps where walls meet.'],
+['Route 12','Walk between the fences and along the dock. Look for treetop fragments or green columns above the rail and cliff.'],
+['Forest paths','Look down an exit path in the Safari Zone, Berry Forest or Pattern Bush. Check that the path stays flat between the trees.'],
 ['Celadon round pond','Approach the round pond from all four directions. Check for one rim at ground level and normal collision.'],
 ['Celadon pond house','Check the blue roof, both side walls and the fence around the rectangular pond. Look for repeated corners or upright water.'],
 ['Celadon skyline','Face the Department Store from the round pond, then turn toward the apartments by the Gym. Check roofs, windows and walls from street level.'],
@@ -77,7 +83,7 @@ function show(i){
 }
 function update(){
  el('notice').textContent='';
- const report=['# Kanto 3D FPV · v1.1.0 · Physical cartridge tests','', 'Manually reported observations. An untested or skipped check is not a pass.'];
+ const report=['# Kanto 3D FPV · v1.2.0 · Physical cartridge tests','', 'Manually reported observations. An untested or skipped check is not a pass.'];
  states.forEach((g,i)=>{
   const tested=g.results.filter(r=>r==='Pass'||r==='Issue').length;
   const b=el('tabs').children[i];b.setAttribute('aria-pressed',String(i===current));b.textContent=games[i];
@@ -88,7 +94,7 @@ function update(){
   report.push('',g.notes||'');
  });el('report').value=report.join('\n')
 }
-el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('report').value],{type:'text/markdown;charset=utf-8'}));a.download='Kanto3D-v1.1.0-hardware.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('report').value],{type:'text/markdown;charset=utf-8'}));a.download='Kanto3D-v1.2.0-hardware.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('report').value);el('notice').textContent='Copied'}catch{el('preview').open=true;el('report').select();el('notice').textContent='Use Ctrl+C to copy'}};
 show(0);
 </script></body></html>

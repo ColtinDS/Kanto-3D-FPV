@@ -379,6 +379,18 @@ ray:
     b .projected
 .choose_face:
     and r2,r0,#0x3f00
+    @ Table and seat tops use the original plan view. A separate shallow
+    @ apron faces the room on all four edges.
+    cmp r2,#0x1400
+    cmpne r2,#0x1700
+    moveq r8,#0x50000
+    addeq r8,r8,#135
+    beq .face_setup
+    @ Reverse the flank sample for westbound interior stair flights.
+    cmp r2,#0x1500
+    cmpne r2,#0x1600
+    addeq r2,r2,#0x2800
+    eoreq r0,r0,#0xf0000
     @ Cliffs (30) and gates (60..62) both start with the texture ID
     @ stored in the cell, then continue through consecutive bands.
     cmp r2,#0x1e00
@@ -465,7 +477,12 @@ ray:
     cmp r3,#0
     ldreq r3,[r12,#12]
     cmp r3,#0
-    ble .face_setup
+    bgt .nonfront
+    cmp r2,#0x1800
+    moveq r8,#0x50000
+    addeq r8,r8,#129
+    b .face_setup
+.nonfront:
     @ Tower sides and rear share the solid window bay west of the
     @ entrance. Restore the ray's original x and y at .wall_end.
     cmp r2,#0x1c00
@@ -481,8 +498,18 @@ ray:
     moveq r9,#20
     moveq r8,#12
     beq .face_setup
-    @ Indoor TV. The northbound face above keeps the original screen.
-    @ Side crossings use the case, the southbound view the vented back.
+    @ CRT terminals and two-tile wall screens. Only front hits ever
+    @ read the artwork. Side and rear hits use a case or a blank wall.
+    cmp r2,#0x1a00
+    moveq r8,#0x50000
+    addeq r8,r8,#209
+    beq .face_setup
+    cmp r2,#0x1800
+    cmpne r2,#0x1900
+    moveq r8,#0x50000
+    addeq r8,r8,#131
+    beq .face_setup
+    @ Indoor TV.
     and r4,r0,#255
     cmp r4,#117
     bne .ordinary_side
