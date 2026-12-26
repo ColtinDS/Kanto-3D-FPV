@@ -472,6 +472,10 @@ ray:
     b .face_setup
     .popsection
 .other_face:
+    @ Celio's machine. Keep the glass on the front and sample a
+    @ single plain panel on each flank, below the lid.
+    cmp r2,#0x1b00
+    moveq r8,#12
     @ A northbound ray sees the facade. Preserve the height code in r2.
     ldr r3,[r12,#80]
     cmp r3,#0
@@ -483,6 +487,9 @@ ray:
     addeq r8,r8,#129
     b .face_setup
 .nonfront:
+    cmp r2,#0x1b00
+    moveq r9,#20
+    beq .face_setup
     @ Tower sides and rear share the solid window bay west of the
     @ entrance. Restore the ray's original x and y at .wall_end.
     cmp r2,#0x1c00
@@ -552,14 +559,13 @@ ray:
     bhs .draw_stack
     @ Pick a rib of a terminal roof once, keeping that sample for
     @ the entire vertical strip, including the pier door frame.
-    sub r0,r8,#0x20000
-    cmp r0,#9
-    blo .ordinary
-    cmp r0,#10
-    bhi .ordinary
+    @ Only the two port profiles reach this path. Latch the selected
+    @ column via bit 6 so that the next band uses the same sample.
+    tst r8,#64
+    bne .ordinary
     and r3,r4,#7
-    cmp r0,#9
-    bne .door
+    tst r8,#1
+    beq .door
     cmp r3,#0
     addeq r8,r8,#3
     cmp r3,#1
@@ -575,12 +581,8 @@ ray:
 .rib:
     orr r8,r8,#64
 .ordinary:
-    tst r8,#16
-    moveq r4,#0
-    cmp r4,#14
-    movhs r8,#0x20000
-    bic r8,r8,#16
     and r4,r8,#15
+    @ Port roofs are 78 pixels tall, occupying exactly five bands.
     mov r0,r7,lsr #16
     cmp r0,#4
     movhi r0,#4

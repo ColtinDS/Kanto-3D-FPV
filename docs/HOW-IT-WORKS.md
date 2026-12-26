@@ -33,6 +33,8 @@ The [drawing loop](../engine/rays.s) uses the original frontage when you face th
 
 Outdoors, [the terrain rules](../engine/features.h) separate overlapping artwork. A tree can have a few leaves painted over a fence on the next square. FPV draws the full tree from its own tiles and uses the fence height on the shared square. The same principle keeps paths flat even when the game blocks a step beyond an exit.
 
+Some outdoor spaces, including the S.S. Anne deck and island harbors, use indoor map types. FPV recognizes those layouts and draws sky and level water beyond the rails. In Icefall Cave, crossing the waterfall refreshes the view so the water meets the pool on the correct side of the drop.
+
 The game signals a successful Fly trip as it loads the destination. At that point FPV sets the current and target headings to south before the field becomes visible. Cancelling Fly, walking through a door or crossing a route does not trigger this change.
 
 The view uses 120 × 80 samples at rest and reduces horizontal detail while moving. On complex scenes it can take multiple game frames to finish drawing. Connected routes can keep the previous complete view visible while the next one is prepared.
@@ -45,34 +47,40 @@ There is no separate battle simulation. Once the cartridge starts a battle, it d
 
 ## How the scenery fits in RAM
 
-The GBA has a fixed amount of RAM. FPV uses the 16 KiB normally set aside for Help as its main workspace. In 1.1.0, only 40 bytes remained there. The main change in 1.2.0 is where the renderer keeps information that stays the same throughout a session.
+FPV uses the 16 KiB normally set aside for Help as its main workspace. In 1.2.0 the building list moved out of that space into two smaller areas of RAM. In 1.2.1 those areas hold the same buildings in fewer bytes, leaving room for more scenery data.
 
-### Six bytes per building record
+### Sharing building shapes
 
-The first three bytes of each [building record](../engine/buildings.h) identify the area, left edge and front row. The fourth stores the width and rear door position. The fifth gives the height in pixels. The sixth pairs the wall column with a rule for reading the artwork.
+The [building table](../engine/buildings.h) lists **185 placements across 41 layouts**. Many have the same width, height, wall sample and rear door position. During compilation, [the packing script](../tools/sites.py) groups buildings by area and stores each distinct shape once. Each building needs only its two coordinates and a reference to its shape.
 
-The **185 records across 41 layouts** still take **1,110 bytes**. FPV moved them out of the main program into two small areas of RAM that are available while it runs. The first holds 74 records and the second holds 111, along with smaller tables for ports and trees. When a map loads, FPV prepares up to 24 records for the view and reuses spare rows in the height table for walls and doorways.
+| Data | Count | Bytes each | Total |
+| --- | ---: | ---: | ---: |
+| Area and building count | 41 | 2 | 82 B |
+| Shared shapes | 63 | 3 | 189 B |
+| Building positions and shape references | 185 | 3 | 555 B |
+
+That comes to **826 bytes**, down from **1,110 bytes** in 1.2.0. The **284 bytes saved** are part of the space used for new scenery. When a map loads, FPV prepares up to 24 building records for the current view.
 
 ### Reusing space as you play
 
-The code that sets up the session runs once from temporary storage. After copying the fast drawing loop to its working address, [startup](../engine/native.c) clears that temporary space. The game can use it again during play.
+More of the [one-time setup](../engine/launch.s) now runs from temporary storage. After copying the fast drawing loop to its working address, [startup](../engine/native.c) clears that temporary space. The game can use it again during play.
 
 The renderer still uses a **65 KiB scene buffer** and a **15 KiB frame and sprite buffer**. A house never needs an outdoor cliff and an indoor staircase at the same time. FPV can use the same part of the scene buffer for both, and does the same for computer cabinets and table edges. Full-screen menus can release these buffers. The cartridge's save storage is separate.
 
-### Memory use in 1.2.0
+### Memory use in 1.2.1
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
-| Help memory, including 24 bytes of session state | 16,384 B | 16,328 B | 56 B |
-| Building records, first bank | 444 B | 444 B | 0 B |
-| Building records and scenery data, second bank | 748 B | 748 B | 0 B |
-| Read-only data and routines | 2,196 B | 2,172 B | 24 B |
-| Fast drawing loop | 1,656 B | 1,656 B | 0 B |
-| One-time setup, cleared before play | 384 B | 264 B | 120 B |
+| Help memory, including 24 bytes of session state | 16,384 B | 16,372 B | 12 B |
+| Area headers, shared shapes and other data | 444 B | 442 B | 2 B |
+| Building positions and other scenery data | 748 B | 746 B | 2 B |
+| Read-only data and routines | 2,196 B | 2,184 B | 12 B |
+| Fast drawing loop | 1,656 B | 1,652 B | 4 B |
+| One-time setup, cleared before play | 384 B | 348 B | 36 B |
 
-The read-only area grew from 1,104 to 2,196 bytes by using storage reserved for a library allocator that these games leave unused. The new rules use most of the space freed in the main program. The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another.
+The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another. The table includes all the data in each region, including the scenery that now uses the space saved on building records.
 
-The [packaging script](../tools/pack.py) compresses each program for transfer. The [packed images](TESTING.md#offline-tests-for-fpv-120) are 2,484 to 2,488 bytes larger than in 1.1.0. The table shows the space the program uses after unpacking.
+The [packaging script](../tools/pack.py) compresses each program for transfer. The [packed images](TESTING.md#offline-tests-for-fpv-121) are 132 bytes larger than in 1.2.0. The table shows the space the program uses after unpacking.
 
 ## Four revisions, one download
 

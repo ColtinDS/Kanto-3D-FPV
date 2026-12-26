@@ -35,13 +35,16 @@ static void classify(void) {
         RANGE(4, 0x217, 1), RANGE(4, 0x27a, 3),
         BANK(1),
         RANGE(2, 0x2aa, 2), RANGE(12, 0x2b2, 1), RANGE(13, 0x2ba, 1),
-        RANGE(9, 0x284, 1), RANGE(1, 0x287, 1), RANGE(15, 0x2ad, 1),
+        RANGE(9, 0x284, 1), RANGE(1, 0x287, 1),
         BANK(2),
         RANGE(8, 0x2b8, 4), RANGE(4, 0x2bc, 1),
         RANGE(6, 0x2b5, 3), RANGE(1, 0x285, 3), RANGE(1, 0x28d, 1), RANGE(3, 0x28e, 2),
         RANGE(3, 0x295, 1),
         RANGE(4, 0x296, 2), RANGE(4, 0x29e, 1),
         BANK(4),
+        // Both halves of Nugget Bridge, including the join in Cerulean.
+        RANGE(15, 0x2c5, 1), RANGE(15, 0x2c7, 1), RANGE(15, 0x2cd, 1), RANGE(15, 0x2cf, 1),
+        RANGE(15, 0x2df, 1), RANGE(15, 0x2ee, 2),
         RANGE(2, 0x288, 2), RANGE(11, 0x2fa, 1),
         RANGE(10, 0x2a3, 1), RANGE(11, 0x2a4, 1), RANGE(10, 0x2a5, 1), RANGE(11, 0x2a6, 1),
         RANGE(4, 0x305, 1),
@@ -59,12 +62,17 @@ static void classify(void) {
         RANGE(4, 0x291, 4), RANGE(4, 0x295, 2),
         RANGE(1, 0x288, 2), RANGE(1, 0x2c3, 3),
         BANK(7),
+        // The red uprights share a tile with the grass beside Cycling Road.
+        RANGE(15, 0x323, 1), RANGE(15, 0x325, 1), RANGE(15, 0x32b, 1),
+        RANGE(15, 0x32d, 1), RANGE(15, 0x333, 1), RANGE(15, 0x335, 1),
         RANGE(2, 0x353, 2), // Celadon pond fence corners
         RANGE(1, 0x32f, 1),
         BANK(8),
+        // Fuchsia enclosure caps, rails and posts.
+        RANGE(15, 0x338, 2), RANGE(15, 0x28f, 1), RANGE(15, 0x293, 4), RANGE(15, 0x29b, 2),
         RANGE(1, 0x29f, 1), RANGE(1, 0x2f4, 1), // Safari Zone shrubs
         RANGE(14, 0x310, 3), RANGE(8, 0x2ed, 2),
-        RANGE(3, 0x28a, 1), RANGE(1, 0x28e, 1), RANGE(2, 0x33f, 1), RANGE(2, 0x336, 2),
+        RANGE(3, 0x28a, 1), RANGE(15, 0x28e, 1), RANGE(2, 0x33f, 1), RANGE(2, 0x336, 2),
         BANK(10),
         // The Route 23 stonework starts below these four tree feet.
         RANGE(10, 0x2c0, 1), RANGE(11, 0x2c1, 1), RANGE(10, 0x2c2, 1), RANGE(11, 0x2c3, 1),
@@ -82,6 +90,7 @@ static void classify(void) {
         RANGE(8, 0x281, 1), RANGE(14, 0x288, 3),
         RANGE(1, 0x2a7, 1),
         BANK(61),
+        RANGE(4, 0x396, 1), // Bond Bridge east beach
         // Two tree pairs flank the walkable forest opening.
         RANGE(11, 0x330, 1), RANGE(14, 0x331, 2), RANGE(10, 0x333, 1),
         RANGE(13, 0x338, 1), RANGE(14, 0x339, 2), RANGE(12, 0x33b, 1),

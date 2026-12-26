@@ -4,7 +4,7 @@
 static __attribute__((noinline)) int center_room(void) {
     return (u32)sc->layout->tilesets[1] == ROM_gTileset_Building + 48;
 }
-static void room_art(void) {
+static __attribute__((noinline)) void room_art(void) {
     int center = center_room();
     for (int i = 0; i < 256; i++) {
         int x = i & 15, y = i >> 4;
@@ -50,6 +50,7 @@ static __attribute__((noinline)) int fittings(int m) {
     static const u16 rules[] = {
         // Shared seats, stair trim and potted plants
         SET(0,
+            RUN(0x174, 0x174, WALL), RUN(0x175, 0x175, DOOR), RUN(0x176, 0x176, WALL),
             RUN(0x04b, 0x04b, SEAT), RUN(0x04e, 0x04e, SEAT), RUN(0x0c0, 0x0c0, TRIM),
             RUN(0x0c6, 0x0c7, SEAT), RUN(0x102, 0x102, BARE), RUN(0x103, 0x103, POT),
             RUN(0x126, 0x127, SEAT), RUN(0x12e, 0x12e, BARE), RUN(0x136, 0x136, POT),
@@ -80,11 +81,19 @@ static __attribute__((noinline)) int fittings(int m) {
             RUN(0x2a8, 0x2aa, DESK), RUN(0x2ab, 0x2ac, CASE), RUN(0x2b3, 0x2b4, HOUSING), RUN(0x2e0, 0x2e2, DESK),
             RUN(0x2e8, 0x2ea, DESK), RUN(0x2f0, 0x2f2, DESK), RUN(0x30d, 0x30f, DESK),
             RUN(0x311, 0x312, DESK)),
+        // Gym mats end at the doorway. The pink puzzle walls share
+        // Fuchsia's floor art. Their collision stays with the game.
+        SET(10, RUN(0x282, 0x282, FLOOR), RUN(0x28a, 0x28a, BARE), RUN(0x29a, 0x29a, WALL), RUN(0x29b, 0x29b, DOOR), RUN(0x29c, 0x29c, WALL)),
+        SET(11, RUN(0x2b2, 0x2b2, WALL), RUN(0x2b3, 0x2b3, DOOR), RUN(0x2b4, 0x2b4, WALL)),
+        SET(16, RUN(0x2b8, 0x2b8, POT)),
+        SET(18, RUN(0x28d, 0x28d, WALL), RUN(0x28e, 0x28e, DOOR), RUN(0x28f, 0x28f, WALL)),
+        SET(48, RUN(0x2b6, 0x2b6, DOOR)),
         // Display cases
         SET(13,
             RUN(0x2bc, 0x2be, DESK)),
         // S.S. Anne
         SET(20,
+            RUN(0x356, 0x356, WALL), RUN(0x35e, 0x35e, DOOR), RUN(0x366, 0x366, WALL),
             RUN(0x286, 0x288, WALL), RUN(0x28e, 0x28f, WALL), RUN(0x2b6, 0x2b6, WALL),
             RUN(0x2be, 0x2be, WALL), RUN(0x2ca, 0x2ca, WALL), RUN(0x2cb, 0x2cb, DOOR),
             RUN(0x2cc, 0x2cc, WALL), RUN(0x2d0, 0x2d3, DESK), RUN(0x2d4, 0x2d4, DESK),
@@ -232,6 +241,9 @@ static __attribute__((section(".tables.code"), noinline)) int furniture(int x, i
     if ((top & ~2) == 0x79)
         return tex(m | BACKGROUND_ONLY);
     if (center_room()) {
+        // Route every panel of Celio's unit to one common front row.
+        if (WORLD->layoutId == 271 && (unsigned)(x - 19) < 6 && (unsigned)(y - 8) < 5)
+            return tex(m) | (27 << 8);
         int offset = m - 0x2d0;
         if ((unsigned)offset < 18 && (offset & 7) < 2)
             return offset == 8 ? 120 | (61 << 8) : offset == 9 ? 127 : tex(0x281);

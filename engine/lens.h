@@ -98,7 +98,8 @@ static inline void view_init(void) {
     s->layout = WORLD->layout;
     s->where = *MAPID;
     // The S.S. Anne approach is a separate map with the outdoor harbor tileset.
-    s->inside = (WORLD->type == 4 || WORLD->type == 8 || WORLD->type == 9) && WORLD->layoutId != 118;
+    s->inside = WORLD->type >= 4 &&
+                WORLD->layoutId != 118 && WORLD->layoutId != 123 && WORLD->layoutId != 315;
     s->col = s->next = 0;
     SHOT->rayKey = 0;
     s->angle = look;
@@ -112,7 +113,7 @@ static inline void view_init(void) {
     fill32(SHOT->staged, 0, sizeof SHOT->staged);
     copy32(SHOT->code, hot_paint, sizeof SHOT->code);
     panorama();
-    if (!s->inside)
+    if (WORLD->type <= 3 || WORLD->layoutId == 118)
         scenery();
     buildings();
     gate_art();
@@ -193,6 +194,10 @@ static void people(void) {
         // Keep actors behind the game's text layer and ahead of the scene.
         int sizeZ = z < 28 ? 28 : z;
         int scale = divide(sizeZ * 256 + FOCAL, focal);
+        // The harbor ferry is an overhead 64x64 sprite. Scale its
+        // footprint and keep its keel at the same depth as the water.
+        if (s->gate == 5 && MEM8(obj + 5) == 108)
+            scale *= 2;
         int sole = h == 16 ? 14 : h;
         int feet = 2 * s->horizon + divide((s->eye + (s16)sp[19]) * focal + sizeZ / 2, sizeZ);
         int sy = feet - divide(sole * 256 + scale / 2, scale);
@@ -265,7 +270,10 @@ static void prepare_view(void) {
         SHOT->buildingKey = (s->step << 16) | look;
         s->x = nx;
         s->y = ny;
-        if (abs_i((s->x >> 14) - s->centerX) > 5 || abs_i((s->y >> 14) - s->centerY) > 5) {
+        // Row 20 of Icefall Cave plus seven padding rows. Refresh the
+        // five water cells on crossing, even within the same cache window.
+        if (abs_i((s->x >> 14) - s->centerX) > 5 || abs_i((s->y >> 14) - s->centerY) > 5 ||
+            (WORLD->layoutId == 293 && ((s->y >> 14) > 27) != (s->centerY > 27))) {
             s->centerX = s->x >> 14;
             s->centerY = s->y >> 14;
             fill32(s->grid, 0, sizeof s->grid);

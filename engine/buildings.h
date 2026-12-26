@@ -7,14 +7,7 @@
  * pixel (0 = full bay, 13 = mirror left half, 14 = pair,
  * 15 = half-tile shift), rear entrance (1-based or 0).
  */
-struct Site {
-    u8 area;
-    s8 x, y;
-    u8 span, height, sample;
-};
-#define SITE(area, x, y, w, z, bay, pixel, rear) \
-    {area, x, y, (w) | ((rear) << 4), z, (bay) | ((pixel) << 4)}
-static const struct Site sitesA[] __attribute__((section(".sites_a"))) = {
+// The compiler groups these declarations by area and shares identical profiles.
     // Pallet
     SITE(0, 5, 7, 5, 72, 2, 14, 0),
     SITE(0, 14, 7, 5, 72, 2, 14, 0),
@@ -100,8 +93,6 @@ static const struct Site sitesA[] __attribute__((section(".sites_a"))) = {
     SITE(10, 43, 12, 7, 79, 5, 6, 0),
     SITE(10, 17, 14, 12, 71, 0, 15, 0),
     SITE(10, 18, 21, 4, 71, 0, 15, 0),
-};
-static const struct Site sitesB[] __attribute__((section(".sites_b"))) = {
     SITE(10, 22, 21, 4, 56, 0, 15, 0),
     SITE(10, 26, 21, 3, 71, 0, 10, 0),
     SITE(10, 38, 21, 4, 62, 3, 13, 0),
@@ -244,5 +235,3 @@ static const struct Site sitesB[] __attribute__((section(".sites_b"))) = {
     // Safari Zone
     SITE(146, 10, 7, 6, 79, 4, 6, 0),
     SITE(146, 18, 18, 5, 56, 3, 0, 0),
-};
-#undef SITE

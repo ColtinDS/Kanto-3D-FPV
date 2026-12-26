@@ -1,5 +1,41 @@
 # Kanto 3D FPV changelog
 
+## [1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.1)
+
+### Gyms
+
+- **All eight Gym exits.** The blue mat now leads to a visible doorway. You can turn around after walking in and see the way back out.
+- **Fuchsia Gym.** Koga's invisible walls are invisible again. The maze still stops you in the same places as the overhead game.
+- **Vermilion Gym.** The trash cans in Lt. Surge's puzzle now look like individual round bins. You can see down the rows as you search for the switches.
+
+### Bridges, fences and cliffs
+
+- **Nugget Bridge.** The rails stay low on both sides of the crossing between Cerulean City and Route 24. Grass and bridge planks no longer rise into walls at the join.
+- **Cycling Road.** Fixed the red posts that stretched above the guardrails along Route 17.
+- **Fuchsia City.** Lowered the rails, corner posts and caps around the zoo enclosures so you can see the Pokémon inside.
+- **Bond Bridge.** Fixed a lone pillar on the eastern beach of Three Island where the cliff meets the sand.
+
+### Ships and the Sevii Islands
+
+- **S.S. Anne.** The west exit on 3F now opens onto an outdoor deck with sky, sea, low rails and crates. The doorway back inside is visible across both tiles.
+- **Ferry harbors.** All nine island harbors now show open water beyond the piers. Fixed the railings, terminal doorways and the size of the ferry at the waterline.
+- **One Island.** The panels of Celio's Network Machine line up across the front. You see vents and lights when you walk around the side.
+
+### Caves and waterfalls
+
+- **Cave openings.** Fixed exits that looked like solid rock in Mt. Moon, Lost Cave and the Tanoby Chambers. In all 14 Lost Cave rooms, the openings line up with the paths you can take in each direction.
+- **Icefall Cave.** The waterfall rises in front of you from the lower pool on Four Island. From the upper pool, you can see the water flow over the edge. The view updates as you cross it.
+
+### Making room in RAM
+
+Many buildings share the same shape. FPV now stores that information once and lets each building refer to it. The same **185 placements** take **826 bytes**, down from **1,110 bytes**. That saved **284 bytes** for other scenery data. I also moved more of the one-time setup into temporary storage and precomputed the cloud outlines and ceiling colors. The scene and frame buffers stay the same size.
+
+### Sender and testing
+
+The offline cartridge checklist now has **30 checks**. Six new entries cover caves, Gyms, railings and cliffs, the S.S. Anne, island ferries and island landmarks. The new emulator tests check all eight Gym exits and 19 other first-person views across the four supported English revisions.
+
+[Release notes](docs/releases/v1.2.1.md) · [Compare with 1.2.0](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.2.0...v1.2.1)
+
 ## [1.2.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.0)
 
 ### Pokémon Centers and stairs

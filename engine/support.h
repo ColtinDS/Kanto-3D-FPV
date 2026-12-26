@@ -37,7 +37,7 @@ struct VMap {
     s32 w, h;
     u16 *map;
 };
-static __attribute__((noinline)) void copy32(void *d, const void *s, u32 bytes) {
+static inline __attribute__((always_inline)) void copy32(void *d, const void *s, u32 bytes) {
     volatile u32 *o = d;
     const u32 *i = s;
     for (bytes >>= 2; bytes; bytes--)
@@ -48,14 +48,8 @@ static __attribute__((noinline)) void fill32(void *d, u32 v, u32 bytes) {
     for (bytes >>= 2; bytes; bytes--)
         *o++ = v;
 }
-static __attribute__((noinline)) u32 mix(u32 a, u32 b, u32 t) { /* t of 32 parts b */
-    u32 r = 0;
-    for (u32 s = 0; s < 15; s += 5)
-        r |= ((((a >> s) & 31) * (32 - t) + ((b >> s) & 31) * t + 16) >> 5) << s;
-    return r;
-}
 /* A quarter of a turn, reflected for the other quadrants. */
-static const s16 SIN[65] = {
+static const s16 SIN[65] __attribute__((section(".sites_a"))) = {
     0,     402,   804,   1205,  1606,  2006,  2404,  2801,  3196,  3590,  3981,  4370,  4756,
     5139,  5520,  5897,  6270,  6639,  7005,  7366,  7723,  8076,  8423,  8765,  9102,  9434,
     9760,  10080, 10394, 10702, 11003, 11297, 11585, 11866, 12140, 12406, 12665, 12916, 13160,

@@ -3,7 +3,7 @@
  * Cycling Road. Only synthetic texture slots change, never the live map. */
 #define PANEL(n) (TILE_N + 1 + (n) + (60 << 8))
 #define BAND(n) sc->tex[TILE_N + (n)]
-static inline void gate_art(void) {
+static __attribute__((noinline)) void gate_art(void) {
     int id = WORLD->layoutId;
     // 176 is Route 12. 208/209 are the Saffron halls. 220 is the
     // shared lookout, 221 the Route 2 halls, 222 the League, 223 the
@@ -15,8 +15,19 @@ static inline void gate_art(void) {
         sc->gate = 3; // S.S. Anne exterior
         return;
     }
+    if (WORLD->type == 4 && !room()) {
+        fill32(FORMS + 60 * 16, 0x20202020, 16);
+        static const u16 rock[] = {0x2c4, 0x299, 0x294, 0x28c};
+        for (int i = 0; i < 4; i++)
+            copy32(BAND(i + (i >= 2)), texture(rock[i]), 256);
+        return;
+    }
+    if (id == 315)
+        sc->gate = 5;
+    if (id == 123)
+        sc->gate = 4;
     int indoors = sc->gate || room();
-    int panel = sc->gate;
+    int panel = sc->gate >= 4 ? 6 : sc->gate;
     if (!panel && indoors)
         panel = id == 10 ? 5 : ship_room() ? 6 : (unsigned)(id - 173) < 2 ? 7 : 3 + center_room();
     // The outdoor range includes Routes 2-23 and Viridian Forest.
@@ -26,7 +37,7 @@ static inline void gate_art(void) {
     fill32(FORMS + 60 * 16, indoors ? 0x20202020 : 0x30303030, 16);
     // Stack a continuous face bottom first. Windows and metal roof
     // come straight from the loaded graphics, with a separate reveal.
-    static const u16 faces[][3] = {{0x65, 0x1b5, 0x184}, {0x28f, 0x287, 0x287},
+    static const u16 faces[][3] __attribute__((section(".sites_b"))) = {{0x65, 0x1b5, 0x184}, {0x28f, 0x287, 0x287},
                                      {0x2a0, 0x298, 0x298}, {0x28, 0x20, 0x20},
                                      {0x28c, 0x284, 0x284}, {0x28d, 0x285, 0x285}, {0x291, 0x28c, 0x28c},
                                      {0x28d, 0x28d, 0x28d}};
@@ -37,7 +48,7 @@ static inline void gate_art(void) {
     }
     // Each pair of nibble indices runs from the jamb to the centre.
     // The same reveal shades a deep hall outside or daylight inside.
-    static const u8 portal[][4] = {
+    static const u8 portal[][4] __attribute__((section(".sites_b"))) = {
         {0x02, 0x77, 0x77, 0x77}, {0x01, 0x37, 0x77, 0x77},
         {0x01, 0x23, 0x77, 0x77}, {0x01, 0x23, 0x37, 0x77},
         {0x01, 0x23, 0x38, 0x88}, {0x01, 0x23, 0x48, 0x89},
@@ -62,7 +73,7 @@ static inline void gate_art(void) {
         int edge = x < 8 ? x : 15 - x;
         if (h < 25) {
             int pair = portal[h][edge >> 1];
-            ((u8 *)sc->tex)[(TILE_N + 3) * 256 + i] = color[indoors][edge & 1 ? pair & 15 : pair >> 4];
+            ((u8 *)sc->tex)[(TILE_N + 3) * 256 + i] = color[indoors && panel != 6][edge & 1 ? pair & 15 : pair >> 4];
         }
         if (indoors && panel != 4) {
             int recolor = sc->gate ? 0 : 0xd0;
@@ -92,7 +103,7 @@ static inline void gate_art(void) {
     }
 }
 
-static __attribute__((noinline)) int gate_outside(int x, int y, int m, int a) {
+static inline __attribute__((always_inline)) int gate_outside(int x, int y, int m, int a) {
     if (m == 0x191)
         return PANEL(3);
     if (!(a & 0xc00))
@@ -111,6 +122,29 @@ static __attribute__((noinline)) int gate_room(int m, int a) {
     // Keep the gangway horizontal, with a short rail on either side.
     if (sc->gate == 3)
         return tex(m) | ((m == 0x302 || m == 0x303) ? 18 << 8 : 0);
+    // The open deck and harbors carry indoor map types. Keep the sea
+    // horizontal right through the border, behind the rail and ferry.
+    if (sc->gate == 4) {
+        if (m == 0x385 || m == 0x380)
+            return PANEL(3);
+        if (m == 0x396 || m == 0x377)
+            return tex(m) | (15 << 8);
+        if (!(a & 0xc00))
+            return tex(m);
+        if (m >= 0x37e)
+            return PANEL(0);
+        return m < 0x350 || m >= 0x379 ?
+            tex(0x12b) : tex(0x35c) | (18 << 8);
+    }
+    if (sc->gate == 5) {
+        if (m == 0x2c9)
+            return PANEL(3);
+        if (m < 0x280 || m == 0x2a5 || (unsigned)(m - 0x2ac) < 4)
+            return tex(0x12b);
+        if ((unsigned)(m - 0x28c) < 4 || (unsigned)(m - 0x294) < 4 || m == 0x29d)
+            return tex(0x28d) | (18 << 8);
+        return tex(m) | ((a & 0xc00) ? (31 << 8) : 0);
+    }
     if (sc->gate == 2) {
         if (!(a & 0xc00))
             return tex(m);

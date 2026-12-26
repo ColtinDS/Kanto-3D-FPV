@@ -110,7 +110,9 @@ elif "cave" in sys.argv:
     inspect(1)
 else:
     assert "fixture" in sys.argv
-    seq("320 4:R+SEL 150::first")
+    # Wait two additional field frames for a damaging encounter.
+    # At 150 the opponent can use Tail Whip, leaving nothing to heal.
+    seq("320 4:R+SEL 152::first")
     inspect(1, 1, 28)
     seq("100:DOWN 80:UP 120:DOWN 200::encounter 5:A 350::wild 5:A 340::command")
     choice = inspect(0, 1, 28)

@@ -156,14 +156,14 @@ static const struct MapHeader *neighbor(const struct Connection *c) {
         (const struct MapHeader *const *const *)ROM_gMapGroups;
     return groups[c->group][c->map];
 }
-#include "buildings.h"
+#include "sites.h"
 static __attribute__((noinline)) void buildings(void) {
     fill32(FORMS, 0, 1024);
     for (int n = 15; n < 64; n++)
         for (int u = 0; u < 16; u++)
             FORMS[n * 16 + u] = n;
     static const u8 heights[][2] = {
-        {23, 5}, {18, 8}, {20, 8}, {24, 32}, {25, 31}, {26, 31}, {28, 144}, {29, 87}, {30, 20}, {44, 103}};
+        {27, 55}, {23, 5}, {18, 8}, {20, 8}, {24, 32}, {25, 31}, {26, 31}, {28, 144}, {29, 87}, {30, 20}, {44, 103}};
     for (u32 i = 0; i < sizeof heights / 2; i++)
         fill32(FORMS + 16 * heights[i][0], heights[i][1] * 0x01010101u, 16);
     sc->count = 0;
@@ -174,24 +174,28 @@ static __attribute__((noinline)) void buildings(void) {
     // the four Safari Zone areas, numbered 63 to 66 (143 to 146 here).
     int group = sc->where & 255, map = sc->where >> 8;
     int area = group == 3 ? map : group == 1 ? map + 80 : -1;
-    // The placement list is split across two read-only data banks.
-    const unsigned first = sizeof sitesA / sizeof *sitesA;
-    for (unsigned i = 0; i < first + sizeof sitesB / sizeof *sitesB; i++) {
-        const struct Site *b = i < first ? sitesA + i : sitesB + (i - first);
-        if (b->area != area)
+    // Area headers count triples of padded X, padded Y and profile index.
+    const u8 *entry = sites;
+    for (unsigned i = 0; i < sizeof areas; i += 2) {
+        int n = areas[i + 1];
+        if (areas[i] != area) {
+            entry += 3 * n;
             continue;
-        int x = b->x + 7, y = b->y + 7, h = b->height;
-        int k = sc->count++;
-        // 44 belongs to the museum and 47 to terrain.
-        int code = k + 32 + (k >= 12) * 2 + (k >= 13);
-        sc->house[k] = (struct House){x, y, b->span & 15, (h + 15) >> 4, code, h == 70};
-        // Unused rows of the billboard height table store the source
-        // column, its foot, optional fixed pixel and actual rear entrance.
-        FORMS[code] = x + (b->sample & 15);
-        FORMS[64 + code] = y;
-        FORMS[128 + code] = b->sample >> 4;
-        FORMS[176 + code] = b->span >> 4 ? x + (b->span >> 4) - 1 : 255;
-        fill32(FORMS + 16 * code, h * 0x01010101u, 16);
+        }
+        for (int k = 0; k < n; k++, entry += 3) {
+            const u8 *b = shapes + 3 * entry[2];
+            int x = entry[0], y = entry[1], h = b[1];
+            // 44 belongs to the museum and 47 to terrain.
+            int code = k + 32 + (k >= 12) * 2 + (k >= 13);
+            sc->house[k] = (struct House){x, y, b[0] & 15, (h + 15) >> 4, code, h == 70};
+            FORMS[code] = x + (b[2] & 15);
+            FORMS[64 + code] = y;
+            FORMS[128 + code] = b[2] >> 4;
+            FORMS[176 + code] = b[0] >> 4 ? x + (b[0] >> 4) - 1 : 255;
+            fill32(FORMS + 16 * code, h * 0x01010101u, 16);
+        }
+        sc->count = n;
+        break;
     }
 
     // Ferry terminals use a separate shaded profile for metal ribs.
@@ -199,7 +203,7 @@ static __attribute__((noinline)) void buildings(void) {
     static const struct Port {
         u16 layout;
         s8 x, y;
-    } ports[] __attribute__((section(".sites_b"))) = {
+    } ports[] __attribute__((section(".sites_a"))) = {
         {343, 9, 16}, {342, 15, 24}, {230, 12, 18}, {231, 10, 8}, {233, 10, 28},
         {234, 12, 14}, {235, 16, 13}, {236, 11, 23}, {241, 12, 13}, {238, 12, -2}};
     for (unsigned i = 0; i < sizeof ports / sizeof ports[0]; i++)
@@ -214,26 +218,20 @@ static __attribute__((noinline)) void buildings(void) {
         for (int u = 0; u < 16; u++)
             FORMS[(16 + j) * 16 + u] = 78;
     }
+    // Side and entrance colors below the ribbed canopy. Each row
+    // replaces two independent chains of per-pixel height tests.
+    static const u8 lower[][2] __attribute__((section(".data.pier"))) = {
+        {55,37},{55,37},{55,53},{53,53},{53,53},{53,52},{52,52},{50,52},
+        {50,51},{50,51},{50,51},{50,51},{50,50},{50,51},{52,51},{50,51},
+        {50,51},{50,51},{50,51},{50,51},{50,55},{50,55},{52,55},{50,53},
+        {35,53},{35,35},{35,35},{35,35},{39,39},{39,39},{39,39},{39,39},
+        {46,46},{46,46},{46,46},{46,46}};
     for (int i = 0; i < 80; i++) {
-        int k = (i >> 4) * 256 + ((15 - i) & 15) * 16 + 9;
-        int c = i < 3          ? 0x37
-                : i < 6        ? 0x35
-                : i < 24       ? ((i & 7) == 6 ? 0x34 : 0x32)
-                : i < 28       ? 0x23
-                : i < 32       ? 0x27
-                : i < 36       ? 0x2e
-                : i >= 76      ? 0x25
-                : (i & 7) == 5 ? 0x2b
-                               : 0x2c;
+        int k = ((i ^ 15) << 4) + 9;
+        int c = i < 36 ? lower[i][0] : i >= 76 ? 0x25 : (i & 7) == 5 ? 0x2b : 0x2c;
         MATERIALS[k] = c;
-        int door = i < 2    ? 0x25
-                   : i < 5  ? 0x35
-                   : i < 8  ? 0x34
-                   : i < 20 ? ((i & 7) == 4 ? 0x32 : 0x33)
-                   : i < 23 ? 0x37
-                   : i < 25 ? 0x35
-                            : c;
         int stripe = i >= 36 && i < 76;
+        int door = i < 36 ? lower[i][1] : c;
         MATERIALS[k + 1] = door;
         MATERIALS[k + 2] = stripe ? 0x2a : c;
         MATERIALS[k + 3] = stripe ? 0x2d : c;
@@ -322,7 +320,23 @@ static int center_room(void);
 static __attribute__((noinline)) int describe(int x, int y) {
     int a = cell(x, y), m = a & 1023;
     int height = 0, foot = y;
-    // The same art spans two rows, or three when shifted by eight pixels.
+    if (WORLD->type == 4 && !room()) {
+        // The portal belongs one square beyond the walkable warp. Lost
+        // Cave uses different rock tiles for each compass direction.
+        if (m == 0x2c9 || (m == 0x28c && (cell(x, y + 1) & 1023) == 0x294))
+            return PANEL(3);
+        if (m == 0x294)
+            return tex(0x2d9);
+        if ((unsigned)(WORLD->layoutId - 321) < 14 && (a & 0xc00)) {
+            if (m == 0x282)
+                return tex(m) | (15 << 8);
+            return (unsigned)(m - 0x309) < 2 ? PANEL(3) : PANEL(0);
+        }
+        // Only the approach from below sees the vertical face. From the
+        // upper pool the waterfall extends out along the surface.
+        if (m == 0x137 && WORLD->layoutId == 293 && sc->centerY > y)
+            return tex(m) | (31 << 8);
+    }
     // Only the blocking pot cell owns a plant. Keep the wall/floor layer
     // on the cells behind and in front of it, including in gatehouses.
     if (room()) {
@@ -407,12 +421,16 @@ static __attribute__((noinline)) int describe(int x, int y) {
             return gate_outside(x, y, m, a);
         // Remove only painted leaves over a live floor. Other composites
         // map to rail, foot L/R, canopy L/R, lawn or Pallet's mailbox.
+        // Nugget Bridge's overhead rails include grass and a shadow.
+        // Use the middle plank for the raised strip along both banks.
+        if (feature == 15)
+            return tex((unsigned)(m - 0x2c5) <= 0x2a ? 0x2e5 : m) | (18 << 8);
         if (feature == 14)
             return tex(1);
         if (feature == 8)
             return tex(m | BACKGROUND_ONLY);
         if (feature >= 9) {
-            static const u8 clean[] = {0xe7, 0x24, 0x25, 0x1e, 0x1f, 1, 5};
+            static const u8 clean[] = {0xe7, 0x24, 0x25, 0x1e, 0x1f};
             m = clean[feature - 9];
         }
         if (feature == 4 && ((a & 0xc00) || m == 0x71))

@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.0/Kanto-3D-FPV-v1.2.0.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.1/Kanto-3D-FPV-v1.2.1.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -35,6 +35,8 @@ Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is be
 
 Each row of [the building table](../engine/buildings.h) describes one exterior or a connected row of buildings. Use unpadded map coordinates, with the origin at the left end of the front wall. Include the full width and height of the artwork. Select a wall column clear of the entrance and check both columns when sampling across a seam. The rear door field counts from one, with zero reserved for a solid back.
 
+[The packing script](../tools/sites.py) reads the `SITE` rows, groups them by area and writes `sites.h` in the target directory. The first bank holds the area headers and shared shapes. The second stores each position and its shape index. Edit the source rows and rebuild to regenerate the packed data.
+
 Keep each layout within the 24 available records. Include a neighboring map's border when a building is visible across a connection. Check the front, sides and back in the field. For the four north entrances, [the exterior tests](../tests/maps/exteriors.py) also check the destination after walking through the door.
 
 ### Four versions from the same source
@@ -53,15 +55,15 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.2.0.json](../tests/release/v1.2.0.json) are the expected checksums for [v1.2.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.0). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.2.1.json](../tests/release/v1.2.1.json) are the expected checksums for [v1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |
 | `core.bin` | Main engine section |
 | `fast-loop.bin` | Fast drawing section, called `.aux` in the linker |
 | `tables.bin` | Read-only data and routines |
-| `site-a.bin` | First bank of exterior building records |
-| `site-b.bin` | Remaining building records and supporting scenery data |
+| `site-a.bin` | Area headers, shared building shapes and other data |
+| `site-b.bin` | Building positions, shape indices and supporting scenery data |
 | `startup.bin` | Temporary startup routines |
 | `installer.bin` | Receiver sent to the cartridge |
 | `image.bin` | Packed program sent after the receiver |
@@ -71,6 +73,6 @@ A mismatch names the affected version and file. Keep these reference values fixe
 
 ## Test organization
 
-The [sender checks](../tests/sender) run in Node.js and Chrome. [Emulator support](../tests/emulator) and [test fixtures](../tests/fixtures) are separate from the engine. They support tests grouped by [game state](../tests/game), [battle](../tests/battle), [field controls](../tests/field), [map connections](../tests/maps) and [scenery](../tests/scenery). Run the [private verifier](TESTING.md#reproducing-the-tests) to select the right revision and create a disposable test directory.
+The [landmark checks](../tests/maps/landmarks.py) verify Gym exits and other scenery with the game running in mGBA. The [sender checks](../tests/sender) run in Node.js and Chrome. [Emulator support](../tests/emulator) and [test fixtures](../tests/fixtures) are separate from the engine. They support tests grouped by [game state](../tests/game), [battle](../tests/battle), [field controls](../tests/field), [map connections](../tests/maps) and [scenery](../tests/scenery). Run the [private verifier](TESTING.md#reproducing-the-tests) to select the right revision and create a disposable test directory.
 
 When contributing, describe what changed, which checks you ran and any hardware you used. For flashcart runs, include the flashcart model and the game revision as separate details. The [hardware results](TESTING.md#physical-hardware) include SuperChis and ChisFlash 1.1. Keep the original credits and component licenses with the source.

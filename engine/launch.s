@@ -6,6 +6,10 @@
 .global boot
 .type boot,%function
 boot:
+    b cold_start
+.section .startup,"ax"
+.arm
+cold_start:
     ldr sp,=0x03007f00
     mov r0,#0xfe
     swi 0x010000

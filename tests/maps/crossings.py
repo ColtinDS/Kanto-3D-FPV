@@ -61,7 +61,9 @@ def check(n, t, d, lane, button):
         load(3, t, u, vv)
     else:
         load(3, n, x, y)
-    run(350)
+    # At frame 350 this strafe triggers a wild Pidgey in the grass.
+    # Start one frame later so the full crossing stays on the field.
+    run(351 if (n, t, button) == (0, 19, "R") else 350)
     assert field(snapshot()), ("spawn blocked by event", n, x, y)
     run(4, "R SEL")
     run(85)

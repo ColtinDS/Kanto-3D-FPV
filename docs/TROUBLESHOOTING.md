@@ -40,20 +40,20 @@ FPV should work on most GBA flashcarts. The two tested models are SuperChis and 
 
 **I am still looking down at the map.** FPV starts off. Wait until a dialogue box, script, fade or menu finishes, then try the toggle from a normal outdoor position. Release R after toggling. If you reset after receiving the transfer, send it again.
 
-**I landed facing a Pokémon Center door.** Check for **v1.2.0** at the top of the sender. An older copy of the HTML file still sends its original version. Finish any save in progress, restart normally and send FPV from the updated page. The south-facing view applies when you finish a flight with FPV on.
+**I landed facing a Pokémon Center door.** Check for **v1.2.1** at the top of the sender. An older copy of the HTML file still sends its original version. Finish any save in progress, restart normally and send FPV from the updated page. The south-facing view applies when you finish a flight with FPV on.
 
-**A roof, wall or pond looks wrong.** Check for **v1.2.0** in the sender header. The connection log shows the game revision separately as 1.0 or 1.1. Step back to see the roof, then use **R + SELECT** to compare the same spot from overhead. If you see an extra door, a repeated pond rim or a wall cutting across a path, include both views and the direction you faced in your report.
+**A roof, wall or pond looks wrong.** Check for **v1.2.1** in the sender header. The connection log shows the game revision separately as 1.0 or 1.1. Step back to see the roof, then use **R + SELECT** to compare the same spot from overhead. If you see an extra door, a repeated pond rim or a wall cutting across a path, include both views and the direction you faced in your report.
 
 **The view pauses in a menu or battle.** Full-screen pages and battles use the original display. Returning to Start can briefly show a black background while the field redraws. If the view stays unavailable, try a normal outdoor area. In Rock Tunnel, the darkness effect can prevent FPV until Flash is active.
 
 **The game looks or behaves unexpectedly.** Stop without saving. Once any save operation has finished, reset to return to the ordinary game. If the problem remains, check the cartridge normally before attempting another transfer.
 
-**A shelf, staircase or tree changes shape when I turn.** Check that you're using **v1.2.0**. Compare the object from the front and side, then press **R + SELECT** to show the same position from overhead. Include the town or route, the building and floor if indoors, and the direction you were looking.
+**A shelf, staircase or tree changes shape when I turn.** Check that you're using **v1.2.1**. Compare the object from the front and side, then press **R + SELECT** to show the same position from overhead. Include the town or route, the building and floor if indoors, and the direction you were looking.
 
 ## Reporting a reproducible problem
 
 [Open a GitHub issue](https://github.com/ColtinDS/Kanto-3D-FPV/issues/new/choose) with the game, revision, console model, GB-Link firmware and browser. Include the exact message or location, which direction you faced, the buttons you pressed and what happened next. Mention whether the same thing happens after a normal restart without FPV.
 
-To use the optional offline checklist, extract the [v1.2.0 release ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.0/Kanto-3D-FPV-v1.2.0.zip). Open `Cartridge-tests.html` in the same folder as `Kanto-3D-FPV.html`. The **Open GB-Link sender** link works when those two files are together.
+To use the optional offline checklist, extract the [v1.2.1 release ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.1/Kanto-3D-FPV-v1.2.1.zip). Open `Cartridge-tests.html` in the same folder as `Kanto-3D-FPV.html`. The **Open GB-Link sender** link works when those two files are together.
 
 Download or copy your notes before closing the tab. Review any log or screenshot for personal information. Please do not attach ROMs or saves.

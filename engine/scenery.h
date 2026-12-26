@@ -10,7 +10,7 @@ static __attribute__((section(".tables.code"), noinline)) void prop(int id, int 
         const u8 *row = (h < 16 ? a : b) + ((15 - h) & 15) * 16;
         for (int x = 0; x < 16; x++) {
             int c = row[x];
-            if (id ? (unsigned)(c - 8) < 8 : c >= 16)
+            if (id ? (unsigned)(c - 8) < 8 : (c >> 4) != (bottom == 0x2b8 ? 12 : 0))
                 c = 0;
             ART(id)[64 * x + h] = c;
         }
@@ -28,19 +28,30 @@ static __attribute__((noinline)) int room(void) {
 static void room_art(void);
 static void panorama(void) {
     if (sc->inside) {
-        int cave = WORLD->type == 4;
-        int top = cave ? 0x1062 : 0x5ef7, base = cave ? 0x2106 : 0x739c;
+        // Exact RGB555 ramps for the two ceiling blends. Keep index 0 free.
+        static const u16 ceiling[][11] = {
+            {0x5ef7, 0x6318, 0x6318, 0x6739, 0x6739, 0x6b5a, 0x6b5a, 0x6f7b, 0x6f7b, 0x739c, 0x739c},
+            {0x1062, 0x1483, 0x1483, 0x18a4, 0x18a4, 0x18c4, 0x1cc5, 0x1ce5, 0x1ce5, 0x2106, 0x2106}};
         for (int i = 1; i < 12; i++)
-            SHOT->sky[i] = mix(top, base, i * 3 > 32 ? 32 : i * 3);
+            SHOT->sky[i] = ceiling[WORLD->type == 4][i - 1];
         for (int y = 0; y < 32; y++)
             SKY[y] = (1 + (y >> 2)) * 16;
         if (room()) {
             // Use the standard two-tile plant as the source for both placements.
             // Release these samples and rewind so wall textures still occupy
             // the three pinned slots. Map cells cache their bare floors later.
-            fill32(ART(0), 0x20202020, 1024);
-            prop(0, 0x4f, 0x47, 32);
-            sc->next = sc->slot[0x4f] = sc->slot[0x47] = 0;
+            fill32(ART(0), WORLD->layoutId == 25 ? 0x10101010 : 0x20202020, 1024);
+            // Vermilion Gym has no potted plants. Its palette-12 bins
+            // reuse the cutout, so only the rim faces up from the floor.
+            int bin = WORLD->layoutId == 25;
+            if (bin) {
+                prop(0, 0x2b8, 0x2b8, 16);
+                sc->slot[0x2b8] = 0;
+            } else {
+                prop(0, 0x4f, 0x47, 32);
+                sc->slot[0x4f] = sc->slot[0x47] = 0;
+            }
+            sc->next = 0;
             for (int face = 0; face < 4; face++)
                 SHOT->art[face][1] = ART(0);
             // Reserve one continuous wall, including the ceiling trim. Never
@@ -65,9 +76,9 @@ static void panorama(void) {
             int c = y >= near ? 11 : y >= mid ? 10 : y >= far ? 9 : 1 + ((y + ((x ^ y) & 1)) >> 2);
             if (c > 6 && y < far)
                 c = 6;
-            if (v <= 1 &&
-                (k * k + 3 * v * v < 19 || (k + 4) * (k + 4) + 3 * (v - 1) * (v - 1) < 7 ||
-                 (k - 2) * (k - 2) + 2 * (v + 1) * (v + 1) < 14))
+            // Inclusive spans of the original cloud at offsets -3 through +1.
+            static const s8 lo[] = {0,-2,-3,-5,-6}, hi[] = {4,5,5,5,4};
+            if ((unsigned)(v + 3) < 5 && k >= lo[v + 3] && k <= hi[v + 3])
                 c = v < 1 ? 7 : 8;
             SKY[x * 32 + y] = c * 16;
         }
@@ -121,12 +132,12 @@ static __attribute__((noinline)) int grove(void) {
 static inline int wide_kind(int m, int type) {
     // The two rows use profiles 1,2,3 and 4,12,13 (left to right).
     // Profile 8 keeps the fence where a treetop overhangs it.
-    static const u8 forest[] __attribute__((section(".data.grove"))) = {
+    static const u8 forest[] = {
         1, 3,                          // 28e..28f single tree
         1, 2, 3, 0, 0, 0, 3, 0,       // 290..297 overlapping crowns
         4, 12, 13, 0, 0, 0, 1, 0,     // 298..29f offset row
         1, 2, 3, 4, 12, 13};          // 2a0..2a5
-    static const u8 safari[] __attribute__((section(".data.grove"))) = {
+    static const u8 safari[] = {
         1, 2, 3,                        // 2f5..2f7
         0, 0, 0, 0, 3, 4, 12, 13,
         0, 0, 0, 0, 13, 1, 2, 3,       // 300..307
@@ -274,14 +285,14 @@ static __attribute__((noinline)) void scenery(void) {
             }
     }
 }
-static __attribute__((noinline)) int decor(int m, int x, int y) {
+static inline __attribute__((always_inline)) int decor(int m, int x, int y) {
     int type = grove();
     if (type) {
         int id = wide_kind(m, type);
         if (id)
             return id;
     }
-    if (!type && m == 5)
+    if (!type && (m == 5 || (sc->where == 3 && m == 0x2ad)))
         return 11;
     if (m >= 0x1c && m <= 0x1f)
         return 3 + (m & 1);
