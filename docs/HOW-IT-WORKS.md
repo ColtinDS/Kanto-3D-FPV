@@ -33,7 +33,9 @@ The [drawing loop](../engine/rays.s) uses the original frontage when you face th
 
 Outdoors, [the terrain rules](../engine/features.h) separate overlapping artwork. A tree can have a few leaves painted over a fence on the next square. FPV draws the full tree from its own tiles and uses the fence height on the shared square. The same principle keeps paths flat even when the game blocks a step beyond an exit.
 
-**Known rendering issue.** Inside Saffron City Gym, some outer walls that appear black in the overhead view may show visual glitches in first person. A fix is planned for **v1.2.3**.
+In Saffron City Gym, black tiles in the overhead view mark the space outside a room. FPV draws a wall there and keeps those tiles out of the graphics for neighboring objects. The [wall panels](../engine/gates.h) use the current Gym’s own colors. The center of a doorway stays separate from its two sides.
+
+On Route 23, the overhead view paints the top of a statue on the pillar, grass or rock behind its pedestal. The [scenery code](../engine/scenery.h) combines the two halves and draws the statue once at the base. It also keeps the rails above each passage out of the ground texture. Route 23 and Indigo Plateau have no two-piece signs, so the renderer can reuse a sign slot for the statue on both maps.
 
 Some outdoor spaces, including the S.S. Anne deck and island harbors, use indoor map types. FPV recognizes those layouts and draws sky and level water beyond the rails. In Icefall Cave, crossing the waterfall refreshes the view so the water meets the pool on the correct side of the drop.
 
@@ -73,20 +75,20 @@ The renderer still uses a **65 KiB scene buffer** and a **15 KiB frame and sprit
 
 The [angle table](../engine/support.h) now stores 33 samples per quarter turn, down from 65. Turns and the skyline already use only those 33 positions. Grouping frequently accessed fields near the start of the camera structure also lets the GBA use shorter instructions to read them.
 
-### Memory use in 1.2.2
+### Memory use in 1.2.3
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
 | Help memory, including 24 bytes of session state | 16,384 B | 16,368 B | 16 B |
-| Area headers, shared shapes and other data | 444 B | 436 B | 8 B |
-| Building positions and other scenery data | 748 B | 746 B | 2 B |
-| Read-only data and routines | 2,196 B | 2,176 B | 20 B |
+| Area headers, shared shapes and other data | 444 B | 444 B | 0 B |
+| Building positions and other scenery data | 748 B | 748 B | 0 B |
+| Read-only data and routines | 2,196 B | 2,192 B | 4 B |
 | Fast drawing loop | 1,656 B | 1,652 B | 4 B |
 | One-time setup, cleared before play | 384 B | 348 B | 36 B |
 
 The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another. The table includes all the data in each region, including the scenery that now uses the space saved on building records.
 
-The [packaging script](../tools/pack.py) compresses each program for transfer. The [packed images](TESTING.md#offline-tests-for-fpv-122) are 68 bytes smaller than in 1.2.1 on both FireRed revisions and LeafGreen 1.1, and 72 bytes smaller on LeafGreen 1.0. The table shows the space the program uses after unpacking.
+The [packaging script](../tools/pack.py) compresses each program for transfer. Compared with 1.2.2, the [packed images](TESTING.md#offline-tests-for-fpv-123) grew by 36 bytes on the 1.0 cartridges and 32 bytes on the 1.1 cartridges. The main program and session state still occupy 16,368 bytes after unpacking. The two drawing buffers are unchanged.
 
 ## Four revisions, one download
 

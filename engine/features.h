@@ -75,6 +75,12 @@ static void classify(void) {
         RANGE(14, 0x310, 3), RANGE(8, 0x2ed, 2),
         RANGE(3, 0x28a, 1), RANGE(15, 0x28e, 1), RANGE(2, 0x33f, 1), RANGE(2, 0x336, 2),
         BANK(10),
+        // Plinths, pillar behind a statue, crowns over grass, rock and masonry.
+        RANGE(5, 0x29f, 1), RANGE(5, 0x2ef, 1), RANGE(5, 0x324, 1),
+        RANGE(9, 0x297, 1), RANGE(14, 0x2b6, 1), RANGE(4, 0x2b7, 1), RANGE(8, 0x307, 1),
+        // The overhead spans are overlays. Keep the path or water underfoot.
+        RANGE(8, 0x2a9, 3), RANGE(8, 0x2b1, 3), RANGE(8, 0x2b9, 3), RANGE(8, 0x2bd, 3),
+        RANGE(8, 0x325, 3), RANGE(8, 0x329, 3), RANGE(8, 0x32d, 3),
         // The Route 23 stonework starts below these four tree feet.
         RANGE(10, 0x2c0, 1), RANGE(11, 0x2c1, 1), RANGE(10, 0x2c2, 1), RANGE(11, 0x2c3, 1),
         RANGE(4, 0x2e3, 2), RANGE(4, 0x2ec, 3),

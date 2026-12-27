@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.2/Kanto-3D-FPV-v1.2.2.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.3/Kanto-3D-FPV-v1.2.3.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -31,9 +31,11 @@ Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is be
 
 [build.py](../build.py) coordinates compilation, packing and bundling. The engine uses a single C translation unit with several included headers to fit the GBA memory budget. The [linker](../engine/link.ld) checks the Help reserve, fast loop, two placement banks, read-only region and temporary startup area. See [how it works](HOW-IT-WORKS.md) for the memory layout.
 
-### Checking the Saffron City Gym walls
+### Checking Gym walls and Route 23
 
-Inside Saffron City Gym, some outer walls that appear black in the overhead view may show visual glitches in first person. A fix is planned for **v1.2.3**. See the [visual check](TESTING.md#saffron-city-gym-visual-check) when working on indoor rendering. In FPV, **L** steps left and **R** steps right without turning, so you can compare adjacent positions with the same heading.
+Run the [Saffron Gym checks](../tests/maps/walls.py) and [League checks](../tests/maps/league.py) with the [emulator verifier](TESTING.md#reproducing-the-tests). The first test looks in four directions from each of the nine rooms, then checks a warp pad and the exit. The second finds the statue artwork in the game maps and checks the pedestal, the tile behind it and the surface under each span.
+
+For a [manual comparison](TESTING.md#saffron-city-gym-and-route-23), press **L** or **R** in FPV to move sideways without turning. Use **R + SELECT** to compare the same position from overhead.
 
 ### Changing a building
 
@@ -59,7 +61,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.2.2.json](../tests/release/v1.2.2.json) are the expected checksums for [v1.2.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.2). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.2.3.json](../tests/release/v1.2.3.json) are the expected checksums for [v1.2.3](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.3). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |

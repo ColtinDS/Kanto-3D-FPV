@@ -1,5 +1,26 @@
 # Kanto 3D FPV changelog
 
+## [1.2.3](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.3)
+
+### Gym walls and doorways
+
+- **Saffron City Gym.** Fixed the broken outer walls and corners in all nine rooms. The black space around each room in the overhead view could show up as part of a wall or a nearby object in first person. The dividers now meet cleanly, and the warp pads and exit stay visible.
+- **Viridian and Cinnabar Gyms.** Fixed the sides and ends of partitions so you can follow the maze in Viridian and see where the green walls end in Cinnabar. The spinning tiles work as before.
+- **Indoor exits.** Fixed black edges beside doorways across Kanto and the Sevii Islands, including the exits in the Tanoby Chambers on Seven Island. The renderer now draws the doorway separately from the wall on either side.
+
+### Route 23 and Indigo Plateau
+
+- **Statues.** Fixed the rows of duplicate statues along the badge gates and restored the missing statue beside the shrubs. Each statue now stays on its own pedestal when you look along a wall or step sideways.
+- **Underpasses.** Removed the tall green strip beside the path and the rail graphics that appeared on the ground and water beneath the six spans. The game still handles badge checks, movement and Surf.
+
+### Memory and testing
+
+To fit the statues in memory, I reused the space for a sign that never appears on Route 23 or at Indigo Plateau. Both drawing buffers stay the same size. The packed program grew by **32 to 36 bytes** compared with 1.2.2, depending on the game revision.
+
+The cartridge checklist now includes Route 23 and Indigo Plateau. The new emulator checks cover all nine Saffron Gym rooms, all 39 statue positions and both approaches to each of the six badge gates.
+
+[Release notes](docs/releases/v1.2.3.md) · [Compare with 1.2.2](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.2.2...v1.2.3)
+
 ## [1.2.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.2)
 
 ### Rock Tunnel
@@ -26,7 +47,7 @@ The cartridge checklist now covers the Route 10 entrances, cave walls and ladder
 
 **Sideways movement.** In first person, press **L** to step left or **R** to step right without turning. Use **←** and **→** on the D-pad to turn.
 
-**Known issue.** Inside Saffron City Gym, some outer walls that appear black in the overhead view may show visual glitches in first person. A fix is planned for **v1.2.3**.
+**Fixed in [v1.2.3](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.3).** In v1.2.2, some outer walls inside Saffron City Gym could show visual glitches in first person where the overhead view showed black tiles.
 
 [Release notes](docs/releases/v1.2.2.md) · [Compare with 1.2.1](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.2.1...v1.2.2)
 

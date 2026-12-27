@@ -85,7 +85,7 @@ static __attribute__((noinline)) const struct Tileset *bank(int m) {
 static __attribute__((noinline)) int index_of(int m) {
     return m >= 640 ? m - 640 : m;
 }
-static __attribute__((noinline)) u32 attributes(int m) { return bank(m)->attributes[index_of(m)]; }
+static inline __attribute__((always_inline)) u32 attributes(int m) { return bank(m)->attributes[index_of(m)]; }
 
 static __attribute__((noinline)) int behavior(int m) {
     return attributes(m) & 255;
@@ -171,10 +171,9 @@ static const struct MapHeader *neighbor(const struct Connection *c) {
 #include "sites.h"
 static __attribute__((noinline)) void buildings(void) {
     fill32(FORMS, 0, 1024);
-    for (int n = 15; n < 64; n++)
-        for (int u = 0; u < 16; u++)
-            FORMS[n * 16 + u] = n;
-    static const u8 heights[][2] = {
+    for (int n = 15 * 16; n < 1024; n++)
+        FORMS[n] = n >> 4;
+    static const u8 heights[][2] __attribute__((section(".data.heights"))) = {
         {27, 55}, {23, 5}, {18, 8}, {20, 8}, {24, 32}, {25, 31}, {26, 31}, {28, 144}, {29, 87}, {30, 20}, {44, 103}};
     for (u32 i = 0; i < sizeof heights / 2; i++)
         fill32(FORMS + 16 * heights[i][0], heights[i][1] * 0x01010101u, 16);
@@ -225,11 +224,9 @@ static __attribute__((noinline)) void buildings(void) {
         }
     if (sc->pierX == -100)
         return;
-    for (int j = 0; j < 2; j++) {
-        FORMS[16 + j] = 9 + j;
-        for (int u = 0; u < 16; u++)
-            FORMS[(16 + j) * 16 + u] = 78;
-    }
+    FORMS[16] = 9;
+    FORMS[17] = 10;
+    fill32(FORMS + 256, 0x4e4e4e4e, 32);
     // Side and entrance colors below the ribbed canopy. Each row
     // replaces two independent chains of per-pixel height tests.
     static const u8 lower[][2] __attribute__((section(".data.pier"))) = {
@@ -314,10 +311,18 @@ static int cell(int x, int y) {
     int edge = edge_tile(sc->layout, x, y);
     return sc->inside ? edge | 0xc00 : edge;
 }
+static inline int league(void) {
+    return (u32)sc->layout->tilesets[1] == ROM_gTileset_General + 10 * 24;
+}
 static __attribute__((noinline)) int solid(int a) {
     if (!(a & 0xc00))
         return 0;
     int m = a & 1023;
+    // Tile 8 is black space outside an indoor room. It has its own
+    // panel and must never become another object's top or bottom band.
+    // A League plinth occupies its own cell in front of the column.
+    if (m == 8 || (league() && FEATURES[m] == 5))
+        return 0;
     u32 attr = attributes(m);
     return !(attr & 0x400) && (attr & 255) - 0x10u >= 16 && (attr & 0xfc) != 0x38;
 }
@@ -361,7 +366,8 @@ static __attribute__((noinline)) int describe(int x, int y) {
         return cave(y, a, m);
     // Only the blocking pot cell owns a plant. Keep the wall/floor layer
     // on the cells behind and in front of it, including in gatehouses.
-    if (room()) {
+    int indoor = room();
+    if (indoor) {
         const u16 *p = layers(m);
         int top = p[4];
         int face = furniture(x, y, a, p);
@@ -377,21 +383,21 @@ static __attribute__((noinline)) int describe(int x, int y) {
     if (sc->gate)
         return gate_room(m, a);
 
-    if (room()) {
+    if (indoor) {
         if (y < 7)
             return tex(0x20);
+        // Primary and secondary tiles can both hold a black cutaway.
+        // Only the center of a threshold gets the doorway artwork.
+        if (m == 8)
+            return PANEL(0);
         if ((a & 0xc00) && !behavior(m)) {
             int flight = stairs(x, y);
             if (flight)
                 return flight;
-            // Bevels carry the black void in either upper quadrant.
-            // Do not cover stair triggers or the door on an exit mat.
             const u16 *p = layers(m);
-            if (m >= 640 && ((p[0] & ~0x400) == 0x5010 || (p[1] & ~0x400) == 0x5010))
+            if ((p[0] & ~0x400) == 0x5010 || (p[1] & ~0x400) == 0x5010)
                 return p[4] == 0x5f ? PANEL(3) : PANEL(0);
         }
-        if (m == 8 || (unsigned)(m - 0x1a) < 3)
-            return m == 0x1b ? PANEL(3) : PANEL(0);
         if (m == 0x35)
             return television();
         // Freestanding sets have a painted edge on the floor behind them.
@@ -435,6 +441,10 @@ static __attribute__((noinline)) int describe(int x, int y) {
         if (sc->where == 0x603 && (unsigned)(m - 0x2cd) < 12)
             return tex(m);
         int feature = FEATURES[m];
+        // Profile 12 normally belongs to a sign. Here it takes the
+        // plinth cutout, with a water or grass floor as appropriate.
+        if (feature == 5 && league())
+            return (12 << 8) | tex(m == 0x324 ? 0x12b : 1);
         // Inset the rock face one square so the full opening remains
         // visible from the narrow approach beside the Route 10 fence.
         if (feature == 7)
@@ -455,7 +465,9 @@ static __attribute__((noinline)) int describe(int x, int y) {
             return tex(m | BACKGROUND_ONLY);
         if (feature >= 9) {
             static const u8 clean[] = {0xe7, 0x24, 0x25, 0x1e, 0x1f};
-            m = clean[feature - 9];
+            // Replace the painted head on the League pillar with plain
+            // stone. Its statue is drawn once on the plinth in front.
+            m = m == 0x297 ? 0x29c : clean[feature - 9];
         }
         if (feature == 4 && ((a & 0xc00) || m == 0x71))
             return 123 | (30 << 8);

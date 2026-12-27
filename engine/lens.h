@@ -426,7 +426,7 @@ static __attribute__((noinline)) int choices(int stage) {
     sc->choice = next != 0x228;
     return 1;
 }
-static __attribute__((noinline)) void display_view(void) {
+static inline __attribute__((always_inline)) void display_view(void) {
     // prepare_view has already synchronized connected layouts.
     if (!field() || !wanted || (REG_DMA0CNT_H & 0x8000)) {
         exit_view();

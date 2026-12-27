@@ -84,8 +84,8 @@ static __attribute__((noinline)) void panorama(void) {
         }
     }
 }
-static void canopy(void) {
-    const int pieces[] = {0x26, 0x27, 0x1e, 0x1f, 0xe, 0xf};
+static __attribute__((noinline)) void canopy(void) {
+    static const u8 pieces[] = {0x26, 0x27, 0x1e, 0x1f, 0xe, 0xf};
     for (int i = 0; i < 6; i++)
         tex(pieces[i]);
     // Two aligned halves for a tree. Eliminate overhead lawn in the
@@ -151,7 +151,7 @@ static inline int wide_kind(int m, int type) {
     return (unsigned)(m - 0x2f5) < sizeof safari ? safari[m - 0x2f5] : 0;
 }
 static void broad_canopy(int safari) {
-    static const u16 forest[][3] __attribute__((section(".sites_b"))) = {
+    static const u16 forest[][3] = {
         {0x2a3, 0x2a4, 0x2a5}, {0x2a0, 0x2a1, 0x2a2}, {0x288, 0x299, 0x28a}};
     static const u16 zone[][3] = {
         {0x30d, 0x30e, 0x30f}, {0x305, 0x306, 0x307}, {0x318, 0x319, 0x31a}, {0x308, 0x309, 0x30a}};
@@ -198,12 +198,10 @@ static __attribute__((noinline)) void scenery(void) {
     tex(0x24);
     tex(0x25);
     tex(1);
-    for (int i = 0; i < 2; i++)
-        for (int v = 0; v < 16; v++)
-            for (int x = 0; x < 16; x++) {
-                int dx = i ? x : 15 - x;
-                sc->tex[6 + i][v * 16 + x] = 3 * (v - 8) * (v - 8) + dx * dx < 172 ? 14 : 13;
-            }
+    for (int j = 0; j < 256; j++) {
+        int v = (j >> 4) - 8, x = j & 15;
+        sc->tex[6][j ^ 15] = sc->tex[7][j] = 3 * v * v + x * x < 172 ? 14 : 13;
+    }
     // One continuous rock face with a short lip. Keep the shifted
     // inner rock in a separate slot for the eight-pixel jump ledges.
     static const u16 bands[] = {0x35c, 0x351, 0x7c, 0x71};
@@ -216,9 +214,10 @@ static __attribute__((noinline)) void scenery(void) {
     copy32(sc->tex[125], sc->tex[pale ? 120 : 122], 512);
     arch(sc->tex[125], 19, 0x1e, 0x15);
     const u8 *rock = sc->tex[122];
-    for (int y = 0; y < 16; y++)
-        for (int x = 0; x < 16; x++)
-            sc->tex[124][y * 16 + x] = rock[(y < 4 ? 8 - y : y > 12 ? 24 - y : y) * 16 + ((x + 6) & 15)];
+    for (int k = 0; k < 256; k++) {
+        int y = k >> 4;
+        sc->tex[124][k] = rock[(y < 4 ? 8 - y : y > 12 ? 24 - y : y) * 16 + ((k + 6) & 15)];
+    }
     tuft();
     // The first renderer's flower patches occupied 12 by 7 field pixels.
     const u8 *petals = texture(4);
@@ -228,14 +227,20 @@ static __attribute__((noinline)) void scenery(void) {
             if (c != 13)
                 ART(4)[(2 + u) * 64 + h] = c;
         }
-    prop(5, 0xe7, 0xe7, 16);
-    prop(6, 2, 2, 16);
-    prop(7, 3, 3, 16);
+    for (int i = 5; i <= 7; i++) {
+        int m = i == 5 ? 0xe7 : i - 4;
+        prop(i, m, m, 16);
+    }
     if (sc->layout->tilesets[1] == (const struct Tileset *)ROM_gTileset_PalletTown)
         prop(8, 0x2ad, 0x2a5, 22);
     else if (!grove())
         prop(8, 5, 5, 16);
-    prop(9, 0x168, 0x160, 23);
+    // Neither League map has the two-piece sign. Reuse its first
+    // slot for the pedestal and crown cut from the loaded tileset.
+    if (league())
+        prop(9, 0x29f, 0x2b6, 32);
+    else
+        prop(9, 0x168, 0x160, 23);
     prop(10, 0x169, 0x161, 23);
     // A narrow upright for the end of a fence, sampled from its real posts.
     for (int x = 5; x < 11; x++)
@@ -280,7 +285,7 @@ static __attribute__((noinline)) void scenery(void) {
             p[j] = ART(j - 3);
         if (!(face & 1)) {
             p[9] = p[10] = ART(-2);
-            if (!type) {
+            if (!type && !league()) {
                 if ((u32)sc->layout->tilesets[1] == ROM_gTileset_PalletTown)
                     p[11] = ART(-1);
                 p[12] = p[13] = ART(-2);

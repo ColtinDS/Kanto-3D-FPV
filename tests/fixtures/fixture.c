@@ -46,6 +46,13 @@ void setup(void) {
     ((void (*)(int, int, int, int, int))ROM_SetWarpDestination_THUMB)(spawn[0], spawn[1], -1,
                                                                       spawn[2], spawn[3]);
     CALL(ROM_WarpIntoMap);
+    // Signed warp coordinates cannot reach the south end of Route 23.
+    // Set the disposable spawn in the full-sized position fields.
+    if (spawn[3] > 127) {
+        unsigned short *xy = (unsigned short *)*(u32 *)RAM_gSaveBlock1Ptr;
+        xy[0] = spawn[2];
+        xy[1] = spawn[3];
+    }
 #ifdef LIT_CAVE
     flag(0x806); // FLAG_SYS_FLASH_ACTIVE on this temporary Rock Tunnel visit
 #endif

@@ -53,6 +53,17 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
             expect("Mart registers", 15)
     if bank in (1, 29) and overlay in (0x124, 0x525, 0x106, 0x507, 0x126, 0x527, 0x1157, 0x1167):
         expect("aisle positions", 15)
+    if bank == 18:
+        if m in (0x284, 0x28c, 0x294, 0x295, 0x29d):
+            expect("Saffron dividers", 60)
+        if m == 0x293:
+            expect("Saffron warp pads", 0)
+    if bank == 11 and m in (0x2a5, 0x2a6, 0x2b0, 0x2b1):
+        expect("Viridian dividers", 60)
+    if bank == 19 and m in (0x294, 0x2b0, 0x2dc, 0x2dd):
+        expect("Cinnabar dividers", 60)
+    if bank == 9 and m in (0x90, 0x91, 0x92):
+        expect("lab threshold", 60)
     if bank == 29:
         if m == 0x31c:
             expect("department registers", 15)
@@ -206,6 +217,9 @@ def all_surfaces(s):
     assert counts["aisle positions"] == 166 and counts["department registers"] == 2
     assert counts["club and house tables"] == 28 and counts["cafe tables"] == 16
     assert counts["ship tables"] == 102 and counts["bulkheads"] == 637
+    assert counts["Saffron dividers"] == 48 and counts["Saffron warp pads"] == 30
+    assert counts["Viridian dividers"] and counts["Cinnabar dividers"]
+    assert counts["lab threshold"] == 3
     assert counts["home PCs"] == 3
     assert counts["rooftop table"] == counts["bed tops"] == counts["lab housing"] == 4
     assert counts["monitor desks"] >= 6 and counts["house seats"] > 0

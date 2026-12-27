@@ -10,7 +10,7 @@ static __attribute__((noinline)) void room_art(void) {
         int x = i & 15, y = i >> 4;
         int edge = x < 8 ? x : 15 - x;
         // The short return and recessed shadow sit below the glass.
-        static const u8 rim[] = {0x14, 0x1e, 0x12, 0x11, 0x12, 0x13, 0x13, 0x12};
+        static const u8 rim[] __attribute__((section(".sites_a"))) = {0x14, 0x1e, 0x12, 0x11, 0x12, 0x13, 0x13, 0x12};
         sc->tex[134][i] = y > 11 && edge < 2 ? 0x11 + edge * 2 : rim[y & 7];
         // Plain side panels with a vent, never a duplicate display.
         int shade = edge == 0 || y == 15 ? 0x11 : edge == 1 ? 0x13 : 0x12;
@@ -50,14 +50,14 @@ static __attribute__((noinline)) int fittings(int m) {
     static const u16 rules[] = {
         // Shared seats, stair trim and potted plants
         SET(0,
-            RUN(0x174, 0x174, WALL), RUN(0x175, 0x175, DOOR), RUN(0x176, 0x176, WALL),
+            RUN(0x175, 0x175, DOOR),
             RUN(0x04b, 0x04b, SEAT), RUN(0x04e, 0x04e, SEAT), RUN(0x0c0, 0x0c0, TRIM),
             RUN(0x0c6, 0x0c7, SEAT), RUN(0x102, 0x102, BARE), RUN(0x103, 0x103, POT),
             RUN(0x126, 0x127, SEAT), RUN(0x12e, 0x12e, BARE), RUN(0x136, 0x136, POT),
             RUN(0x167, 0x167, SEAT), RUN(0x16f, 0x16f, SEAT), RUN(0x173, 0x173, SEAT)),
         // Mart
         SET(1,
-            RUN(0x285, 0x285, WALL), RUN(0x290, 0x291, WALL), RUN(0x295, 0x295, WALL),
+            RUN(0x285, 0x285, WALL), RUN(0x295, 0x295, WALL),
             RUN(0x296, 0x297, BARE), RUN(0x298, 0x299, WALL), RUN(0x29d, 0x29d, TILL),
             RUN(0x29e, 0x29f, SHELF), RUN(0x2a0, 0x2a1, BARE), RUN(0x2a5, 0x2a5, DESK),
             RUN(0x2a6, 0x2a7, SHELF), RUN(0x2a8, 0x2aa, BARE), RUN(0x2ad, 0x2ad, DESK),
@@ -65,11 +65,11 @@ static __attribute__((noinline)) int fittings(int m) {
             RUN(0x2bc, 0x2be, BARE), RUN(0x2c1, 0x2c2, DESK)),
         // Center and Indigo Plateau
         SET(2,
-            RUN(0x2a0, 0x2a0, WALL), RUN(0x2a1, 0x2a2, FLOOR), RUN(0x2a6, 0x2a6, WALL),
+            RUN(0x2a1, 0x2a2, FLOOR),
             RUN(0x2a8, 0x2a8, WALL), RUN(0x2ae, 0x2ae, WALL), RUN(0x2b0, 0x2b0, FLOOR),
             RUN(0x2b6, 0x2b6, FLOOR), RUN(0x2d3, 0x2d3, WALL), RUN(0x2d7, 0x2d7, WALL),
             RUN(0x2da, 0x2da, FLOOR), RUN(0x2df, 0x2df, WALL), RUN(0x320, 0x320, FLOOR),
-            RUN(0x326, 0x326, FLOOR), RUN(0x336, 0x337, WALL), RUN(0x33e, 0x33f, WALL)),
+            RUN(0x326, 0x326, FLOOR), RUN(0x33e, 0x33f, WALL)),
         // Warden's house
         SET(5,
             RUN(0x2a4, 0x2a4, DESK), RUN(0x2ef, 0x2f1, DESK)),
@@ -81,17 +81,33 @@ static __attribute__((noinline)) int fittings(int m) {
             RUN(0x2a8, 0x2aa, DESK), RUN(0x2ab, 0x2ac, CASE), RUN(0x2b3, 0x2b4, HOUSING), RUN(0x2e0, 0x2e2, DESK),
             RUN(0x2e8, 0x2ea, DESK), RUN(0x2f0, 0x2f2, DESK), RUN(0x30d, 0x30f, DESK),
             RUN(0x311, 0x312, DESK)),
-        // Known issue in Saffron City Gym (fix planned for v1.2.3)
-        // Some outer walls that appear black overhead can show visual
-        // glitches in first person. Compare views from adjacent tiles.
-
         // Gym mats end at the doorway. The pink puzzle walls share
         // Fuchsia's floor art. Their collision stays with the game.
-        SET(10, RUN(0x282, 0x282, FLOOR), RUN(0x28a, 0x28a, BARE), RUN(0x29a, 0x29a, WALL), RUN(0x29b, 0x29b, DOOR), RUN(0x29c, 0x29c, WALL)),
-        SET(11, RUN(0x2b2, 0x2b2, WALL), RUN(0x2b3, 0x2b3, DOOR), RUN(0x2b4, 0x2b4, WALL)),
+        SET(10, RUN(0x282, 0x282, FLOOR), RUN(0x28a, 0x28a, BARE), RUN(0x29b, 0x29b, DOOR)),
+        // Viridian Gym. Keep the statue and the spinner lanes uncovered.
+        SET(11,
+            RUN(0x298, 0x298, WALL), RUN(0x29a, 0x29d, WALL), RUN(0x29f, 0x2a0, WALL),
+            RUN(0x2a2, 0x2a5, WALL), RUN(0x2a6, 0x2a8, WALL),
+            RUN(0x2ad, 0x2ae, WALL), RUN(0x2b0, 0x2b1, WALL),
+            RUN(0x2b3, 0x2b3, DOOR), RUN(0x2b8, 0x2b9, WALL),
+            RUN(0x2cc, 0x2cc, WALL), RUN(0x2d1, 0x2d1, WALL)),
         SET(16, RUN(0x2b8, 0x2b8, POT)),
-        SET(18, RUN(0x28d, 0x28d, WALL), RUN(0x28e, 0x28e, DOOR), RUN(0x28f, 0x28f, WALL)),
-        SET(48, RUN(0x2b6, 0x2b6, DOOR)),
+        // Saffron Gym. Dividers and end caps are plan views of a wall.
+        // Keep the north-facing columns, warp pads and door separate.
+        SET(18,
+            RUN(0x284, 0x284, WALL), RUN(0x28c, 0x28c, WALL), RUN(0x28e, 0x28e, DOOR),
+            RUN(0x294, 0x295, WALL), RUN(0x29d, 0x29d, WALL)),
+        // Cinnabar Gym. Only the ends and sides of the green partitions.
+        SET(19,
+            RUN(0x284, 0x287, WALL), RUN(0x28c, 0x28f, WALL),
+            RUN(0x294, 0x294, WALL), RUN(0x296, 0x296, WALL),
+            RUN(0x29c, 0x29c, WALL), RUN(0x2a4, 0x2a4, WALL),
+            RUN(0x2b0, 0x2b0, WALL), RUN(0x2bd, 0x2be, WALL),
+            RUN(0x2d6, 0x2d7, WALL), RUN(0x2dc, 0x2df, WALL)),
+        // Tanoby Chambers have a black lower half on the exit row.
+        SET(48,
+            RUN(0x298, 0x298, WALL), RUN(0x2b4, 0x2b5, WALL),
+            RUN(0x2b6, 0x2b6, DOOR), RUN(0x2b7, 0x2b7, WALL)),
         // Display cases
         SET(13,
             RUN(0x2bc, 0x2be, DESK)),
@@ -261,7 +277,7 @@ static __attribute__((section(".tables.code"), noinline)) int furniture(int x, i
 // The rest of the common indoor stairs occupy two columns beside a
 // warp. Its behavior gives both direction and rise. Only the solid
 // footprint is replaced. The retail approach and warp are untouched.
-static __attribute__((noinline)) int stairs(int x, int y) {
+static inline __attribute__((always_inline)) int stairs(int x, int y) {
     const struct Events *ev = WORLD->events;
     for (int i = 0; ev && i < ev->doors; i++) {
         const struct Door *w = ev->door + i;

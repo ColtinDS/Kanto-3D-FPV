@@ -17,7 +17,7 @@ static __attribute__((noinline)) void gate_art(void) {
     }
     if (WORLD->type == 4 && !room() && id != 281) {
         sc->gate = 6;
-        static const u16 faces[] = {0x299, 0x2c4, 0x297, 0x28f};
+        static const u16 faces[] __attribute__((section(".sites_b"))) = {0x299, 0x2c4, 0x297, 0x28f};
         fill32(FORMS + 60 * 16, 0x20202020, 16);
         for (int i = 0; i < 4; i++)
             copy32(BAND(i), texture(faces[i]), 256);
@@ -32,7 +32,8 @@ static __attribute__((noinline)) void gate_art(void) {
     int indoors = sc->gate || room();
     int panel = sc->gate >= 4 ? 6 : sc->gate;
     if (!panel && indoors)
-        panel = id == 10 ? 5 : ship_room() ? 6 : (unsigned)(id - 173) < 2 ? 7 : 3 + center_room();
+        panel = (id == 34 || id == 36) ? 8 : id == 37 ? 9 :
+                id == 10 ? 5 : ship_room() ? 6 : (unsigned)(id - 173) < 2 ? 7 : 3 + center_room();
     // The outdoor range includes Routes 2-23 and Viridian Forest.
     // Saffron's city layout is 207. Skip the work on unrelated maps.
     if (!indoors && ((unsigned)(id - 90) > 27 && id != 207))
@@ -40,10 +41,13 @@ static __attribute__((noinline)) void gate_art(void) {
     fill32(FORMS + 60 * 16, indoors ? 0x20202020 : 0x30303030, 16);
     // Stack a continuous face bottom first. Windows and metal roof
     // come straight from the loaded graphics, with a separate reveal.
-    static const u16 faces[][3] __attribute__((section(".sites_b"))) = {{0x65, 0x1b5, 0x184}, {0x28f, 0x287, 0x287},
-                                     {0x2a0, 0x298, 0x298}, {0x28, 0x20, 0x20},
-                                     {0x28c, 0x284, 0x284}, {0x28d, 0x285, 0x285}, {0x291, 0x28c, 0x28c},
-                                     {0x28d, 0x28d, 0x28d}};
+    // Saffron and Cinnabar share wall indices in different tilesets.
+    // Viridian has a different pair for the maze dividers.
+    static const u16 faces[][3] __attribute__((section(".sites_b"))) = {
+        {0x65, 0x1b5, 0x184}, {0x28f, 0x287, 0x287}, {0x2a0, 0x298, 0x298},
+        {0x28, 0x20, 0x20},   {0x28c, 0x284, 0x284}, {0x28d, 0x285, 0x285},
+        {0x291, 0x28c, 0x28c}, {0x28d, 0x28d, 0x28d}, {0x28b, 0x283, 0x283},
+        {0x2a3, 0x29b, 0x29b}};
     for (int i = 0; i < 3; i++) {
         const u8 *src = texture(faces[panel][i]);
         copy32(BAND(i), src, 256);
@@ -93,7 +97,7 @@ static __attribute__((noinline)) void gate_art(void) {
             // stripes around the corner. Keep the shadow under each lip.
             for (int k = 0; k < 2; k++) {
                 int drop = 3 * (1 + (x >> 2)) + k * 12 + 3 - h;
-                static const u8 trim[] = {0xc1, 0xc4, 0xce, 0xc2, 0xc3, 0xc3};
+                static const u8 trim[] __attribute__((section(".data.trim"))) = {0xc1, 0xc4, 0xce, 0xc2, 0xc3, 0xc3};
                 ((u8 *)sc->tex)[(121 + k * 2) * 256 + i] =
                     (drop < 6 ? trim[drop < 0 ? 0 : drop] : h < 2 ? 0xc2 : 0xce) ^ recolor;
             }
@@ -106,7 +110,7 @@ static __attribute__((noinline)) void gate_art(void) {
     }
 }
 
-static __attribute__((noinline)) int gate_outside(int x, int y, int m, int a) {
+static inline __attribute__((always_inline)) int gate_outside(int x, int y, int m, int a) {
     if (m == 0x191)
         return PANEL(3);
     if (!(a & 0xc00))
