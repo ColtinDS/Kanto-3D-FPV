@@ -14,8 +14,6 @@ python -m tests.release.check
 
 Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is beside it. Both work offline. The build and the release comparison need no ROMs, saves, emulator or adapter.
 
-FPV is single-player only. The GB-Link tests cover the Mystery Gift transfer. Connecting to another player in-game causes a communication error.
-
 ## Where changes belong
 
 | If you want to change… | Start here |

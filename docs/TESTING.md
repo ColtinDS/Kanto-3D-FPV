@@ -4,8 +4,6 @@
 
 **ColtinDS verified FPV v1.2.4 on all four English cartridge revisions with GB-Link.** These are FireRed 1.0 and 1.1 and LeafGreen 1.0 and 1.1. Only the English releases have been tested and verified.
 
-FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
-
 In earlier flashcart testing, ColtinDS also confirmed **SuperChis** and **ChisFlash 1.1**. The game revisions used in those two sessions were not recorded. Most GBA flashcarts running a supported, unmodified game are expected to work.
 
 ## Statues, service desks and walls
@@ -76,7 +74,7 @@ The placement scans use Unicorn to run the compiled rendering rules on the games
 - **Sender.** The Node test replayed the camera server from the bundled page and compared the installer and transfer bytes with independent builds. All 40 cases passed, covering four accepted identities, malformed data, unsupported games, languages and revisions, allocation failure and a mismatched receipt. Chrome tests used a simulated USB adapter and status events for firmware refusal, connect, waiting, disconnect, progress and all four labels. The 39-item checklist kept separate notes for each game and exported a report marked v1.2.4 at 390 and 1,050 pixels wide.
 - **Startup.** mGBA ran an in-memory test copy with the cartridge's own Mystery Gift interpreter and simulated link replies. The title sequence ran with the camera installed and off. The tests rejected a damaged transfer, insufficient RAM and each of the other three receivers on every game.
 - **Field.** The test party stopped at the Pallet Town water boundary without Surf. Other checks covered leaving a house, a cave, four close-up directions, sprite depth, repeated toggling and held movement. The Start test checked 2,487 active frames per game, including the party, Bag, Trainer Card, Options, save cancellation and closing the menu. A separate check returned from the Pokédex. The 8,490-frame conversation test covered a sign, multi-page dialogue, both healing responses, PC and shop interaction.
-- **Single-player battles and saving.** Each version reached the native battle transition and commands, opened the Bag and party, ran attack animations, used a Potion, won a fight and showed the experience reward. A separate replay caught a Pokémon, saved a two-member party to blank emulated Flash, then loaded it through Continue with and without the camera. Audio checks measured signal activity and timing in the field and battle. The command view held its horizontal positions for 600 frames with and without the camera. No personal saves were used.
+- **Battles and saving.** Each version reached the native battle transition and commands, opened the Bag and party, ran attack animations, used a Potion, won a fight and showed the experience reward. A separate replay caught a Pokémon, saved a two-member party to blank emulated Flash, then loaded it through Continue with and without the camera. Audio checks measured signal activity and timing in the field and battle. The command view held its horizontal positions for 600 frames with and without the camera. No personal saves were used.
 - **Game mechanics.** The CPU test ran the retail shiny check over 65,536 inputs with a fixed Trainer ID and personality high half. Each version accepted 8 inputs, equivalent to 1 in 8,192. The camera leaves this routine to the game. Timing can still change individual encounters and rolls. The route and battle scripts time their inputs to keep the crossing on the field and to let the test party take damage before using a Potion.
 
 ## Original map survey and limitations
@@ -87,7 +85,7 @@ Each game received its own map sweep. [Map samples](results/maps.tsv) retain bot
 
 | Unverified area | Group / map | Why |
 | --- | --- | --- |
-| Union Room | 0 / 4 | Requires multiplayer, which FPV does not support |
+| Union Room | 0 / 4 | Needs a live link session |
 | Champion's room | 1 / 79 | Script took control |
 | Hall of Fame | 1 / 80 | Script took control |
 | Seven Island house, room 2 | 31 / 1 | Script took control |

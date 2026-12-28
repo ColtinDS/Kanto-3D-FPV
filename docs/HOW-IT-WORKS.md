@@ -8,8 +8,6 @@ The original Kanto 3D work by **decrypt** runs in the PokéLDN environment. The 
 
 The cartridge version uses the Mystery Gift connection to deliver a small, temporary program. The release includes the entire GB-Link sender in one HTML file. The computer supplies the program. The cartridge supplies the game, map data, artwork, characters, music and save.
 
-FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
-
 ## From connection to Continue
 
 1. **Identify the game.** The [sender](../sender/camera.js) requests the game's identifying data. The [message parser](../sender/link/mystery-gift.js) checks its size and flags. The sender matches the game code and revision to one of four images. Unsupported identities stop the transfer.

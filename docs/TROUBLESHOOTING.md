@@ -38,8 +38,6 @@ FPV should work on most GBA flashcarts. The two tested models are SuperChis and 
 
 ## Playing
 
-**I get a communication error when I try to trade or battle with another player.** FPV is single-player only, so link rooms are unavailable. To play with someone else, wait for any save to finish, then restart the game without sending FPV again. **R + SELECT** only switches the view.
-
 **I am still looking down at the map.** FPV starts off. Wait until a dialogue box, script, fade or menu finishes, then try the toggle from a normal outdoor position. Release R after toggling. If you reset after receiving the transfer, send it again.
 
 **I landed facing a Pokémon Center door.** Check for **v1.2.4** at the top of the sender. An older copy of the HTML file still sends its original version. Finish any save in progress, restart normally and send FPV from the updated page. The south-facing view applies when you finish a flight with FPV on.
@@ -54,7 +52,7 @@ FPV should work on most GBA flashcarts. The two tested models are SuperChis and 
 
 **A cave entrance looks like solid rock.** Check for **v1.2.4** at the top of the sender and resend FPV if needed. Some entrances stay sealed until you open them in the game. Use **R + SELECT** to compare the same spot from overhead. If a usable opening is missing in first person, include the location, floor, direction and both views in your report.
 
-**The view pauses in a menu or battle.** Full-screen pages and single-player battles use the original display. Returning to Start can briefly show a black background while the field redraws. If the view stays unavailable, try a normal outdoor area. In Rock Tunnel, the darkness effect can prevent FPV until Flash is active.
+**The view pauses in a menu or battle.** Full-screen pages and battles use the original display. Returning to Start can briefly show a black background while the field redraws. If the view stays unavailable, try a normal outdoor area. In Rock Tunnel, the darkness effect can prevent FPV until Flash is active.
 
 **The game looks or behaves unexpectedly.** Stop without saving. Once any save operation has finished, reset to return to the ordinary game. If the problem remains, check the cartridge normally before attempting another transfer.
 
