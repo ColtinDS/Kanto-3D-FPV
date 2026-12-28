@@ -32,7 +32,7 @@ The following results come from separate automated tests using the offline sende
 
 All four games produced **220 matching emulator captures**. In addition to the 136 shown in the table, the tests compared 40 views in and around Saffron Gym, 14 in and around caves, 27 at Gym exits and other landmarks, two on Route 12 and one in a Pokémon Center for the indoor placement scan.
 
-### Rock Tunnel### Rock Tunnel and other caves
+### Rock Tunnel and other caves
 
 - **[Cave checks](../tests/maps/tunnels.py).** All four revisions produced identical images for the same 14 views. Four cover Rock Tunnel with Flash, including both floors and both ladder directions. Five cover entrances from outside, including both ends of Route 10. Five cover exits inside Diglett’s Cave, Three Isle Path, Tanoby Key, Navel Rock and Mt. Ember. The checks also verify that the tile leading to the opening stays at floor level.
 - **Additional visual review for FPV 1.2.2 on LeafGreen 1.1.** The review covered 292 first-person views, including samples from 93 cave and Underground Path maps and 35 exterior approaches. Some approaches lead to ordinary doors or paths. The emulator used temporary game states to check areas that change with story progress.
