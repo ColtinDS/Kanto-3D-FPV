@@ -9,6 +9,7 @@ from elftools.elf.elffile import ELFFile
 
 from .targets import ROOT
 from .sites import pack_sites
+from .surfaces import pack_surfaces
 
 ZIG = Path(ziglang.__file__).parent / ("zig.exe" if os.name == "nt" else "zig")
 
@@ -44,7 +45,7 @@ def compile_one(output, source, name, mode="arm", optimization="-O2"):
         "-I",
         output,
         optimization,
-        *(["-mllvm", "-disable-machine-licm", "-mllvm", "-inline-threshold=0", "-mllvm", "-disable-machine-cse"] if name == "native" else []),
+        *(["-fno-unroll-loops", "-fno-strict-overflow", "-ffunction-sections", "-mllvm", "-disable-machine-licm", "-mllvm", "-inline-threshold=0", "-mllvm", "-disable-machine-cse"] if name == "native" else []),
         "-c",
         source,
         "-o",
@@ -60,6 +61,7 @@ def read_section(path, section):
 
 def compile_engine(output):
     pack_sites(output)
+    pack_surfaces(output)
     objects = [
         compile_one(output, "engine/rays.s", "rays"),
         compile_one(output, "engine/paint.s", "paint"),

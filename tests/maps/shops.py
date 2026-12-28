@@ -2,6 +2,7 @@
 from tests.maps.details import load, run, snapshot, field, pose, verify, capture
 from tests.maps.details import look, rendered, scene, TEXTURES
 from tests.maps.interiors import intact
+from tests.emulator.probe import pos
 
 
 def check(g, n, x, y, direction, label):
@@ -12,7 +13,9 @@ def check(g, n, x, y, direction, label):
 
 def parcel():
     """Complete the mandatory Viridian parcel event before checking the till."""
-    load(5, 3, 3, 7)
+    # The parcel event walks straight north. Starting one column west
+    # of the entrance would leave the camera inside the register.
+    load(5, 3, 4, 7)
     run(300)
     for _ in range(36):
         run(4, "A")
@@ -22,6 +25,9 @@ def parcel():
             break
     run(49, "DOWN")
     run(70)
+    run(14, "LEFT")
+    run(60)
+    assert pos(snapshot()) == (3, 6, 5, 3), pos(snapshot())
     run(4, "R SEL")
     run(100)
     for _ in range(((pose(snapshot())[6] >> 14) - 3) % 4):

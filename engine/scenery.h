@@ -4,16 +4,17 @@
 #define ART(n) ((u8 *)sc->tex + (135 + (n) * 4) * 256)
 #define SKY ((u8 *)sc->tex + 183 * 256)
 // A plant uses palette zero over a different floor in each room.
-static __attribute__((section(".tables.code"), noinline)) void prop(int id, int bottom, int top, int height) {
+static __attribute__((noinline)) void prop(int id, int bottom, int top, int height) {
     const u8 *a = texture(bottom), *b = texture(top);
-    for (int h = 0; h < height; h++) {
-        const u8 *row = (h < 16 ? a : b) + ((15 - h) & 15) * 16;
-        for (int x = 0; x < 16; x++) {
-            int c = row[x];
-            if (id ? (unsigned)(c - 8) < 8 : (c >> 4) != (bottom == 0x2b8 ? 12 : 0))
+    for (int x = 0; x < 16; x++) {
+        u8 *col = ART(id) + 64 * x;
+        for (int h = 0; h < height; h++) {
+            int c = (h < 16 ? a : b)[((15 - h) & 15) * 16 + x];
+            if (id >= 2 ? (unsigned)(c - 8) < 8 : (c >> 4) != (bottom == 0x2b8 ? 12 : 0))
                 c = 0;
-            ART(id)[64 * x + h] = c;
+            col[h] = c;
         }
+        col[63] = height;
     }
 }
 // A room has no sky. Extend the ceiling above the wall rather than
@@ -25,11 +26,11 @@ static __attribute__((noinline)) int ship_room(void) {
 static __attribute__((noinline)) int room(void) {
     return sc->inside && ((u32)sc->layout->tilesets[0] == ROM_gTileset_Building || ship_room());
 }
-static void room_art(void);
+static inline __attribute__((always_inline)) void room_art(void);
 static __attribute__((noinline)) void panorama(void) {
     if (sc->inside) {
         // Exact RGB555 ramps for the two ceiling blends. Keep index 0 free.
-        static const u16 ceiling[][11] = {
+        static const u16 ceiling[][11] __attribute__((section(".data.ceiling"))) = {
             {0x5ef7, 0x6318, 0x6318, 0x6739, 0x6739, 0x6b5a, 0x6b5a, 0x6f7b, 0x6f7b, 0x739c, 0x739c},
             {0x1062, 0x1483, 0x1483, 0x18a4, 0x18a4, 0x18c4, 0x1cc5, 0x1ce5, 0x1ce5, 0x2106, 0x2106}};
         for (int i = 1; i < 12; i++)
@@ -37,23 +38,19 @@ static __attribute__((noinline)) void panorama(void) {
         for (int y = 0; y < 32; y++)
             SKY[y] = (1 + (y >> 2)) * 16;
         if (room()) {
-            // Use the standard two-tile plant as the source for both placements.
-            // Release these samples and rewind so wall textures still occupy
-            // the three pinned slots. Map cells cache their bare floors later.
-            fill32(ART(0), WORLD->layoutId == 25 ? 0x10101010 : 0x20202020, 1024);
-            // Vermilion Gym has no potted plants. Its palette-12 bins
-            // reuse the cutout, so only the rim faces up from the floor.
+            // The League gate has a plain pedestal, Pokemon Tower a fluted
+            // column. Other indoor statues share the common base.
             int bin = WORLD->layoutId == 25;
-            if (bin) {
-                prop(0, 0x2b8, 0x2b8, 16);
-                sc->slot[0x2b8] = 0;
-            } else {
-                prop(0, 0x4f, 0x47, 32);
-                sc->slot[0x4f] = sc->slot[0x47] = 0;
-            }
-            sc->next = 0;
-            for (int face = 0; face < 4; face++)
+            int base = WORLD->layoutId == 222 ? 0x32f : WORLD->layoutId == 167 ? 0x2d7 : 0x248;
+            prop(0, bin ? 0x2b8 : 0x4f, bin ? 0x2b8 : 0x47, bin ? 16 : 32);
+            prop(1, base, 0x240, 32);
+            // Release temporary samples before pinning the wall bands.
+            while (sc->next)
+                sc->slot[sc->id[--sc->next]] = 0;
+            for (int face = 0; face < 4; face++) {
                 SHOT->art[face][1] = ART(0);
+                SHOT->art[face][2] = ART(1);
+            }
             // Reserve one continuous wall, including the ceiling trim. Never
             // fetch the tile above the void to draw the top half of a corner.
             room_art();
@@ -190,8 +187,11 @@ static __attribute__((noinline)) void arch(u8 *p, int height, int rim, int dark)
         }
     }
 }
+// On League maps the mailbox flank, second sign half and ferry
+// siding are unused. They can hold three complete 48-pixel faces.
+static const u8 masonry[] __attribute__((section(".sites_a"))) = {131, 175, 203};
 static __attribute__((noinline)) void scenery(void) {
-    classify();
+    classify(FEATURES, outdoor, ((u32)sc->layout->tilesets[1] - ROM_gTileset_General) >> 3);
     fill32(ART(0), 0, 12 * 1024);
     canopy();
     // Pin the two shadows, then plain ground below overhanging roofs.
@@ -204,7 +204,7 @@ static __attribute__((noinline)) void scenery(void) {
     }
     // One continuous rock face with a short lip. Keep the shifted
     // inner rock in a separate slot for the eight-pixel jump ledges.
-    static const u16 bands[] = {0x35c, 0x351, 0x7c, 0x71};
+    static const u16 bands[] __attribute__((section(".data.bands"))) = {0x35c, 0x351, 0x7c, 0x71};
     int island = (u32)sc->layout->tilesets[1] == ROM_gTileset_SeviiIslands123;
     for (int i = island ? 0 : 2; i < 4; i++)
         copy32(sc->tex[120 + i], texture(bands[i]), 256);
@@ -271,6 +271,12 @@ static __attribute__((noinline)) void scenery(void) {
         while (h && !col[h - 1])
             h--;
         col[63] = h;
+    }
+    if (league()) {
+        static const u8 wall[] __attribute__((section(".data.wall"))) = {0x9c,0x94,0x8c, 0xa0,0x98,0x8d, 0xa1,0x99,0x8e};
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                copy32(sc->tex[masonry[i] + j], texture(0x200 + wall[i * 3 + j]), 256);
     }
     for (int face = 0; face < 4; face++) {
         u8 **p = SHOT->art[face];

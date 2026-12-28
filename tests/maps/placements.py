@@ -20,6 +20,28 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
     # compact range index. Include top-down overlap tiles on walkable rows.
     if (m < 640 and overlay in (0x234, 0x635, 0x254, 0x655)) or (bank == 42 and m == 0x2b0):
         expect("blue table quadrants", 20)
+    # Check all service positions, including intentional openings, tills,
+    # stone counters and the two Trainer Tower sculptures.
+    if behavior == 0x80:
+        profile = 20
+        if (bank, m) in ((1, 0x29d), (29, 0x31c)) or (gate and bank == 30 and m == 0x29c):
+            profile = 15
+        elif bank == 5 and m == 0x29f:
+            profile = 0
+        elif bank == 52 and m in (0x2a9, 0x2aa):
+            profile = 2
+        elif (gate and bank == 30) or (bank == 52 and m in (0x28d, 0x28e, 0x2a1, 0x2a2, 0x2ce, 0x376, 0x377)):
+            profile = 18
+        expect("service positions", profile)
+    # The game does not flag the decorative return pieces as counters.
+    if bank == 2 and m in (0x2b9, 0x2bd, 0x331, 0x338):
+        expect("Center counter ends", 20)
+    if bank == 2 and m in (0x2aa, 0x2ab, 0x2ac, 0x2b2, 0x2b3, 0x2b4, 0x2e7, 0x2ef, 0x365, 0x366, 0x367):
+        expect("Center equipment trim", 31)
+    if (bank, m) in ((5, 0x2ac), (7, 0x293), (9, 0x2d5), (13, 0x29b), (13, 0x2a3),
+                     (29, 0x2e2), (29, 0x2fb), (33, 0x374), (38, 0x2e1), (52, 0x2c1),
+                     (6, 0x348), (6, 0x34b)) or (bank == 30 and not gate and m in (0x294, 0x296, 0x2a4, 0x2a6)):
+        expect("other counter ends", 20)
     if overlay == 0x116d:
         expect("terminal floors", 0)
     if m in (0x4b, 0x4e, 0xc6, 0xc7, 0x126, 0x127, 0x167, 0x16f, 0x173):
@@ -82,10 +104,24 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
         expect("conference table edges", 20)
     if bank == 34 and m in (0x297, 0x29b, 0x29f, 0x2a3, 0x2a4, 0x2a5, 0x2a6, 0x2a7):
         expect("tunnel corners and edges", 60)
+    if (bank == 35 and m == 0x2d7) or (bank == 52 and m in (0x2a9, 0x2aa)):
+        expect("tower statues", 2)
     if bank == 37 and m in (0x2e3, 0x2e4):
         expect("mansion corners", 60)
     if bank == 37 and m in (0x310, 0x311, 0x312, 0x318, 0x319, 0x31a, 0x375, 0x376, 0x377):
         expect("mansion tables", 20)
+    if bank == 2 and m == 0x333:
+        expect("Indigo Plateau passage", 60)
+    if bank == 33 and m in (0x299, 0x29a, 0x2b3, 0x2b4, 0x2e0, 0x2e1, 0x331, 0x332, 0x339, 0x33a, 0x3a0):
+        expect("office floor edges", 0)
+    if bank == 33 and m in (0x33e, 0x33f, 0x346, 0x347):
+        expect("office wall returns", 60)
+    if bank == 6:
+        if m in (0x281, 0x2c8, 0x2cb, 0x2d0, 0x2d3, 0x2d8, 0x2db, 0x300, 0x307, 0x308, 0x30c,
+                 0x30d, 0x30f, 0x320, 0x323, 0x328, 0x32b, 0x330, 0x333):
+            expect("link room walls", 60)
+        if m in (0x2a1, 0x2a2, 0x2ac, 0x2ad, 0x2d9, 0x2da, 0x309, 0x30e, 0x331, 0x332):
+            expect("link room thresholds and corners", 0)
     if bank == 33 and m in (0x316, 0x317, 0x31e, 0x31f, 0x388, 0x389, 0x391):
         expect("papers on desks", 20)
     if bank == 38 and m in (0x292,0x293,0x29a,0x29b,0x2b9,0x2ba,0x2bb,0x2c1,0x2c2,0x2c3):
@@ -155,6 +191,13 @@ def all_surfaces(s):
             gate = 2
         cpu.mem_write(address, struct.pack("<IBBH", layout, g, n, gate))
         cpu.mem_write(address + 424, bytes(1024))  # Reset texture lookup per tileset.
+        # The renderer expands its compact per-room lookup on map entry.
+        # Replay that setup as well as changing the raw map in scratch RAM.
+        cpu.reg_write(UC_ARM_REG_SP, 0x03007e00)
+        cpu.reg_write(UC_ARM_REG_LR, stop | 1)
+        setup = 0x02000000 + sym["gate_art"] - EWRAM
+        cpu.emu_start(setup | 1, stop, count=500000)
+        assert cpu.reg_read(UC_ARM_REG_PC) == stop
         for k, value in enumerate(cells):
             x, y = k % w, k // w
             m, art = value & 1023, overlay(value)[0]
@@ -212,6 +255,8 @@ def all_surfaces(s):
             counts["regular staircases"] += 1
     print("Campaign tiles", dict(counts))
     assert counts["indoor maps"] == 262 and counts["rooms"] == 251
+    assert counts["service positions"] == 730 and counts["Center counter ends"] == 41
+    assert counts["Center equipment trim"] == 228 and counts["other counter ends"] == 47
     assert counts["terminals"] == counts["terminal floors"] == 45
     assert counts["Mart registers"] == 12 and counts["Mart counters and cases"] == 84
     assert counts["aisle positions"] == 166 and counts["department registers"] == 2
@@ -219,6 +264,10 @@ def all_surfaces(s):
     assert counts["ship tables"] == 102 and counts["bulkheads"] == 637
     assert counts["Saffron dividers"] == 48 and counts["Saffron warp pads"] == 30
     assert counts["Viridian dividers"] and counts["Cinnabar dividers"]
+    assert counts["tower statues"] == 4
+    assert counts["Indigo Plateau passage"] == 1
+    assert counts["office wall returns"] == 136 and counts["office floor edges"] == 525
+    assert counts["link room walls"] and counts["link room thresholds and corners"]
     assert counts["lab threshold"] == 3
     assert counts["home PCs"] == 3
     assert counts["rooftop table"] == counts["bed tops"] == counts["lab housing"] == 4

@@ -37,6 +37,8 @@ GAMEPLAY = (
     "maps.landmarks fixture postgame",
     "maps.walls fixture postgame",
     "maps.league fixture postgame",
+    "maps.statues fixture postgame",
+    "maps.boundaries fixture postgame",
     "maps.tunnels fixture lit",
     "maps.tunnels fixture postgame",
     "game.native fixture",

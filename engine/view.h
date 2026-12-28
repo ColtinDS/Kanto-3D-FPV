@@ -17,6 +17,8 @@
 // 183..198 sky, 199..202 height and style lookup, 203..207 siding, 208..213 wall/door bands.
 // Indoors, reuse 116..118 for the TV, 119..126 for steps, 127 for the lower
 // landing, 128..131 for the terminal and 134 for the edge of a table.
+// Indoor props use 135..142. The room classification table uses 143..146.
+// On Route 23 the three wall panels start at 131, 175 and 203.
 #define CACHE_N 116
 static struct Shot *SHOT;
 struct Shot {
@@ -311,7 +313,7 @@ static int cell(int x, int y) {
     int edge = edge_tile(sc->layout, x, y);
     return sc->inside ? edge | 0xc00 : edge;
 }
-static inline int league(void) {
+static __attribute__((noinline)) int league(void) {
     return (u32)sc->layout->tilesets[1] == ROM_gTileset_General + 10 * 24;
 }
 static __attribute__((noinline)) int solid(int a) {
@@ -321,7 +323,7 @@ static __attribute__((noinline)) int solid(int a) {
     // Tile 8 is black space outside an indoor room. It has its own
     // panel and must never become another object's top or bottom band.
     // A League plinth occupies its own cell in front of the column.
-    if (m == 8 || (league() && FEATURES[m] == 5))
+    if (m == 8 || (!sc->inside && FEATURES[m] == 20))
         return 0;
     u32 attr = attributes(m);
     return !(attr & 0x400) && (attr & 255) - 0x10u >= 16 && (attr & 0xfc) != 0x38;
@@ -388,8 +390,6 @@ static __attribute__((noinline)) int describe(int x, int y) {
             return tex(0x20);
         // Primary and secondary tiles can both hold a black cutaway.
         // Only the center of a threshold gets the doorway artwork.
-        if (m == 8)
-            return PANEL(0);
         if ((a & 0xc00) && !behavior(m)) {
             int flight = stairs(x, y);
             if (flight)
@@ -443,7 +443,7 @@ static __attribute__((noinline)) int describe(int x, int y) {
         int feature = FEATURES[m];
         // Profile 12 normally belongs to a sign. Here it takes the
         // plinth cutout, with a water or grass floor as appropriate.
-        if (feature == 5 && league())
+        if (feature == 20)
             return (12 << 8) | tex(m == 0x324 ? 0x12b : 1);
         // Inset the rock face one square so the full opening remains
         // visible from the narrow approach beside the Route 10 fence.
@@ -455,19 +455,21 @@ static __attribute__((noinline)) int describe(int x, int y) {
             return gate_outside(x, y, m, a);
         // Remove only painted leaves over a live floor. Other composites
         // map to rail, foot L/R, canopy L/R, lawn or Pallet's mailbox.
+        // On long runs a roof tile has no reliable foot to its south.
+        // Repeat the post and both gold panels along the wall instead.
+        if (feature >= 16)
+            return (60 << 8) + 1 + masonry[feature == 19 ? wrap(x + y, 3) : feature - 16];
         // Nugget Bridge's overhead rails include grass and a shadow.
         // Use the middle plank for the raised strip along both banks.
         if (feature == 15)
-            return tex((unsigned)(m - 0x2c5) <= 0x2a ? 0x2e5 : m) | (18 << 8);
+            return tex(league() ? 0x2c8 : (unsigned)(m - 0x2c5) <= 0x2a ? 0x2e5 : m) | (18 << 8);
         if (feature == 14)
             return tex(1);
         if (feature == 8)
             return tex(m | BACKGROUND_ONLY);
         if (feature >= 9) {
             static const u8 clean[] = {0xe7, 0x24, 0x25, 0x1e, 0x1f};
-            // Replace the painted head on the League pillar with plain
-            // stone. Its statue is drawn once on the plinth in front.
-            m = m == 0x297 ? 0x29c : clean[feature - 9];
+            m = clean[feature - 9];
         }
         if (feature == 4 && ((a & 0xc00) || m == 0x71))
             return 123 | (30 << 8);

@@ -82,6 +82,12 @@ def all_pots(s):
         gate = at(hdr + 18, "H") in (176, 208, 209, 220, 221, 222, 223, 224)
         cpu.mem_write(address, struct.pack("<IBBH", layout, g, n, gate))
         cpu.mem_write(address + 424, bytes(1024))  # Reset texture lookup per tileset.
+        # Load this room's tile classifications, just as a real map entry does.
+        cpu.reg_write(UC_ARM_REG_SP, 0x03007e00)
+        cpu.reg_write(UC_ARM_REG_LR, stop | 1)
+        setup = 0x02000000 + sym["gate_art"] - EWRAM
+        cpu.emu_start(setup | 1, stop, count=500000)
+        assert cpu.reg_read(UC_ARM_REG_PC) == stop
         for i in pots:
             x, y = i % w, i // w
             assert cells[i] & 0xc00 and y > 0
@@ -89,7 +95,7 @@ def all_pots(s):
             wall = 31 if cells[i - w] & 0xc00 else 0
             if sec == target.ROM_gTileset_Building + 48 and cells[i - w] & 1023 == 0x2D3:
                 wall = 60  # Continuous wall behind the left Center plant.
-            assert query(x, y - 1) >> 8 == wall
+            assert query(x, y - 1) >> 8 == wall, (g, n, x, y, wall)
             if overlay(cells[i])[0] == 0x70:
                 assert overlay(cells[i + w]) == (0x72, 0x73, 0, 0)
                 assert query(x, y + 1) >> 8 == 0

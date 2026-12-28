@@ -31,7 +31,9 @@
     SITE(3, 28, 11, 7, 56, 4, 14, 4),
     SITE(3, 13, 17, 7, 56, 4, 14, 0),
     SITE(3, 20, 19, 5, 70, 4, 13, 0),
-    SITE(3, 28, 21, 7, 79, 5, 6, 0),
+    // The lower half of the window bay is grass. Use the solid return
+    // just east of the Gym entrance for the side and rear walls.
+    SITE(3, 28, 21, 7, 79, 4, 1, 0),
     SITE(3, 12, 28, 4, 90, 0, 10, 0),
     SITE(3, 21, 28, 6, 56, 1, 3, 0),
     SITE(3, 27, 28, 4, 62, 3, 13, 0),

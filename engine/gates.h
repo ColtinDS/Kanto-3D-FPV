@@ -9,6 +9,8 @@ static __attribute__((noinline)) void gate_art(void) {
     // shared lookout, 221 the Route 2 halls, 222 the League, 223 the
     // two-lane Route 16 hall and 224 the remaining east-west halls.
     int hall = id == 176 || (unsigned)(id - 208) < 2 || (unsigned)(id - 220) < 5;
+    if (room())
+        classify(FITTINGS, indoor, hall ? 64 * 3 : ((u32)sc->layout->tilesets[1] - ROM_gTileset_Building) >> 3);
     int tower = (unsigned)(id - 161) < 7;
     sc->gate = tower ? 2 : hall;
     if (id == 118) {
@@ -168,15 +170,7 @@ static __attribute__((noinline)) int gate_room(int m, int a) {
             return PANEL(0);
         return tex(m) | (15 << 8);
     }
-    // Door panel 291 sits between two wall panels (290 and 292).
-    if ((unsigned)(m - 0x290) < 3)
-        return m & 1 ? PANEL(3) : PANEL(0);
-    if (m == 0x2ce || m == 0x2d8 || m == 0x2db)
-        return PANEL(3);
-    if (m == 8 || !m || m == 0x2cd || m == 0x2cf)
-        return PANEL(0);
-    // Glass table quadrants have already been handled by furniture().
-    if ((unsigned)(m - 0x2d0) <= 19 && (a & 0xc00))
+    if (!m)
         return PANEL(0);
     // 3 rows of 6 stair tiles at stride 8. The left pair is the
     // upper landing, the middle pair is walkable, the right pair rises.
@@ -189,12 +183,5 @@ static __attribute__((noinline)) int gate_room(int m, int a) {
             return tex(0x281);
         return 120 | ((61 + (col & 1)) << 8);
     }
-    if (m == 0x28d || (unsigned)(m - 0x2a4) < 3 || m == 0x295 || m == 0x296)
-        return tex(0x2a5) | (18 << 8);
-    if ((unsigned)(m - 0x303) < 3 || (unsigned)(m - 0x30b) < 3)
-        return PANEL(0);
-    if (m == 0x28f || (unsigned)(m - 0x2a0) < 2 || m == 0x297 ||
-        (unsigned)(m - 0x306) < 2 || (unsigned)(m - 0x2b0) < 2)
-        return tex(m) | (31 << 8);
     return tex(m) | ((a & 0xc00) ? (15 << 8) : 0);
 }

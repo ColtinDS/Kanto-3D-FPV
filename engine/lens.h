@@ -109,9 +109,8 @@ static inline void view_init(void) {
     s->eye = 0;
     s->choice = 0;
     s->centerX = s->centerY = -400;
-    fill32(s->slot, 0, sizeof s->slot);
+    fill32(s->id, 0, sizeof s->id + sizeof s->reservedIds + sizeof s->slot);
     fill32(SHOT->usedRows, 0, sizeof SHOT->usedRows);
-    fill32(s->id, 0, sizeof s->id);
     fill32(SHOT->staged, 0, sizeof SHOT->staged);
     copy32(SHOT->code, hot_paint, sizeof SHOT->code);
     panorama();

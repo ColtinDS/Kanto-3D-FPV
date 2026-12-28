@@ -161,6 +161,26 @@ def sweep(s):
         call("buildings")
         for i, a in enumerate(cells):
             m = a & 1023
+            if bank == 10 and (0x2c8 <= m <= 0x2e2 or m == 0x31c):
+                # The top-down arch and its shadows must leave the walking
+                # surface clear, with a low rail on each side of the steps.
+                if m in (0x2e0, 0x31c):
+                    kind, profile = "stair statues", 12
+                elif m in (0x2c8, 0x2c9, 0x2ca, 0x2d1, 0x2d2, 0x2d8, 0x2d9, 0x2da, 0x2e1, 0x2e2):
+                    kind, profile = "stair rails", 18
+                else:
+                    kind, profile = "stair path", 0
+                value = call("describe", i % w, i // w)
+                assert value >> 8 == profile, (kind, g, n, i, hex(m), hex(value))
+                totals[kind] += 1
+            if bank == 10 and a & 0xc00 and (0x28c <= m <= 0x2a1 and m != 0x29f or
+                                                m in (0x2ad, 0x2b0, 0x2b4, 0x2b5, 0x2b8, 0x2bc)):
+                # Check the entire length of the League walls, including
+                # column backs hidden from the normal path.
+                assert (g, n) == (3, 42)
+                value = call("describe", i % w, i // w)
+                assert value in (0x3c84, 0x3cb0, 0x3ccc), (i, hex(m), hex(value))
+                totals["League walls"] += 1
             # When the artist marked the path beyond a warp impassable,
             # the floor still needs to carry on between the two tree rows.
             path = (a & 0xc00) and m in (9, 16, 17, 0xd4, 0xdb, 0xdc, 0xdd, 0xe4, 0x1e6)
@@ -176,6 +196,9 @@ def sweep(s):
     assert not errors, errors
     assert totals["maps"] == 425 and totals["outdoors"] == 77 and totals["tree cells"] == 23723
     assert totals["path edges"] == 207
+    assert totals["League walls"] == 896
+    assert totals["stair rails"] == 16 and totals["stair statues"] == 2
+    assert totals["stair path"] == 27
 
 
 def check():
