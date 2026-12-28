@@ -1,7 +1,5 @@
 # Kanto 3D FPV changelog
 
-FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
-
 ## [1.2.4](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.4)
 
 ### Route 23 and Indigo Plateau
