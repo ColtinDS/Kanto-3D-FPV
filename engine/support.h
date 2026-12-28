@@ -37,13 +37,17 @@ struct VMap {
     s32 w, h;
     u16 *map;
 };
-static __attribute__((noinline)) void copy32(void *d, const void *s, u32 bytes) {
+static inline __attribute__((always_inline)) void copy32(void *d, const void *s, u32 bytes) {
+    if (!(bytes & 31)) {
+        fast_copy(d, s, bytes);
+        return;
+    }
     volatile u32 *o = d;
     const u32 *i = s;
     for (bytes >>= 2; bytes; bytes--)
         *o++ = *i++;
 }
-static __attribute__((noinline)) void fill32(void *d, u32 v, u32 bytes) {
+static __attribute__((always_inline)) void fill32(void *d, u32 v, u32 bytes) {
     volatile u32 *o = d;
     for (bytes >>= 2; bytes; bytes--)
         *o++ = v;

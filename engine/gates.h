@@ -10,14 +10,14 @@ static __attribute__((noinline)) void gate_art(void) {
     // two-lane Route 16 hall and 224 the remaining east-west halls.
     int hall = id == 176 || (unsigned)(id - 208) < 2 || (unsigned)(id - 220) < 5;
     if (room())
-        classify(FITTINGS, indoor, hall ? 64 * 3 : ((u32)sc->layout->tilesets[1] - ROM_gTileset_Building) >> 3);
+        classify(FITTINGS, indoor, hall ? 64 * 3 : sc->secondary - 36);
     int tower = (unsigned)(id - 161) < 7;
     sc->gate = tower ? 2 : hall;
     if (id == 118) {
         sc->gate = 3; // S.S. Anne exterior
         return;
     }
-    if (WORLD->type == 4 && !room() && id != 281) {
+    if (WORLD->type == 4 && !room() && sc->inside) {
         sc->gate = 6;
         static const u16 faces[] __attribute__((section(".data.cave_faces"))) = {0x299, 0x2c4, 0x297, 0x28f};
         fill32(FORMS + 60 * 16, 0x20202020, 16);
@@ -38,7 +38,7 @@ static __attribute__((noinline)) void gate_art(void) {
                 id == 10 ? 5 : ship_room() ? 6 : (unsigned)(id - 173) < 2 ? 7 : 3 + center_room();
     // The outdoor range includes Routes 2-23 and Viridian Forest.
     // Saffron's city layout is 207. Skip the work on unrelated maps.
-    if (!indoors && ((unsigned)(id - 90) > 27 && id != 207))
+    if (!indoors && ((unsigned)(id - 90) > 27 && id != 207 && id != 87 && id != 147))
         return;
     fill32(FORMS + 60 * 16, indoors ? 0x20202020 : 0x30303030, 16);
     // Stack a continuous face bottom first. Windows and metal roof
@@ -76,7 +76,7 @@ static __attribute__((noinline)) void gate_art(void) {
         {0x01, 0x22, 0x22, 0x22}, {0x01, 0x11, 0x11, 0x11},
         {0x00, 0x00, 0x00, 0x00},
     };
-    static const u8 color[][10] __attribute__((section(".sites_a"))) = {
+    static const u8 color[][10] __attribute__((section(".data.door"))) = {
         {0x27, 0x21, 0x25, 0x26, 0x15, 0x15, 0x15, 0x23, 0x24, 0x34},
         {0x12, 0x04, 0xc3, 0x03, 0x09, 0x05, 0x0a, 0x0d, 0x07, 0x06}
     };
@@ -117,15 +117,21 @@ static __attribute__((noinline)) void gate_art(void) {
 }
 
 static inline __attribute__((always_inline)) int gate_outside(int x, int y, int m, int a) {
-    if (m == 0x191)
-        return PANEL(3);
-    if (!(a & 0xc00))
-        return tex(1);
     // The walkable side mat, and the path north of a gate, are one
     // cell in front of the corresponding wall. Keep the approach clear.
     int above = cell(x, y - 1) & 1023;
+    // Keep one opening across the two actual approach columns.
+    if (m == 0x191 || above == 0x179 || above == 0x2dc) {
+        if (x == 21) // Route 12 has a single doorway here.
+            return PANEL(3);
+        // The western Route 2 gate and Safari are offset by one tile.
+        int reverse = (x >> 1) == 6 || above == 0x2dc;
+        return PANEL(3) | 0x8000 | (((x & 1) == reverse) << 14);
+    }
+    if (!(a & 0xc00))
+        return tex(1);
     if ((cell(x - 1, y) & 1023) == 0x140 || (cell(x + 1, y) & 1023) == 0x144 ||
-        above == 0x179 || above == 0x311 || above == 0x2e6 ||
+        above == 0x311 || above == 0x2e6 ||
         above == 0x295 || above == 0x29c)
         return PANEL(3);
     return PANEL(0);
@@ -152,7 +158,7 @@ static __attribute__((noinline)) int gate_room(int m, int a) {
     if (sc->gate == 5) {
         if (m == 0x2c9)
             return PANEL(3);
-        if (m < 0x280 || m == 0x2a5 || (unsigned)(m - 0x2ac) < 4)
+        if (m < 0x280 || m == 0x287 || m == 0x2a5 || (unsigned)(m - 0x2ac) < 4)
             return tex(0x12b);
         if ((unsigned)(m - 0x28c) < 4 || (unsigned)(m - 0x294) < 4 || m == 0x29d)
             return tex(0x28d) | (18 << 8);

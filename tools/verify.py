@@ -28,6 +28,7 @@ GAMEPLAY = (
     "field.arrival fixture fly",
     "maps.details fixture",
     "maps.exteriors fixture",
+    "maps.ferry fixture",
     "maps.plants fixture",
     "maps.interiors fixture postgame",
     "field.landings fixture postgame",

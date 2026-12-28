@@ -1,5 +1,43 @@
 # Kanto 3D FPV changelog
 
+## [1.4.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.0)
+
+### Vermilion City and the S.S. Anne
+
+- **Vermilion ferry pier.** Fixed the white column that rose through the tent behind the sailor. The striped canopy now spans a flat walkway, and both posts stay visible up close. The same fix covers the eastern pier and the S.S. Anne side of the boarding area.
+- **S.S. Anne cabins.** Lowered the beds on 1F and 2F so the pillows and blankets no longer stand upright against the wall.
+- **S.S. Anne kitchen.** Brought the plates and fittings on the south counter down to counter height.
+
+### Openings, exits and stairs
+
+- **Pokémon Mansion 3F.** You can see both drops before you jump. The three tiles on the left lead to 1F and the two on the right lead to 2F. Also lowered the loose rubble beside the desk in the northeast room.
+- **Safari Zone Center.** Cleared the roof tiles that made the south exit look like a solid wall.
+- **Power Plant.** Fixed the black bars at the west exit near Zapdos and the patch of black and repeated red mat above the south entrance.
+- **Saffron City and Route 2 gates.** The entrances on Routes 5 and 6 now show one wide opening into Saffron City. The same fix removes the extra center post from the double doorways on Route 2.
+- **Indigo Plateau and Route 23.** Removed the black blocks above the cliffs when looking back down the steps toward Route 23.
+
+### Museum displays, fountains and coastal approaches
+
+- **Pewter Museum.** Fixed the shuttle’s doubled tail and the repeated ends of display cases when viewed from the side. The fossil trays sit flat, and the cases on both floors have solid sides.
+- **Silph Co. 1F.** Each lobby fountain now has one spout, even when you stand between the pools.
+- **Route 21 South and Cinnabar Island.** The Gym and Pokémon Mansion keep their shape as you approach over water and cross onto the island.
+- **Water Labyrinth and Five Island.** Restored the shoreline beneath the Pokémon Center and fixed the upright strip of cliff beside it when looking south from the water.
+
+### Sevii Islands
+
+- **All nine island harbors.** The water now reaches the horizon behind the ferry. This fixes the black gap at the seven main islands, Birth Island and Navel Rock.
+- **Cliff edges.** Fixed corners that rose into isolated pillars at Treasure Beach, Birth Island, Memorial Pillar and the western shore of Five Island. Also corrected the cliff along Bond Bridge’s eastern beach.
+- **Kindle Road and Mt. Ember.** Lowered the strip of sand behind the stairs, separated the rocks offshore and fixed the seam where loose rocks meet the summit ledge.
+- **Memorial Pillar.** The monument stays in one piece from either side. The stones behind it no longer create two extra copies.
+
+### Memory and testing
+
+The renderer now stores 100 of its 191 building positions in two bytes each. That saves 100 bytes compared with storing all 191 in three bytes each. The ferry canopy uses the game’s own artwork and borrows space normally used for grass and flowers. Both drawing buffers stay the same size.
+
+The compressed program is **21,632 bytes** on all four English revisions, 144 to 152 bytes larger than in 1.3.0. The offline cartridge checklist now includes 50 checks. The new pier tests check all three boarding lanes in both views, including the return trip.
+
+[Release notes](docs/releases/v1.4.0.md) · [Compare with 1.3.0](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.3.0...v1.4.0)
+
 ## [1.3.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.3.0)
 
 ### Escalators, stairs and doorways

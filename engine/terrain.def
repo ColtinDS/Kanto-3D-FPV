@@ -1,7 +1,7 @@
 // Bank number followed by hexadecimal tile ranges and their surface types.
 // Bank 0 is shared. Only the active secondary bank is applied over it.
 0:
-    0a9=7
+    0a9=7 089=4 091=4 0d9=8
 // Collision also marks the far side of exits through the trees.
 // These are ordinary ground tiles, even on the unreachable side.
     009=8 010-011=8 0d4=8
@@ -62,6 +62,9 @@
     299-29c=8 29d=8
     291-294=4 295-296=4
     288-289=1 2c3-2c5=1
+    // Vermilion pier. Project just the middle row and keep the deck flat.
+    2cc-2ce=23 2d4-2d6=22 2dc-2de=23 2eb-2ed=23
+    2ff=23 306-307=23 30b-30d=23
 7:
 // The red uprights share a tile with the grass beside Cycling Road.
     323=15 325=15 32b=15
@@ -70,6 +73,7 @@
     32f=1
 8:
 // Fuchsia enclosure caps, rails and posts.
+    2bc-2be=6
     338-339=15 28f=15 293-296=15 29b-29c=15
     29f=1 2f4=1 // Safari Zone shrubs
     310-312=14 2ed-2ee=8
@@ -110,7 +114,8 @@
     28b=6 28d=6 2a6-2a7=2
 61:
     346=7
-    396=4 // Bond Bridge east beach
+    344=1 357=1 350=5 352=5 358=5 35a=5
+    395-396=4 // Bond Bridge east beach
 // Two tree pairs flank the walkable forest opening.
     330=11 331-332=14 333=10
     338=13 339-33a=14 33b=12
@@ -121,10 +126,12 @@
     359=5 35b-35e=5 35f=5 361-362=5 36b-36c=5
     370-372=5 363-366=3 367-36a=3 36f=3
 62:
+    2c8-2c9=21 2d0-2d1=21
     2c4-2c5=8 2fb-2fc=14
     281-284=1 285=1 290=1 298=1 2a4-2a6=1
-    2f0-2f2=1 30a=1 305-306=4
+    2f0-2f2=1 30a=1 305-307=4 309=4
 63:
+    31d=4 31f=4
     358=7
 // The two stone posts and the sealed door at Dotted Hole
 // sit in front of the cliff. Never stack the cliff on them.

@@ -233,6 +233,11 @@
     SITE(65, 43, 11, 3, 61, 0, 12, 0),
     SITE(65, 11, 15, 3, 61, 0, 12, 0),
     // Safari Zone
+    // Complete front rows within the seven-tile south connection.
+    SITE(40, 5, 53, 7, 64, 1, 8, 0),
+    SITE(40, 17, 54, 6, 79, 4, 6, 0),
+    SITE(55, 59, 26, 5, 56, 2, 14, 0),
+    SITE(55, 64, 26, 5, 70, 4, 13, 0),
     SITE(143, 28, 25, 5, 56, 3, 0, 0),
     // Safari Zone
     SITE(144, 39, 14, 5, 56, 3, 0, 0),

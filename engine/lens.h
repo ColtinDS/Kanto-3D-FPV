@@ -105,8 +105,15 @@ static inline void view_init(void) {
     s->layout = WORLD->layout;
     s->where = *MAPID;
     // The S.S. Anne approach is a separate map with the outdoor harbor tileset.
-    s->inside = WORLD->type >= 4 &&
-                WORLD->layoutId != 118 && WORLD->layoutId != 123 && WORLD->layoutId != 315;
+    // The summit is open air even though its map type is cave.
+    int outside = WORLD->type <= 3 || WORLD->layoutId == 118 || WORLD->layoutId == 281;
+    s->inside = !outside && WORLD->layoutId != 123 && WORLD->layoutId != 315;
+    // Tileset descriptors have a 24-byte stride. Cache the compact
+    // eight-byte tags once, before any textures are expanded.
+    int tag = ((u32)s->layout->tilesets[1] - ROM_gTileset_General) >> 3;
+    s->secondary = tag;
+    s->room = s->inside && ((u32)s->layout->tilesets[0] == ROM_gTileset_Building || tag == 96);
+    s->grove = tag == 102 || tag == 174 ? 1 : tag == 24 && (s->where & 255) == 1 ? 2 : 0;
     s->col = s->next = 0;
     SHOT->rayKey = 0;
     s->angle = look;
@@ -119,7 +126,7 @@ static inline void view_init(void) {
     fill32(SHOT->staged, 0, sizeof SHOT->staged);
     copy32(SHOT->code, hot_paint, sizeof SHOT->code);
     panorama();
-    if (WORLD->type <= 3 || WORLD->layoutId == 118)
+    if (outside)
         scenery();
     buildings();
     gate_art();
@@ -312,18 +319,19 @@ static void prepare_view(void) {
  * Consult the game's current tile usage after every field VBlank. No game
  * slots are reserved. Only touch free tile runs, never the source sprites. */
 static void closeups(void) {
+    struct Shot *cam = SHOT;
     int freeEnd = 1024;
     int kept = 0;
     for (int i = 0; i < 16; i++) {
-        const u16 *o = SHOT->oam + 4 * i;
+        const u16 *o = cam->oam + 4 * i;
         if ((o[0] & 0x300) != 0x300)
             break;
         int j = (o[1] >> 9) & 31;
-        if (SHOT->oam[j * 16 + 15] >= 128) {
-            SHOT->staged[i] = 0;
+        if (cam->oam[j * 16 + 15] >= 128) {
+            cam->staged[i] = 0;
             continue;
         }
-        int w = SHOT->wide[j], h = SHOT->tall[j];
+        int w = cam->wide[j], h = cam->tall[j];
         if (w < 8 || h < 8 || w > 32 || h > 32)
             continue;
         volatile u16 *dst = OAM + 4 * i;
@@ -343,17 +351,17 @@ static void closeups(void) {
         u32 key = slot | (start << 10) | (j << 20) | ((u32)(w >> 3) << 24) | ((u32)(h >> 3) << 27);
         // The native VBlank can finish late. Keep a matching preview for
         // that frame only if the exact same slot is still free.
-        if (!slot || (late && SHOT->staged[i] != key) || start + w * h / 16 > 1024) {
-            SHOT->staged[i] = 0;
-            int x = (s16)SHOT->oam[16 * j + 3];
+        if (!slot || (late && cam->staged[i] != key) || start + w * h / 16 > 1024) {
+            cam->staged[i] = 0;
+            int x = (s16)cam->oam[16 * j + 3];
             OAM[16 * j + 3] = x < 0 ? -128 : 128;
             OAM[16 * j + 15] = 128;
-            dst[0] = (o[0] & 0xff00) | ((SHOT->fallback[j] - 2 * h) & 255);
+            dst[0] = (o[0] & 0xff00) | ((cam->fallback[j] - 2 * h) & 255);
             continue;
         }
         kept = i + 1;
         if (!late) {
-            SHOT->staged[i] = key;
+            cam->staged[i] = key;
             u32 dest = 0x06010000 + 32 * slot;
             volatile u32 clear = 0;
             IO32(0xd4) = (u32)&clear;
@@ -361,7 +369,7 @@ static void closeups(void) {
             IO32(0xdc) = 0x85000200;
             dest += (4 - h / 8) * 256 + (4 - w / 8) * 32;
             for (int r = 0; r < h / 4; r++) {
-                IO32(0xd4) = SHOT->face[j] + r * w * 8;
+                IO32(0xd4) = cam->face[j] + r * w * 8;
                 IO32(0xd8) = dest + 256 * r;
                 IO32(0xdc) = 0x84000000 | (2 * w);
             }
@@ -371,7 +379,7 @@ static void closeups(void) {
         dst[2] = (o[2] & 0xfc00) | slot;
     }
     for (int i = kept; i < 16; i++)
-        SHOT->staged[i] = 0;
+        cam->staged[i] = 0;
 }
 /* BG0 tiles 0x38..0x163 share VRAM with the projected field. Message text,
  * frames and route names lie outside that interval. For a script choice
@@ -436,6 +444,7 @@ static __attribute__((noinline)) int choices(int stage) {
     return 1;
 }
 static inline __attribute__((always_inline)) void display_view(void) {
+    struct Shot *cam = SHOT;
     // prepare_view has already synchronized connected layouts.
     if (!field() || !wanted || (REG_DMA0CNT_H & 0x8000)) {
         exit_view();
@@ -456,24 +465,24 @@ static inline __attribute__((always_inline)) void display_view(void) {
     // the origin itself each frame. Set the scale before any bulk uploads.
     IO32(0x20) = 0x00800000;
     IO32(0x24) = (complete ? sc->step : sc->shown) == 80 ? 85 : 128;
-    if (REG_VCOUNT >= 160 && REG_VCOUNT < 226)
+    if ((unsigned)REG_VCOUNT - 160u < 66u)
         IO32(0x28) = IO32(0x2c) = 0;
     IO(0x50) = 0;
     REG_BG2CNT = 0x1b8b;
     REG_DISPCNT = 0x1541; // Mode 1: native BG0 text, affine BG2 scene, projected OBJ
     for (int i = 1; i < 12; i++)
-        BG_PAL[i * 16] = SHOT->sky[i];
-    // Commit small foreground tiles before the large map upload consumes
-    // the remaining portion of VBlank. This keeps their scale stable in motion.
-    fast_copy((void *)OAM, SHOT->oam, 1024);
-    closeups();
+        BG_PAL[i * 16] = cam->sky[i];
+    // Repair tiles shared with Start before the first visible scanline.
+    // Keep the small OBJ updates ahead of the bulk scene upload too.
     if ((LOCKED || sc->choice) && !choices(0)) {
         waitForUnlock = 1;
         exit_view();
         return;
     }
+    fast_copy((void *)OAM, cam->oam, 1024);
+    closeups();
     if (complete) {
-        IO32(0xd4) = (u32)SHOT->pixels;
+        IO32(0xd4) = (u32)cam->pixels;
         IO32(0xd8) = GROUND_TILES;
         IO32(0xdc) = 0x84000000 | (sc->step * 20);
         sc->shown = sc->step;

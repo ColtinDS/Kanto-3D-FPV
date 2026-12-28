@@ -14,7 +14,7 @@ static __attribute__((noinline)) void prop(int id, int bottom, int top, int heig
         u8 *col = ART(id) + 64 * x;
         // Fit a 21px bicycle onto one square, including the five
         // pixels of wheel and handlebar painted on the next floor tile.
-        int u = (id == 3 || id == 4) ? ((21 * x + 8) >> 4) - 5 : x;
+        int u = sc->inside && (id == 3 || id == 4) ? ((21 * x + 8) >> 4) - 5 : x;
         const u8 *front = u < 0 ? b : a;
         for (int h = 0; h < height; h++) {
             int c = (h < 16 ? front : b)[((15 - h) & 15) * 16 + (u & 15)];
@@ -28,19 +28,15 @@ static __attribute__((noinline)) void prop(int id, int bottom, int top, int heig
 }
 // A room has no sky. Extend the ceiling above the wall rather than
 // projecting the pitch-black off-map tile all the way to the horizon.
-static __attribute__((noinline)) int ship_room(void) {
-    return (u32)sc->layout->tilesets[1] == ROM_gTileset_Building + 20 * 24 &&
-           WORLD->layoutId != 123; // Open deck
-}
-static __attribute__((noinline)) int room(void) {
-    return sc->inside && ((u32)sc->layout->tilesets[0] == ROM_gTileset_Building || ship_room());
-}
+#define ship_room() (sc->secondary == 96 && sc->inside)
+#define room() (sc->room)
 static inline __attribute__((always_inline)) void room_art(void);
 static __attribute__((noinline)) void panorama(void) {
+    struct Camera3 *cam = sc;
     // Use the normal depth cutoff everywhere except rooms where solid,
     // low props would otherwise show items or trainers through their faces.
-    sc->occluderHeight = 30;
-    if (sc->inside) {
+    cam->occluderHeight = 30;
+    if (cam->inside) {
         // Exact RGB555 ramps for the two ceiling blends. Keep index 0 free.
         static const u16 ceiling[][11] __attribute__((section(".data.ceiling"))) = {
             {0x5ef7, 0x6318, 0x6318, 0x6739, 0x6739, 0x6b5a, 0x6b5a, 0x6f7b, 0x6f7b, 0x739c, 0x739c},
@@ -85,12 +81,12 @@ static __attribute__((noinline)) void panorama(void) {
                 stop = 6;
             }
             if (k == 3 || k == 5)
-                sc->occluderHeight = 16;
+                cam->occluderHeight = 16;
             for (; k < stop; k++)
                 prop(props[k].slot, props[k].base, props[k].cap, props[k].height);
             // Release temporary samples before pinning the wall bands.
-            while (sc->next)
-                sc->slot[sc->id[--sc->next]] = 0;
+            while (cam->next)
+                cam->slot[cam->id[--cam->next]] = 0;
             for (int face = 0; face < 4; face++) {
                 SHOT->art[face][1] = ART(0);
                 SHOT->art[face][2] = ART(1);
@@ -127,8 +123,8 @@ static __attribute__((noinline)) void panorama(void) {
         }
     }
 }
-static __attribute__((noinline)) void canopy(void) {
-    static const u8 pieces[] __attribute__((section(".data.pieces"))) = {0x26, 0x27, 0x1e, 0x1f, 0xe, 0xf};
+static inline __attribute__((always_inline)) void canopy(void) {
+    static const u8 pieces[] __attribute__((section(".sites_b"))) = {0x26, 0x27, 0x1e, 0x1f, 0xe, 0xf};
     for (int i = 0; i < 6; i++)
         tex(pieces[i]);
     // Two aligned halves for a tree. Eliminate overhead lawn in the
@@ -164,12 +160,7 @@ static void tuft(void) {
         }
     }
 }
-static __attribute__((noinline)) int grove(void) {
-    u32 t = (u32)sc->layout->tilesets[1];
-    if (t == ROM_gTileset_ViridianForest || t == ROM_gTileset_BerryForest)
-        return 1;
-    return t == ROM_gTileset_FuchsiaCity && (sc->where & 255) == 1 ? 2 : 0;
-}
+#define grove() (sc->grove)
 // Forest and Safari trees have a wider base and different palettes.
 // The two rows of map cells use three independent columns of artwork.
 static inline int wide_kind(int m, int type) {
@@ -194,15 +185,15 @@ static inline int wide_kind(int m, int type) {
     return (unsigned)(m - 0x2f5) < sizeof safari ? safari[m - 0x2f5] : 0;
 }
 static void broad_canopy(int safari) {
-    static const u16 forest[][3] __attribute__((section(".data.forest"))) = {
-        {0x2a3, 0x2a4, 0x2a5}, {0x2a0, 0x2a1, 0x2a2}, {0x288, 0x299, 0x28a}};
-    static const u16 zone[][3] = {
-        {0x30d, 0x30e, 0x30f}, {0x305, 0x306, 0x307}, {0x318, 0x319, 0x31a}, {0x308, 0x309, 0x30a}};
-    int yellow = (u32)sc->layout->tilesets[1] == ROM_gTileset_BerryForest;
+    static const u8 forest[][3] __attribute__((section(".data.forest"))) = {
+        {0xa3, 0xa4, 0xa5}, {0xa0, 0xa1, 0xa2}, {0x88, 0x99, 0x8a}};
+    static const u8 zone[][3] __attribute__((section(".data.zone"))) = {
+        {0x0d, 0x0e, 0x0f}, {0x05, 0x06, 0x07}, {0x18, 0x19, 0x1a}, {0x08, 0x09, 0x0a}};
+    int yellow = sc->secondary == 174;
     fill32(ART(8), 0, 3 * 1024);
     for (int band = 0; band < (safari ? 4 : 3); band++)
         for (int j = 0; j < 3; j++) {
-            const u8 *src = texture(safari ? zone[band][j] : forest[band][j]);
+            const u8 *src = texture(safari ? 0x300 + zone[band][j] : 0x200 + forest[band][j]);
             for (int y = 0; y < 16; y++)
                 for (int x = 0; x < 16; x++) {
                     int h = band * 16 + 15 - y - 4;
@@ -235,9 +226,9 @@ static __attribute__((noinline)) void arch(u8 *p, int height, int rim, int dark)
 }
 // On League maps the mailbox flank, second sign half and ferry
 // siding are unused. They can hold three complete 48-pixel faces.
-static const u8 masonry[] __attribute__((section(".data.masonry"))) = {131, 175, 203};
+static const u8 masonry[] __attribute__((section(".sites_b"))) = {131, 175, 203};
 static __attribute__((noinline)) void scenery(void) {
-    classify(FEATURES, outdoor, ((u32)sc->layout->tilesets[1] - ROM_gTileset_General) >> 3);
+    classify(FEATURES, outdoor, sc->secondary);
     fill32(ART(0), 0, 12 * 1024);
     canopy();
     // Pin the two shadows, then plain ground below overhanging roofs.
@@ -250,8 +241,8 @@ static __attribute__((noinline)) void scenery(void) {
     }
     // One continuous rock face with a short lip. Keep the shifted
     // inner rock in a separate slot for the eight-pixel jump ledges.
-    static const u16 bands[] __attribute__((section(".data.bands"))) = {0x35c, 0x351, 0x7c, 0x71};
-    int island = (u32)sc->layout->tilesets[1] == ROM_gTileset_SeviiIslands123;
+    static const u16 bands[] __attribute__((section(".sites_a"))) = {0x35c, 0x351, 0x7c, 0x71};
+    int island = sc->secondary == 183;
     for (int i = island ? 0 : 2; i < 4; i++)
         copy32(sc->tex[120 + i], texture(bands[i]), 256);
     // Kindle Road and Three Island use the Kanto stone even though
@@ -277,7 +268,7 @@ static __attribute__((noinline)) void scenery(void) {
         int m = i == 5 ? 0xe7 : i - 4;
         prop(i, m, m, 16);
     }
-    if (sc->layout->tilesets[1] == (const struct Tileset *)ROM_gTileset_PalletTown)
+    if (sc->secondary == 3)
         prop(8, 0x2ad, 0x2a5, 22);
     else if (!grove())
         prop(8, 5, 5, 16);
@@ -288,6 +279,16 @@ static __attribute__((noinline)) void scenery(void) {
     else
         prop(9, 0x168, 0x160, 23);
     prop(10, 0x169, 0x161, 23);
+    // Both Vermilion docks have no tall grass or flowers. Use those
+    // slots for the three transparent awning panels, including the legs.
+    int dock = sc->where == 0x503 || sc->where == 0x401;
+    if (dock) {
+        // The outermost padded row can include Route 6 grass.
+        // Use its grass texture without the repurposed prop slots.
+        FEATURES[13] = FEATURES[0x1c1] = 21;
+        for (int j = 0; j < 3; j++)
+            prop(2 + j, (0x2dc | FOREGROUND_ONLY) + j, (0x2d4 | FOREGROUND_ONLY) + j, 32);
+    }
     // A narrow upright for the end of a fence, sampled from its real posts.
     for (int x = 5; x < 11; x++)
         for (int y = 0; y < 19; y++)

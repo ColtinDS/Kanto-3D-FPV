@@ -33,6 +33,10 @@
 // Warden's house
 5:
     2ef-2f1=DESK
+    // Shuttle and glass museum cases. Use a single front and a plain
+    // casing on the ends, with the fossil trays horizontal.
+    290-292=CASE 298-29a=HOUSING
+    28b-28e=DESK 2d0-2d3=CASE 2e0-2e3=HOUSING
     297=TRIM 2ac=DESK // Pewter Museum checkout
 // Bicycle Shop
 7:
@@ -90,11 +94,16 @@
     2b8=SLOT_LEFT 2b9=SLOT_RIGHT 2c0=SLOT_LEFT 2c1=SLOT_RIGHT
 // Power Plant. Treat each drum as a separate capped prop.
 31:
+    2bd=WALL 2c5=DOOR 2cd=WALL 2bf=WALL
+    2c9=WALL 2ca=DOOR 2cb=WALL
     2b5-2b6=BOULDER 2e2=BOULDER
     2d0-2d1=BARE 2e0=WALL 2d8-2d9=DRUM
     283-287=WALL 293=WALL 297-298=WALL 2a9-2ae=WALL
 // S.S. Anne
 20:
+    // The two cabin layouts use the same bed against different floors.
+    309=DESK 311=DESK 329=DESK 331=DESK
+    2bf=DESK 2ea-2eb=DESK 2f2=DESK
     356=WALL 35e=DOOR 366=WALL
     286-288=WALL 28e-28f=WALL 2b6=WALL
     2be=WALL 2ca=WALL 2cb=DOOR
@@ -140,6 +149,7 @@
     302=WALL 308-309=POT 313-316=DESK
     317=DESK 31b-31e=DESK 31f=DESK
     323-326=DESK 327=DESK 32e-32f=DESK
+    3de=BARE 3df=TRIM
     364=TRIM 374=DESK // Silph reception return
     34d-34e=BARE 34f=WALL 355-356=POT
     36d-36f=DESK 388-389=DESK 391=DESK
@@ -157,6 +167,7 @@
     2f1=DESK
 // Mansion
 37:
+    2cb-2cc=SEAT
     2e3-2e4=WALL 2f0-2f1=SEAT 310-312=DESK
     318-31a=DESK 35a-35b=SEAT 375-377=DESK
 // Cafe

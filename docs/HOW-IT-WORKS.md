@@ -65,15 +65,18 @@ FPV uses the 16 KiB normally set aside for Help as its main workspace. In 1.2.0 
 
 ### Sharing building shapes
 
-The [building table](../engine/buildings.h) lists **187 placements across 41 layouts**. Many have the same width, height, wall sample and rear door position. During compilation, [the packing script](../tools/sites.py) groups buildings by area and stores each distinct shape once. Each building needs only its two coordinates and a reference to its shape.
+The [building table](../engine/buildings.h) lists **191 placements across 43 layouts**. Many buildings share the same width, height, wall sample and rear door position. The [packing script](../tools/sites.py) stores each distinct shape once.
+
+For 100 placements, both coordinates fit in six bits and the building uses one of the 12 most common eligible shapes. The remaining four bits in those two bytes identify the shape. The other 91 placements use a third byte for the shape so larger coordinates and less common buildings still fit. The build checks every decoded record against the source.
 
 | Data | Count | Bytes each | Total |
 | --- | ---: | ---: | ---: |
-| Area and building count | 41 | 2 | 82 B |
+| Area and length in bytes | 43 | 2 | 86 B |
 | Shared shapes | 66 | 3 | 198 B |
-| Building positions and shape references | 187 | 3 | 561 B |
+| Compact building positions | 100 | 2 | 200 B |
+| Extended building positions | 91 | 3 | 273 B |
 
-That comes to **841 bytes**. Two additional shapes and two positions use 12 bytes more than in 1.2.4. These records give two houses in Cerulean City a fixed roofline, so the fence beside the eastern house cannot become part of the wall. When a map loads, FPV prepares up to 24 building records for the current view.
+The table uses **757 bytes**, down from 841 in 1.3.0. Four new positions and two more area headers cost 16 bytes. Packing the 100 common positions saves 100 bytes, leaving a net saving of **84 bytes**. The added records keep the buildings in view when approaching Cinnabar Island from Route 21 South and Five Island from Water Labyrinth. FPV prepares up to 24 building records for the current view.
 
 ### Reusing space as you play
 
@@ -89,22 +92,24 @@ The [surface packer](../tools/surfaces.py) reads the indoor and outdoor rules at
 
 Indoors, the 1,024 tile entries fit in the space normally used for an outdoor tree. This leaves the scene and frame buffers at their existing sizes. The space available after the program loads is separate from the size of the compressed transfer.
 
-Version 1.3.0 removes 43 bytes of unused room rules. The [compiler settings](../tools/compile_target.py) let nearby global variables share an address calculation and let the compiler reorder nested loops where that saves space. The renderer also reuses outdoor scenery slots for indoor objects. These savings help pay for the new artwork rules and the landing direction fix.
+On the two Vermilion dock maps, the renderer borrows three grass and flower slots for the ferry tent. It draws the roof and posts from the game’s own tiles and leaves the paving flat. The outer edge of the connected Route 6 map keeps its ground texture so the borrowed slots cannot draw tent panels in the grass.
 
-### Memory use in 1.3.0
+The [copy routine](../engine/support.h) uses the GBA’s built-in fast copy for whole 32-byte blocks. Other sizes still use the word loop. This shortens the program while keeping the same buffer sizes.
+
+### Memory use in 1.4.0
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
-| Help memory, including 20 bytes of session state | 16,384 B | 16,376 B | 8 B |
+| Help memory, including 20 bytes of session state | 16,384 B | 16,384 B | 0 B |
 | Area headers, shared shapes and other data | 444 B | 444 B | 0 B |
-| Building positions and other scenery data | 748 B | 746 B | 2 B |
+| Building positions and other scenery data | 748 B | 747 B | 1 B |
 | Read-only data and routines | 2,196 B | 2,188 B | 8 B |
-| Fast drawing loop | 1,656 B | 1,656 B | 0 B |
+| Fast drawing loop | 1,656 B | 1,652 B | 4 B |
 | One-time setup, cleared before play | 384 B | 344 B | 40 B |
 
 The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another. The table includes all the data in each region, including the scenery that now uses the space saved on building records.
 
-The [packaging script](../tools/pack.py) compresses each program for transfer. Compared with 1.2.4, the [packed images](TESTING.md#offline-tests-for-fpv-130) are 72 to 76 bytes larger. The main program and session state still occupy 16,376 bytes after unpacking.
+The five regions used during play have **13 bytes free** between them. The 40 spare setup bytes are temporary. The [packaging script](../tools/pack.py) compresses each program for transfer. All four [packed images](TESTING.md#offline-tests-for-fpv-140) are 21,632 bytes, an increase of 144 to 152 bytes over 1.3.0.
 
 ## Four revisions, one download
 

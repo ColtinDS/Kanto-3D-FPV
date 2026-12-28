@@ -6,9 +6,10 @@ No ROM, save or adapter is used by the distributed sender for these tests.
 import struct
 
 import target
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB
+from unicorn import Uc, UC_ARCH_ARM, UC_HOOK_INTR, UC_MODE_THUMB
 from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP
 
+from tests.emulator.map_bios import bios
 from tests.emulator.maps import at, data, maps
 from tests.emulator.probe import EWRAM, IWRAM, scene, sym
 from tests.maps.details import TEXTURES, look, rendered
@@ -32,6 +33,7 @@ def all_pots(s):
     # Keep real engine code, cache and drawing routine from the live room.
     # A scratch grid stands in for the game's seven-cell map border.
     cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+    cpu.hook_add(UC_HOOK_INTR, bios)
     scratch = 0x01000000
     for base, offset, size in [(0x02000000, EWRAM, 0x40000), (0x03000000, IWRAM, 0x8000),
                                (0x06000000, 0x1000, 0x18000)]:
@@ -81,6 +83,7 @@ def all_pots(s):
         cpu.mem_write(target.RAM_gMapHeader, bytes(data[hdr & 0xffffff:(hdr & 0xffffff) + 28]))
         gate = at(hdr + 18, "H") in (176, 208, 209, 220, 221, 222, 223, 224)
         cpu.mem_write(address, struct.pack("<IBBH", layout, g, n, gate))
+        cpu.mem_write(address + 8, bytes([1, (sec - target.ROM_gTileset_General) >> 3, 1, 0]))
         cpu.mem_write(address + 424, bytes(1024))  # Reset texture lookup per tileset.
         # Load this room's tile classifications, just as a real map entry does.
         cpu.reg_write(UC_ARM_REG_SP, 0x03007e00)

@@ -286,9 +286,10 @@ ray:
     blt .floor
     cmp r3,#0x5000
     bhs 3f
-    ldr r0,[r12,#88]
-    ldr r0,[r0,#28]
-    cmp r0,r10
+    @ Only unflagged profile 7 is short grass. Awning panels have
+    @ bit 15 set and use the same low six profile bits at any distance.
+    mov r0,r0,lsr #8
+    cmp r0,#7
     beq .floor
 3:
     cmp r3,r6
@@ -401,6 +402,11 @@ ray:
     bhs .normal_face
 .bands:
     and r8,r0,#255
+    @ For a paired gate the foot bits select one half of the reveal.
+    tst r0,#0x8000
+    movne r0,r0,lsr #1
+    tstne r0,#0x2000
+    orrne r0,r0,#0x80000
     add r8,r8,#0x50000
     @ Profiles 61/62 use their skirt on north/south faces and the
     @ same repeating risers on the approach. 60 always adds zero.
@@ -489,7 +495,9 @@ ray:
     b .face_setup
 .nonfront:
     cmp r2,#0x1b00
+    cmpne r2,#0x1d00
     moveq r9,#20
+    moveq r8,#12
     beq .face_setup
     @ Tower sides and rear share the solid window bay west of the
     @ entrance. Restore the ray's original x and y at .wall_end.
@@ -501,11 +509,7 @@ ray:
     addeq r8,r8,r8,lsr #2
     addeq r8,r8,#13
     beq .face_setup
-    @ Pewter Museum. Use a complete window bay on the flanks.
-    cmp r2,#0x1d00
-    moveq r9,#20
-    moveq r8,#12
-    beq .face_setup
+
     @ CRT terminals and two-tile wall screens. Only front hits ever
     @ read the artwork. Side and rear hits use a case or a blank wall.
     cmp r2,#0x1a00
@@ -543,13 +547,12 @@ ray:
     sub r7,r7,r2
     cmp r7,#0x20000
     movlt r7,#0x20000
-    mov r2,#0
-    str r2,[r12,#104]
-    b .regular
+    b .finish_roof
 .upper_floors:
     mov r6,r6,lsl #1
     mov r7,r7,lsl #1
     sub r7,r7,#0x20000
+.finish_roof:
     mov r2,#0
     str r2,[r12,#104]
     b .regular
@@ -567,18 +570,17 @@ ray:
     and r3,r4,#7
     tst r8,#1
     beq .door
-    cmp r3,#0
-    addeq r8,r8,#3
     cmp r3,#1
-    addeq r8,r8,#2
+    rsbls r3,r3,#3
+    addls r8,r8,r3
     b .rib
 .door:
     cmp r4,#0
     cmpne r4,#15
     addeq r8,r8,#3
-    cmp r4,#7
-    cmpne r4,#8
-    addeq r8,r8,#4
+    sub r3,r4,#7
+    cmp r3,#1
+    addls r8,r8,#4
 .rib:
     orr r8,r8,#64
 .ordinary:

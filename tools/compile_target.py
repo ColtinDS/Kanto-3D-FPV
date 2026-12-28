@@ -31,6 +31,8 @@ NATIVE_FLAGS = [
     "-fno-unroll-loops", "-fno-strict-overflow", "-ffunction-sections",
     "-mllvm", "-disable-machine-licm", "-mllvm", "-inline-threshold=0",
     "-mllvm", "-disable-machine-cse", "-mllvm", "-disable-lsr",
+    # Avoid speculative values that spill on Thumb-1.
+    "-mllvm", "-enable-pre=false", "-mllvm", "-enable-gvn-hoist",
     "-mllvm", "-arm-global-merge=true", "-mllvm", "-enable-loopinterchange",
 ]
 

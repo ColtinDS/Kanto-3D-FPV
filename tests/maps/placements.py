@@ -7,9 +7,10 @@ from collections import Counter
 import struct
 
 import target
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB
+from unicorn import Uc, UC_ARCH_ARM, UC_HOOK_INTR, UC_MODE_THUMB
 from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP
 
+from tests.emulator.map_bios import bios
 from tests.emulator.maps import at, data, maps
 from tests.emulator.probe import EWRAM, IWRAM, scene, sym
 from tests.maps.details import TEXTURES, look, rendered
@@ -126,7 +127,25 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
         expect("office floor edges", 0)
     if bank == 33 and m in (0x33e, 0x33f, 0x346, 0x347):
         expect("office wall returns", 60)
+    if bank == 5:
+        if 0x290 <= m <= 0x292 or 0x2d0 <= m <= 0x2d3:
+            expect("museum cases", 89)
+        if 0x298 <= m <= 0x29a or 0x2e0 <= m <= 0x2e3:
+            expect("museum casings", 25)
+        if 0x28b <= m <= 0x28e:
+            expect("museum trays", 20)
+    if bank == 20:
+        if m in (0x309, 0x311, 0x329, 0x331):
+            expect("cabin beds", 20)
+        if m in (0x2bf, 0x2ea, 0x2eb, 0x2f2):
+            expect("galley counters", 20)
+    if bank == 33 and m in (0x3de, 0x3df):
+        expect("fountain ends", 0 if m == 0x3de else 31)
+    if bank == 37 and m in (0x2cb, 0x2cc):
+        expect("Mansion rubble", 23)
     if bank == 31:
+        if m in (0x2bd, 0x2bf, 0x2c5, 0x2c9, 0x2ca, 0x2cb, 0x2cd):
+            expect("Power Plant exits", 60)
         if m in (0x2b5, 0x2b6, 0x2e2):
             expect("Power Plant rocks", 11)
         if m in (0x2d8, 0x2d9):
@@ -161,6 +180,7 @@ def all_surfaces(s):
     # Keep real engine code, cache and drawing routine from the live room.
     # A scratch grid stands in for the game's seven-cell map border.
     cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+    cpu.hook_add(UC_HOOK_INTR, bios)
     scratch = 0x01000000
     for base, offset, size in [(0x02000000, EWRAM, 0x40000), (0x03000000, IWRAM, 0x8000),
                                (0x06000000, 0x1000, 0x18000)]:
@@ -215,6 +235,7 @@ def all_surfaces(s):
         if 161 <= layout_id <= 167:
             gate = 2
         cpu.mem_write(address, struct.pack("<IBBH", layout, g, n, gate))
+        cpu.mem_write(address + 8, bytes([1, (sec - target.ROM_gTileset_General) >> 3, 1, 0]))
         cpu.mem_write(address + 424, bytes(1024))  # Reset texture lookup per tileset.
         # The renderer expands its compact per-room lookup on map entry.
         # Replay that setup as well as changing the raw map in scratch RAM.
@@ -258,7 +279,10 @@ def all_surfaces(s):
                     assert query(x - 1, y) == (0x3d78 if m == 0x2d9 else 128)
                     assert query(x, y) == 127
             if not gate and m == 8:
-                expect("wall edges", 60)
+                if (g, n, y) == (1, 61, 19) and x in (18, 19, 20, 23, 24):
+                    expect("Mansion shaft edges", 31)
+                else:
+                    expect("wall edges", 60)
 
         events = at(hdr + 4)
         if not events or gate:
@@ -311,6 +335,10 @@ def all_surfaces(s):
     assert counts["escalator triggers"] == 38
     assert counts["blue table quadrants"] == 40 * 4
     assert counts["mansion tables"] == 9 * 6
+    assert counts["Mansion shaft edges"] == 5
+    for label in ("museum cases", "museum casings", "museum trays", "cabin beds",
+                  "galley counters", "fountain ends", "Mansion rubble", "Power Plant exits"):
+        assert counts[label] > 0, label
     assert counts["regular staircases"] == 93 + 8  # Includes the ship interiors.
 
 

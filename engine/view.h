@@ -43,7 +43,7 @@ struct Shot {
 struct Camera3 {
     const struct Layout *layout;
     u16 where, gate;
-    u8 inside, pad[3];
+    u8 inside, secondary, room, grove;
     s32 x, y, dx, dy, eye, horizon;
     u32 angle;
     u16 step;
@@ -153,7 +153,7 @@ static __attribute__((noinline)) u8 *texture(int m) {
 }
 /* The placement table describes visual surfaces only.
  * The live map still decides whether the player may enter a cell. */
-#define FEATURES ((u8 *)sc->tex[116])
+#define FEATURES ((u8 *)sc->tex + 116 * 256)
 #define FORMS ((u8 *)sc->tex[199])
 #define MATERIALS ((u8 *)sc->tex[203])
 struct Connection {
@@ -188,17 +188,25 @@ static __attribute__((noinline)) void buildings(void) {
     // the four Safari Zone areas, numbered 63 to 66 (143 to 146 here).
     int group = sc->where & 255, map = sc->where >> 8;
     int area = group == 3 ? map : group == 1 ? map + 80 : -1;
-    // Area headers count triples of padded X, padded Y and profile index.
+    // Each area stores a byte length, followed by compact or extended sites.
     const u8 *entry = sites;
     for (unsigned i = 0; i < sizeof areas; i += 2) {
-        int n = areas[i + 1];
+        const u8 *end = entry + areas[i + 1];
         if (areas[i] != area) {
-            entry += 3 * n;
+            entry = end;
             continue;
         }
-        for (int k = 0; k < n; k++, entry += 3) {
-            const u8 *b = shapes + 3 * entry[2];
-            int x = entry[0], y = entry[1], h = b[1];
+        int k = 0;
+        for (; entry < end; k++) {
+            int a = *entry++, b1 = *entry++;
+            int x = a & 63, y = b1 & 63, index = (a >> 6) + ((b1 >> 6) << 2);
+            if (b1 >= 192) {
+                x = a & 127;
+                y |= (a >> 1) & 64;
+                index = *entry++;
+            }
+            const u8 *b = shapes + 3 * index;
+            int h = b[1];
             // 44 belongs to the museum and 47 to terrain.
             int code = k + 32 + (k >= 12) * 2 + (k >= 13);
             sc->house[k] = (struct House){x, y, b[0] & 15, (h + 15) >> 4, code, h == 70};
@@ -208,7 +216,7 @@ static __attribute__((noinline)) void buildings(void) {
             FORMS[176 + code] = b[0] >> 4 ? x + (b[0] >> 4) - 1 : 255;
             fill32(FORMS + 16 * code, h * 0x01010101u, 16);
         }
-        sc->count = n;
+        sc->count = k;
         break;
     }
 
@@ -232,7 +240,7 @@ static __attribute__((noinline)) void buildings(void) {
     fill32(FORMS + 256, 0x4e4e4e4e, 32);
     // Side and entrance colors below the ribbed canopy. Each row
     // replaces two independent chains of per-pixel height tests.
-    static const u8 lower[][2] __attribute__((section(".data.pier"))) = {
+    static const u8 lower[][2] __attribute__((section(".sites_b"))) = {
         {55,37},{55,37},{55,53},{53,53},{53,53},{53,52},{52,52},{50,52},
         {50,51},{50,51},{50,51},{50,51},{50,50},{50,51},{52,51},{50,51},
         {50,51},{50,51},{50,51},{50,51},{50,55},{50,55},{52,55},{50,53},
@@ -251,7 +259,7 @@ static __attribute__((noinline)) void buildings(void) {
         MATERIALS[k + 5] = stripe ? 0x2a : i >= 8 && i < 11 ? 0x21 : door;
     }
 }
-static __attribute__((noinline)) int facade(int x, int y, int m, int a) {
+static inline __attribute__((always_inline)) int facade(int x, int y, int m, int a) {
     int across = abs_i(x - sc->pierX), back = y - sc->pierY;
     if (across <= 3 && back >= 1 && back <= 5) {
         // Keep the floating moorings separate from the five roof panels.
@@ -303,20 +311,19 @@ static int connected(int x, int y, int a) {
     return edge_tile(l, x + 7, y + 7);
 }
 static int cell(int x, int y) {
-    if (y < 7 && sc->inside && (u32)sc->layout->tilesets[0] == ROM_gTileset_Building)
+    struct Camera3 *cam = sc;
+    if (y < 7 && cam->inside && (u32)cam->layout->tilesets[0] == ROM_gTileset_Building)
         return 0;
     const struct VMap *v = VMAP;
     if ((unsigned)x < (unsigned)v->w && (unsigned)y < (unsigned)v->h) {
         int a = v->map[y * v->w + x];
         if ((a & 1023) != 1023)
-            return !sc->inside && (a & 1023) >= 640 ? connected(x, y, a) : a;
+            return !cam->inside && (a & 1023) >= 640 ? connected(x, y, a) : a;
     }
-    int edge = edge_tile(sc->layout, x, y);
-    return sc->inside ? edge | 0xc00 : edge;
+    int edge = edge_tile(cam->layout, x, y);
+    return cam->inside ? edge | 0xc00 : edge;
 }
-static __attribute__((noinline)) int league(void) {
-    return (u32)sc->layout->tilesets[1] == ROM_gTileset_General + 10 * 24;
-}
+#define league() (sc->secondary == 30)
 #include "features.h"
 static __attribute__((noinline)) int solid(int a) {
     if (!(a & 0xc00))
@@ -334,7 +341,7 @@ static __attribute__((noinline)) int solid(int a) {
     return !(attr & 0x400) && (attr & 255) - 0x10u >= 16 && (attr & 0xfc) != 0x38;
 }
 #include "scenery.h"
-static int center_room(void);
+#define center_room() (sc->secondary == 42)
 #include "gates.h"
 #include "television.h"
 #include "interiors.h"
@@ -368,6 +375,8 @@ static __attribute__((noinline)) int cave(int y, int a, int m) {
 static __attribute__((noinline)) int describe(int x, int y) {
     int a = cell(x, y), m = a & 1023;
     int height = 0, foot = y;
+    if (sc->secondary == 18 && FEATURES[m] >= 22)
+        return tex(0x1c1) | (FEATURES[m] == 22 ? (m - 0x2d4 + 0x85) << 8 : 0);
     if (sc->gate == 6)
         return cave(y, a, m);
     // Only the blocking pot cell owns a plant. Keep the wall/floor layer
@@ -376,6 +385,9 @@ static __attribute__((noinline)) int describe(int x, int y) {
     if (indoor) {
         const u16 *p = layers(m);
         int top = p[4];
+        // The five blocked cells behind the Mansion drops are open shafts.
+        if (sc->where == 0x3d01 && y == 26 && ((unsigned)(x - 25) < 3 || (unsigned)(x - 30) < 2))
+            return tex(8) | (31 << 8);
         int face = furniture(x, y, a, p);
         if (face)
             return face;
@@ -437,6 +449,12 @@ static __attribute__((noinline)) int describe(int x, int y) {
             if (up < 15)
                 return tex(1);
         }
+        // The Five Island roof reaches the water in plan view. Expose
+        // the grass under its top row and the adjacent end cap.
+        // In this tileset that cap is at padded x=28 on Five Island,
+        // x=76 from Water Labyrinth. Other cliff corners end at x=27.
+        if (sc->secondary == 186 && ((m - 0x300u) < 5 || (m == 0x11f && x >= 28)))
+            return 0x4000 | tex(m);
         int building = facade(x, y, m, a);
         if (building)
             return building;
@@ -447,6 +465,10 @@ static __attribute__((noinline)) int describe(int x, int y) {
         int feature = FEATURES[m];
         // Profile 12 normally belongs to a sign. Here it takes the
         // plinth cutout, with a water or grass floor as appropriate.
+        // The rear stones of Memorial Pillar supply two bands for
+        // the front. Keep the original textures without extra walls.
+        if (feature == 21)
+            return tex(m);
         if (feature == 20)
             return (12 << 8) | tex(m == 0x324 ? 0x12b : 1);
         // Inset the rock face one square so the full opening remains

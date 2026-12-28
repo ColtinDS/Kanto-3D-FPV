@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.3.0/Kanto-3D-FPV-v1.3.0.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.0/Kanto-3D-FPV-v1.4.0.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -40,6 +40,12 @@ For service desks, check the decorative ends as well as tiles with behavior `0x8
 
 For rows of objects, use the [shop and scenery checks](../tests/maps/shops.py) to compare the display and the wall or aisle behind it. The tests cover both Cerulean houses through the [outdoor scan](../tests/maps/trees.py), as well as bicycles, barrels, rocks, posts and slot machines through the [placement scan](../tests/maps/placements.py).
 
+### Checking the ferry canopy
+
+The [scenery code](../engine/scenery.h) uses three outdoor slots for the two posts and the center panel on the Vermilion and S.S. Anne maps. [Terrain rules](../engine/terrain.def) keep the other rows at deck height. The high bit distinguishes the awning from short grass at close range in [the ray renderer](../engine/rays.s). Check the Route 6 border whenever you change those slots.
+
+Run the [ferry test](../tests/maps/ferry.py) with the private verifier. It compares the three lanes in both directions with the overhead view and checks the eastern pier. The full verifier includes this test on each supplied cartridge revision.
+
 ### Checking arrival direction
 
 The [input code](../engine/lens.h) synchronizes the view with the Trainer after the game handles the landing. The [landing tests](../tests/field/landings.py) find both ends of each staircase or escalator from the game maps. Run the [verifier](TESTING.md#reproducing-the-tests) to check holding forward and releasing it during travel. The disposable test party has the Game Corner stairs unlocked. Connected route boundaries and Fly use separate checks.
@@ -54,7 +60,7 @@ For a [manual comparison](TESTING.md#saffron-city-gym-and-route-23), press **L**
 
 Each row of [the building table](../engine/buildings.h) describes one exterior or a connected row of buildings. Use unpadded map coordinates, with the origin at the left end of the front wall. Include the full width and height of the artwork. Select a wall column clear of the entrance and check both columns when sampling across a seam. The rear door field counts from one, with zero reserved for a solid back.
 
-[The packing script](../tools/sites.py) reads the `SITE` rows, groups them by area and writes `sites.h` in the target directory. The first bank holds the area headers and shared shapes. The second stores each position and its shape index. Edit the source rows and rebuild to regenerate the packed data.
+[The packing script](../tools/sites.py) reads the `SITE` rows, groups them by area and writes `sites.h` in the target directory. The first bank holds the area headers and shared shapes. The second stores each position and its shape index. Each area header gives the length of its records in bytes. A record takes two or three bytes depending on the shape and coordinates. The packer decodes the complete stream and compares every field with the original rows. Keep [the reader](../engine/view.h) in sync with [the record format](HOW-IT-WORKS.md#sharing-building-shapes). Edit the source rows and rebuild to regenerate the packed data.
 
 Keep each layout within the 24 available records. Include a neighboring map's border when a building is visible across a connection. Check the front, sides and back in the field. For the four north entrances, [the exterior tests](../tests/maps/exteriors.py) also check the destination after walking through the door.
 
@@ -74,7 +80,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.3.0.json](../tests/release/v1.3.0.json) are the expected checksums for [v1.3.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.3.0). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.4.0.json](../tests/release/v1.4.0.json) are the expected checksums for [v1.4.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.0). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |

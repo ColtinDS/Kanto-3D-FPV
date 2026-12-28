@@ -1,9 +1,6 @@
 /* The common Building tileset supplies the tables and computers. Match
  * their overlay tiles, since the floor beneath them varies between rooms.
  * Center escalators and bevels are unique to the secondary bank. */
-static __attribute__((noinline)) int center_room(void) {
-    return (u32)sc->layout->tilesets[1] == ROM_gTileset_Building + 48;
-}
 static inline __attribute__((always_inline)) void room_art(void) {
     int center = center_room();
     for (int i = 0; i < 256; i++) {
@@ -41,7 +38,7 @@ static inline __attribute__((always_inline)) void room_art(void) {
 static inline __attribute__((always_inline)) int fittings(int m) {
     int mode = FITTINGS[m];
     if (mode >= BIKE) {
-        static const u8 floor[] __attribute__((section(".data.floors"))) = {0x9e, 0x9e, 0x9e, 0x9f, 0, 0xee, 0x91, 0x91, 0x9f};
+        static const u8 floor[] __attribute__((section(".sites_b"))) = {0x9e, 0x9e, 0x9e, 0x9f, 0, 0xee, 0x91, 0x91, 0x9f};
         return tex(0x200 + floor[mode - BIKE]) | ((mode - BIKE + 3) << 8);
     }
     switch (mode) {
@@ -61,7 +58,7 @@ static inline __attribute__((always_inline)) int fittings(int m) {
                                0x30d + ((m - 0x31f) >> 3)) | (15 << 8);
     default: {
         // The top two bits encode the offset to the foot of the object.
-        static const u8 profile[] __attribute__((section(".data.profiles"))) = {
+        static const u8 profile[] __attribute__((section(".sites_a"))) = {
             [0] = 31 /* TRIM */, [HOUSING - TRIM] = 25, [TILL - TRIM] = 15,
             [DESK - TRIM] = 20, [SEAT - TRIM] = 23, [DISPLAY - TRIM] = 19,
             [CASE - TRIM] = 64 + 25

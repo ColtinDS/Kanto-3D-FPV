@@ -9,8 +9,9 @@ from collections import Counter
 
 import target
 from unicorn import Uc, UC_ARCH_ARM, UC_HOOK_INTR, UC_MODE_THUMB
-from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R3, UC_ARM_REG_SP
+from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP
 
+from tests.emulator.map_bios import bios
 from tests.emulator.maps import at, data, maps
 from tests.emulator.probe import EWRAM, IWRAM, scene, sym
 from tests.maps.details import TEXTURES, look, rendered
@@ -107,14 +108,6 @@ def sweep(s):
     address = 0x02000000 + scene(s) - EWRAM
     stop = 0x03007ff0
 
-    def bios(uc, interrupt, user):
-        # scenery() divides small nonnegative offsets via the GBA BIOS.
-        assert uc.mem_read(uc.reg_read(UC_ARM_REG_PC) - 2, 2) == b"\x06\xdf"
-        q, r = divmod(uc.reg_read(UC_ARM_REG_R0), uc.reg_read(UC_ARM_REG_R1))
-        uc.reg_write(UC_ARM_REG_R0, q)
-        uc.reg_write(UC_ARM_REG_R1, r)
-        uc.reg_write(UC_ARM_REG_R3, q)
-
     cpu.hook_add(UC_HOOK_INTR, bios)
 
     def call(name, x=0, y=0):
@@ -160,9 +153,24 @@ def sweep(s):
         cpu.mem_write(target.RAM_gMapHeader, bytes(data[hdr & 0xffffff:(hdr & 0xffffff) + 28]))
         cpu.mem_write(address, struct.pack("<IBBH", layout, g, n, 0))
         cpu.mem_write(address + 8, bytes(TEXTURES - 8))
+        grove = 1 if bank in (34, 58) else 2 if bank == 8 and g == 1 else 0
+        cpu.mem_write(address + 9, bytes([bank * 3, 0, grove]))
         cpu.mem_write(address + 76, bytes(4))
         call("scenery")
         call("buildings")
+        if (g, n) in ((3, 16), (3, 55)):
+            # Test the same shoreline in both coordinate systems. The
+            # scratch map normally leaves the connected padding empty.
+            if n == 16:
+                coast = cells[2*w+16:2*w+22]
+                assert [v & 1023 for v in coast] == [*range(0x300, 0x305), 0x11f]
+                left, y = 16, 2
+            else:
+                left, y = 64, h + 2
+                cpu.mem_write(scratch + 2*((y+7)*pad+left+7), struct.pack("<6H", *coast))
+            for x in range(left, left + 6):
+                assert call("describe", x, y) >> 8 == 64, ("shoreline", g, n, x, y)
+            totals["shoreline cells"] += 6
         if (g, n) == (3, 3):
             for left, front, width in [(38, 10, 6), (31, 28, 5)]:
                 code = call("describe", left, front) >> 8
@@ -218,6 +226,7 @@ def sweep(s):
     print("Retail layouts", dict(totals))
     assert not errors, errors
     assert totals["maps"] == 425 and totals["outdoors"] == 77 and totals["tree cells"] == 23723
+    assert totals["shoreline cells"] == 12
     assert totals["path edges"] == 207
     assert totals["League walls"] == 896
     assert totals["stair rails"] == 16 and totals["stair statues"] == 2
