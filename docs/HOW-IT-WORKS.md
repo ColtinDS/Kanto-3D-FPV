@@ -8,6 +8,8 @@ The original Kanto 3D work by **decrypt** runs in the PokéLDN environment. The 
 
 The cartridge version uses the Mystery Gift connection to deliver a small, temporary program. The release includes the entire GB-Link sender in one HTML file. The computer supplies the program. The cartridge supplies the game, map data, artwork, characters, music and save.
 
+FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
+
 ## From connection to Continue
 
 1. **Identify the game.** The [sender](../sender/camera.js) requests the game's identifying data. The [message parser](../sender/link/mystery-gift.js) checks its size and flags. The sender matches the game code and revision to one of four images. Unsupported identities stop the transfer.
@@ -53,7 +55,7 @@ The view uses 120 × 80 samples at rest and reduces horizontal detail while movi
 
 [Field integration](../engine/camera.h) draws the scene while the game is in a compatible field state. The game's text windows, dialogue choices and Start menu remain available. Full-screen pages can release the temporary drawing buffers. The field is rebuilt when control returns.
 
-There is no separate battle simulation. Once the cartridge starts a battle, it draws the transition, combatants, command menus and move effects. Its own code handles encounters, items, experience, shiny checks and saving. Changing timing can change an individual random outcome.
+There is no separate battle simulation. Once the cartridge starts a wild encounter or a battle against an in-game Trainer, it draws the transition, combatants, command menus and move effects. Its own code handles encounters, items, experience, shiny checks and saving. Changing timing can change an individual random outcome.
 
 ## How the scenery fits in RAM
 

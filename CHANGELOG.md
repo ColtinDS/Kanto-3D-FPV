@@ -1,5 +1,7 @@
 # Kanto 3D FPV changelog
 
+FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
+
 ## [1.2.4](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.4)
 
 ### Route 23 and Indigo Plateau
@@ -15,7 +17,7 @@
 
 ### Pokémon Centers and other counters
 
-- **Pokémon Centers.** Fixed the counter ends and flower arrangements that stretched to the ceiling. The healing desk, upstairs link desks and shop counter at Indigo Plateau now stay level. The healing machine and link terminals remain visible above the desks.
+- **Pokémon Centers.** Fixed the counter ends and flower arrangements that stretched to the ceiling. The healing desk, upstairs counters and shop counter at Indigo Plateau now stay level. The healing machine and terminals remain visible above the desks.
 - **Other service desks.** Corrected raised ends, corners and wall strips at the Bicycle Shop, Pewter Museum, Celadon Department Store, Game Corners and Underground Path entrances. The same fixes cover desks at Silph Co., Cinnabar Lab, Pokémon Tower, Trainer Tower, the Safari Zone and the Celadon café. Checked all 12 Poké Marts and kept their existing counter and register heights.
 
 ### Buildings and interior walls
@@ -23,13 +25,12 @@
 - **Cerulean Gym.** Fixed the gap under the west wall and removed the extra piece of the Gym sign from the grass.
 - **Rocket Hideout.** Closed the black gap where the floor meets the wall beside the plants on B1F.
 - **Silph Co.** Fixed floor tiles running up office partitions and gaps around Card Key doors. Locked doors show a metal shutter and open doorways stay clear.
-- **Link rooms.** Fixed gaps where walls meet the floor and ceiling in four link room layouts.
 
 ### Memory and testing
 
 The renderer now stores shared rules for indoor and outdoor tiles in a compact format. When you enter a map, it unpacks just the rules needed there. Indoors, it uses space normally reserved for outdoor trees. Both drawing buffers stay the same size. The compressed program sent to the game is **4 to 16 bytes smaller** than in 1.2.3, depending on the revision.
 
-The offline cartridge checklist now has 40 checks. The emulator tests cover 38 indoor statues, 41 statues along Route 23 and at Indigo Plateau, and 730 counter tiles across 89 maps.
+The offline cartridge checklist includes 39 checks. The emulator tests cover 38 indoor statues, 41 statues along Route 23 and at Indigo Plateau, and 730 counter tiles across 89 maps.
 
 [Release notes](docs/releases/v1.2.4.md) · [Compare with 1.2.3](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.2.3...v1.2.4)
 

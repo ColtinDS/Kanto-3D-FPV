@@ -14,6 +14,8 @@ python -m tests.release.check
 
 Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is beside it. Both work offline. The build and the release comparison need no ROMs, saves, emulator or adapter.
 
+FPV is single-player only. The GB-Link tests cover the Mystery Gift transfer. Connecting to another player in-game causes a communication error.
+
 ## Where changes belong
 
 | If you want to change… | Start here |
@@ -36,7 +38,7 @@ Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is be
 
 Edit the indoor or outdoor definition file and rebuild. Each section starts with a decimal tileset bank. A tile number or range is hexadecimal. Bank 0 supplies the shared rules. On map entry, the renderer applies the matching secondary bank over the shared rules. The compiler checks for overlapping ranges in a bank and generates `surfaces.h` in each target directory.
 
-For service desks, check the decorative ends as well as tiles with behavior `0x80`. The [placement test](../tests/maps/placements.py) checks both. Use the [indoor statue tests](../tests/maps/statues.py) for figures that overlap walls or furniture and the [boundary tests](../tests/maps/boundaries.py) for office shutters, floor edges and link room walls.
+For service desks, check the decorative ends as well as tiles with behavior `0x80`. The [placement test](../tests/maps/placements.py) checks both. Use the [indoor statue tests](../tests/maps/statues.py) for figures that overlap walls or furniture and the [boundary tests](../tests/maps/boundaries.py) for office shutters and floor edges.
 
 ### Checking Gym walls and Route 23
 

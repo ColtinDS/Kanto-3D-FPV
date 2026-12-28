@@ -6,6 +6,8 @@ labels: ""
 assignees: ""
 ---
 
+FPV is single-player only. A communication error when connecting to another player is a known limitation.
+
 Please leave out ROMs, saves and personal information. You can paste the relevant section of your offline cartridge checklist here.
 
 ## Setup
