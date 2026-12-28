@@ -21,6 +21,8 @@ The same sender works with original retail cartridges and should work with most 
 
 [Input and view management](../engine/lens.h) keep the direction you look separate from the direction you are walking. In first person, press **L** to step left or **R** to step right without turning. Use **←** and **→** on the D-pad to turn. The game receives each backward or sideways step as a normal direction input relative to your heading. The game decides whether the step is allowed, whether a ledge triggers, whether a script runs and whether a battle starts. This is why walking backward across a route can preserve your view without moving the player directly.
 
+When an escalator, stairway or ordinary doorway loads another map, the game can turn the Trainer before handing back control. FPV waits for the game to choose the landing direction, then uses it for both the first view and the next step. This happens once per arrival. Crossing a continuous route boundary keeps the old heading. Fly still faces south on arrival.
+
 The [renderer](../engine/view.h) reads the current map and its active tiles. The game supplies the art for the ground, walls and objects. [Scenery rules](../engine/scenery.h) combine pieces that belong together, such as a plant and its pot. The round pond in Celadon uses twelve flat tiles, so turning sideways keeps the rim on the ground. Characters use their game sprites. Close-up rendering limits magnification to help keep faces visible.
 
 The [building table](../engine/buildings.h) tells the renderer where a building starts and ends. Earlier versions often estimated the shape from a door. An apartment with no entrance could go unrecognized, and the two doors of the Department Store could produce two separate buildings. The updated renderer can give both doors a single roof and keep the apartments next door separate.
@@ -30,6 +32,8 @@ The [drawing loop](../engine/rays.s) uses the original frontage when you face th
 [Gatehouse rendering](../engine/gates.h) uses each layout to line up the entrance with the path, place the exit mats and draw the steps. The openings represent a passage. The next room loads when you cross the threshold. The [TV renderer](../engine/television.h) assembles a single cabinet and selects the front, side or rear for each viewing direction.
 
 [Interior rules](../engine/interiors.h) check which graphics the room uses before choosing a height or a side view. A PC in the overhead game can have its top, screen and feet painted on three different squares. FPV combines those parts into one cabinet, keeps the screen on the front and leaves the floor clear. Staircases use the direction of the game's transition to put the slope beside the landing.
+
+Rows of objects can overlap in the overhead artwork. The [scenery code](../engine/scenery.h) combines the wheels and handlebars of each bicycle and gives each barrel, boulder, post and slot machine its own outline. The drawing code uses the distance to nearby objects to hide items or Trainers behind them. Separate wall tiles fill the space behind the rows at the Power Plant.
 
 Indoor statues often span several tiles in the overhead view. The [room rules](../engine/rooms.def) locate the base and separate the figure from the floor or wall behind it. At Pokémon Tower, the column belongs to the statue. At Trainer Tower, the end of the counter supports it. At Pokémon Centers, flower tiles belong to the low desktop even when the game treats them as obstacles. The equipment behind the nurse has its own height.
 
@@ -61,15 +65,15 @@ FPV uses the 16 KiB normally set aside for Help as its main workspace. In 1.2.0 
 
 ### Sharing building shapes
 
-The [building table](../engine/buildings.h) lists **185 placements across 41 layouts**. Many have the same width, height, wall sample and rear door position. During compilation, [the packing script](../tools/sites.py) groups buildings by area and stores each distinct shape once. Each building needs only its two coordinates and a reference to its shape.
+The [building table](../engine/buildings.h) lists **187 placements across 41 layouts**. Many have the same width, height, wall sample and rear door position. During compilation, [the packing script](../tools/sites.py) groups buildings by area and stores each distinct shape once. Each building needs only its two coordinates and a reference to its shape.
 
 | Data | Count | Bytes each | Total |
 | --- | ---: | ---: | ---: |
 | Area and building count | 41 | 2 | 82 B |
-| Shared shapes | 64 | 3 | 192 B |
-| Building positions and shape references | 185 | 3 | 555 B |
+| Shared shapes | 66 | 3 | 198 B |
+| Building positions and shape references | 187 | 3 | 561 B |
 
-That comes to **829 bytes**, down from **1,110 bytes** in 1.2.0. The extra shape for Cerulean Gym costs three bytes compared with 1.2.3. It gives the side wall a solid base instead of sampling grass under a window. When a map loads, FPV prepares up to 24 building records for the current view.
+That comes to **841 bytes**. Two additional shapes and two positions use 12 bytes more than in 1.2.4. These records give two houses in Cerulean City a fixed roofline, so the fence beside the eastern house cannot become part of the wall. When a map loads, FPV prepares up to 24 building records for the current view.
 
 ### Reusing space as you play
 
@@ -85,20 +89,22 @@ The [surface packer](../tools/surfaces.py) reads the indoor and outdoor rules at
 
 Indoors, the 1,024 tile entries fit in the space normally used for an outdoor tree. This leaves the scene and frame buffers at their existing sizes. The space available after the program loads is separate from the size of the compressed transfer.
 
-### Memory use in 1.2.4
+Version 1.3.0 removes 43 bytes of unused room rules. The [compiler settings](../tools/compile_target.py) let nearby global variables share an address calculation and let the compiler reorder nested loops where that saves space. The renderer also reuses outdoor scenery slots for indoor objects. These savings help pay for the new artwork rules and the landing direction fix.
+
+### Memory use in 1.3.0
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
-| Help memory, including 24 bytes of session state | 16,384 B | 16,376 B | 8 B |
-| Area headers, shared shapes and other data | 444 B | 442 B | 2 B |
-| Building positions and other scenery data | 748 B | 748 B | 0 B |
-| Read-only data and routines | 2,196 B | 2,196 B | 0 B |
-| Fast drawing loop | 1,656 B | 1,652 B | 4 B |
-| One-time setup, cleared before play | 384 B | 348 B | 36 B |
+| Help memory, including 20 bytes of session state | 16,384 B | 16,376 B | 8 B |
+| Area headers, shared shapes and other data | 444 B | 444 B | 0 B |
+| Building positions and other scenery data | 748 B | 746 B | 2 B |
+| Read-only data and routines | 2,196 B | 2,188 B | 8 B |
+| Fast drawing loop | 1,656 B | 1,656 B | 0 B |
+| One-time setup, cleared before play | 384 B | 344 B | 40 B |
 
 The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another. The table includes all the data in each region, including the scenery that now uses the space saved on building records.
 
-The [packaging script](../tools/pack.py) compresses each program for transfer. Compared with 1.2.3, the [packed images](TESTING.md#offline-tests-for-fpv-124) are 4 to 16 bytes smaller. The main program and session state use eight more bytes after unpacking.
+The [packaging script](../tools/pack.py) compresses each program for transfer. Compared with 1.2.4, the [packed images](TESTING.md#offline-tests-for-fpv-130) are 72 to 76 bytes larger. The main program and session state still occupy 16,376 bytes after unpacking.
 
 ## Four revisions, one download
 

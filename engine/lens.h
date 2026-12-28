@@ -11,6 +11,7 @@ static __attribute__((noinline)) int facing(void) {
     return (0xb4u >> ((d & 7) * 2)) & 3;
 }
 static u8 waitForUnlock;
+static u8 alignOnArrival;
 static inline void lens_input(void) {
     int keys = HELD;
     if (!(keys & R))
@@ -21,9 +22,7 @@ static inline void lens_input(void) {
     if (!field())
         return;
     if ((keys & R) && (FRESH & SELECT)) {
-        wanted = !wanted;
-        if (wanted)
-            look = desired = facing() << 14;
+        alignOnArrival = wanted = !wanted;
         debounce = 1;
         eat(SELECT | R);
         return;
@@ -94,6 +93,12 @@ static inline void view_init(void) {
     // Retain the last completed frame until the first new projection is ready.
     complete = 0;
     if (!visible) {
+        // Match the trainer once on activation or after the exit animation,
+        // before projecting the first view or translating the next step.
+        if (alignOnArrival) {
+            look = desired = facing() << 14;
+            alignOnArrival = 0;
+        }
         turning = 0;
         s->shown = 0;
     }
@@ -246,8 +251,13 @@ static __attribute__((noinline)) int choices(int stage);
 static void prepare_view(void) {
     // Fly installs this callback after takeoff, before loading the destination.
     // Set both angles while the map is dark so the first visible view faces south.
-    if (MEM32(RAM_gFieldCallback) == ROM_FieldCallback_FlyIntoMap_THUMB)
+    u32 callback = MEM32(RAM_gFieldCallback);
+    if (callback == ROM_FieldCallback_FlyIntoMap_THUMB)
         look = desired = 1u << 14;
+    // Both kinds of stairs can reverse direction between floors. Ordinary
+    // directional exits use the same callback as non-moving stairs.
+    if (callback == ROM_FieldCB_DefaultWarpExit_THUMB || callback == ROM_FieldCB_EscalatorWarpIn_THUMB)
+        alignOnArrival = 1;
     if (waitForUnlock || !field() || (REG_DMA0CNT_H & 0x8000))
         return;
     if (!sc || sc->layout != WORLD->layout || sc->where != *MAPID) {

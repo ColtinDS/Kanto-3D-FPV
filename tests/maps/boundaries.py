@@ -1,4 +1,4 @@
-"""Check Gym walls, office partitions, link rooms and the League entrance.
+"""Check Gym walls, office partitions, default room rules and the League entrance.
 
 Run with tests.maps.boundaries fixture postgame on a disposable mGBA core.
 The open-door case uses the retail layout before the lock script runs.
@@ -9,7 +9,7 @@ import target
 
 from tests.emulator.probe import IWRAM, ptr, restore, u16
 from tests.maps.details import (
-    at, capture, data, load, look, pos, pose, rendered, run, snapshot, verify,
+    TEXTURES, scene, at, capture, data, load, look, pos, pose, rendered, run, snapshot, verify,
 )
 from tests.maps.interiors import intact
 
@@ -86,15 +86,17 @@ def check():
             if place == "silph" and d == 0:
                 assert rendered(s, 20, 10) == 0x3cd1
                 assert rendered(s, 20, 12) == 0x3c83
-            if place == "link" and d in (0, 2):
-                assert rendered(s, 0 if d == 2 else 11, 4) == 0x3cd1
+            if g == 0:
+                # These four maps use the shared indoor rules alone.
+                rules = scene(s) + TEXTURES + 143 * 256
+                assert not any(s[rules + 640:rules + 1024])
             if place in ("lobby", "passage"):
                 assert rendered(s, 4, 0) == 0x3cd4
                 assert 0 < rendered(s, 4, 1) < 256
     for x, direction in [(17, 0), (24, 2)]:
         for unlocked in (False, True):
             door(x, direction, unlocked)
-    print("PASS five areas, four link layouts and both sides of locked and open shutters")
+    print("PASS five areas, four fallback layouts and both sides of locked and open shutters")
 
 
 if __name__ == "__main__":

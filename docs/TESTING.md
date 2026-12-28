@@ -1,15 +1,21 @@
-# Kanto 3D FPV 1.2.4 · Compatibility and testing
+# Kanto 3D FPV 1.3.0 · Compatibility and testing
 
 ## Physical hardware
 
-**ColtinDS verified FPV v1.2.4 on all four English cartridge revisions with GB-Link.** These are FireRed 1.0 and 1.1 and LeafGreen 1.0 and 1.1. Only the English releases have been tested and verified.
+**ColtinDS verified FPV v1.3.0 on all four English cartridge revisions with GB-Link.** These are FireRed 1.0 and 1.1 and LeafGreen 1.0 and 1.1. Only the English releases have been tested and verified.
 
 In earlier flashcart testing, ColtinDS also confirmed **SuperChis** and **ChisFlash 1.1**. The game revisions used in those two sessions were not recorded. Most GBA flashcarts running a supported, unmodified game are expected to work.
+
+## Escalators, stairs and scenery
+
+- **[Stair and escalator arrivals](../tests/field/landings.py).** In mGBA, the LeafGreen 1.1 test held **↑** through 162 trips. These included 38 escalator rides, 123 stair approaches and the Celadon Department Store rooftop exit. The test checked the destination, the Trainer’s facing direction and both the camera and movement directions. Five landings on the S.S. Anne and in Pokémon Tower face a corner where you need to turn to continue. A 21-trip sample ran on each of the other revisions. A separate FireRed 1.1 check released **↑** during travel.
+- **[Bicycle Shop and other displays](../tests/maps/shops.py).** The 12 new camera positions cover the Bicycle Shop, the eastern Cerulean house and its fence, the Power Plant, eight Trainer Tower floors and Celadon Game Corner. The [placement checks](../tests/maps/placements.py) covered eight bicycle overlaps, 190 rocks, 70 barrels, 225 wall tiles behind them, 144 posts and 30 slot machine positions.
+- **On cartridge.** Hold **↑** as you ride a Pokémon Center escalator in each direction. Check that you walk away from the steps when you arrive. In Cerulean, look along the fence toward the house, then view the bicycles from both ends of the shop.
 
 ## Statues, service desks and walls
 
 - **[Indoor statues](../tests/maps/statues.py).** The test located 34 figures in the eight Gyms, the League reception gate, Lance’s room and the Indigo Plateau lobby. Six more views cover the four figures on Pokémon Tower 7F and at the Trainer Tower counter. Together these checks cover 38 statues across 13 maps.
-- **[Counter heights](../tests/maps/placements.py).** The renderer checks covered all 730 positions with the game’s counter behavior on 89 maps. Registers, statues and openings have their own expected heights. The test also checked 41 Pokémon Center counter ends, 47 other counter ends and 228 tiles around the equipment. One counter can span several tiles.
+- **[Counter heights](../tests/maps/placements.py).** The renderer checks covered all 730 positions with the game’s counter behavior on 89 maps. Registers, statues and openings have their own expected heights. The test also checked 41 Pokémon Center counter ends, 45 other counter ends and 228 tiles around the equipment. One counter can span several tiles.
 - **[Walls and doorways](../tests/maps/boundaries.py).** The 30 offline captures include Cerulean Gym, Rocket Hideout B1F, Silph Co. 3F and the passage in the Indigo Plateau lobby. For the Card Key door, the test checked the locked shutter and temporarily restored the open tiles in emulator memory. It checked movement from both sides in each state. The story event itself was outside the test.
 - **On cartridge.** Walk up the steps from Route 23 and face back down the stairs. Check each statue from the side. Inside, look toward the north doorway, then move sideways along the healing desk and the shop counter. Compare the same positions with the overhead view.
 
@@ -19,18 +25,18 @@ In earlier flashcart testing, ColtinDS also confirmed **SuperChis** and **ChisFl
 - **[League statues](../tests/maps/league.py).** The test located 35 pedestals on Route 23 and six at Indigo Plateau, including the two at the foot of the stairs. It checked 41 views, the tiles behind the statues and all 54 path and water tiles beneath the six spans. The [outdoor scan](../tests/maps/trees.py) also checked 896 wall tiles, 16 rail tiles and 27 path tiles on the steps. A separate set of 12 movement checks crossed the map boundary in all three lanes, walking forward and backward from both sides.
 - **On cartridge.** In Saffron, look along a divider and step sideways with **L** or **R**. On Route 23, approach from both sides and check the statues by the shrubs and water. Press **R + SELECT** to compare the same spot from overhead.
 
-## Offline tests for FPV 1.2.4
+## Offline tests for FPV 1.3.0
 
 The following results come from separate automated tests using the offline sender, a simulated adapter and local copies of the four games. The packed image is the compressed program for one cartridge. The receiver and link messages are separate.
 
-| English game | Target | Packed image | Change from 1.2.3 | Indoor statues | League views | Walls and doors | Shop and furniture views |
+| English game | Target | Packed image | Change from 1.2.4 | Indoor statues | League views | Walls and doors | Shop and furniture views |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FireRed 1.0 | BPRE0 | 21,404 B | −16 B | 40 / 40 | 41 / 41 | 30 / 30 | 25 / 25 |
-| FireRed 1.1 | BPRE1 | 21,412 B | −4 B | 40 / 40 | 41 / 41 | 30 / 30 | 25 / 25 |
-| LeafGreen 1.0 | BPGE0 | 21,408 B | −12 B | 40 / 40 | 41 / 41 | 30 / 30 | 25 / 25 |
-| LeafGreen 1.1 | BPGE1 | 21,412 B | −8 B | 40 / 40 | 41 / 41 | 30 / 30 | 25 / 25 |
+| FireRed 1.0 | BPRE0 | 21,480 B | +76 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
+| FireRed 1.1 | BPRE1 | 21,484 B | +72 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
+| LeafGreen 1.0 | BPGE0 | 21,484 B | +76 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
+| LeafGreen 1.1 | BPGE1 | 21,488 B | +76 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
 
-All four games produced **220 matching emulator captures**. In addition to the 136 shown in the table, the tests compared 40 views in and around Saffron Gym, 14 in and around caves, 27 at Gym exits and other landmarks, two on Route 12 and one in a Pokémon Center for the indoor placement scan.
+All four games produced **232 matching emulator captures**. In addition to the 148 shown in the table, the tests compared 40 views in and around Saffron Gym, 14 in and around caves, 27 at Gym exits and other landmarks, two on Route 12 and one in a Pokémon Center for the indoor placement scan.
 
 ### Rock Tunnel and other caves
 
@@ -41,8 +47,8 @@ All four games produced **220 matching emulator captures**. In addition to the 1
 ### Gyms, landmarks and map coverage
 
 - **[Image comparison](../tests/maps/landmarks.py).** All four revisions produced identical images for each of the 27 views. The tests checked the door beyond each Gym mat, the Fuchsia maze, the Vermilion bins, Nugget Bridge, Cycling Road, Fuchsia's enclosures, Bond Bridge, the S.S. Anne, a ferry harbor, the Network Machine, cave exits and both levels of the Icefall Cave waterfall. The tests also checked the renderer's memory against the compiled files.
-- **[Building records](../tools/sites.py).** Decoding the 64 shared shapes and their position records recovered all 185 entries from the source, in order across 41 layouts.
-- **Wider survey on LeafGreen 1.1.** The emulator entered FPV, turned and returned to the overhead view on 421 of 425 maps. Some samples needed another starting point, later story progress or Flash. Of the 421 successful checks, 398 passed at the first position, 15 at a different position, two after dialogue, four with later story progress and two with Flash. The [four unverified locations](#original-map-survey-and-limitations) were the same as in the original survey. All 100 route crossing cases and 66 gatehouse transitions passed.
+- **[Building records](../tools/sites.py).** Decoding the 66 shared shapes and their position records recovered all 187 entries from the source, in order across 41 layouts.
+- **Wider survey on LeafGreen 1.1.** The emulator entered FPV, turned and returned to the overhead view on 421 of 425 maps. Some samples needed another starting point, later story progress or Flash. Of the 421 successful checks, 397 passed at the first position, 16 at a different position, two after dialogue, four with later story progress and two with Flash. The [four unverified locations](#original-map-survey-and-limitations) were the same as in the original survey. All 100 route crossing cases and 66 gatehouse transitions passed.
 
 The wider survey checks whether the camera works on each map. It cannot confirm every detail from every angle.
 
@@ -51,7 +57,7 @@ The wider survey checks whether the camera works on each map. It cannot confirm 
 The indoor placement, tree, gatehouse, escalator, shop, exterior, plant and ledge checks ran on all four English revisions.
 
 - **[Pokémon Centers](../tests/maps/interiors.py).** In mGBA, the player rode all 19 escalators in both directions. Each trip checked the starting steps, the destination floor, the landing position and whether FPV stayed on.
-- **[Shops and furniture](../tests/maps/shops.py).** The tests checked all 12 Poké Mart counters and registers, including the parcel event in Viridian. Another 13 views covered the Vermilion Fan Club and neighboring house, PC cabinets, shelves, cases, the Department Store, desks, a ship cabin, Pokémon Mansion and both Underground Paths.
+- **[Shops and furniture](../tests/maps/shops.py).** The tests checked all 12 Poké Mart counters and registers, including the parcel event in Viridian. Another 13 views covered the Vermilion Fan Club and neighboring house, PC cabinets, shelves, cases, the Department Store, desks, a ship cabin, Pokémon Mansion and both Underground Paths. The 12 new views are listed [above](#escalators-stairs-and-scenery).
 - **[Indoor placement](../tests/maps/placements.py).** Of 262 maps marked as interiors, 11 use exterior layouts. The tests checked the other 251 rooms, including 101 regular staircases, 45 PC cabinets and their floor tiles, three home PCs, 84 counter and display tiles and 166 shelf positions. The table checks included 188 glass, 56 wood and 160 blue table sections.
 - **[Trees and paths](../tests/maps/trees.py).** Two mGBA views checked the fence and pier on Route 12. The scan sorted all 425 maps by type and inspected 126,161 tiles on 77 maps using outdoor graphics. These include the 76 outdoor maps and the S.S. Anne approach. It checked 23,723 tree-related positions across 49 maps and 207 path edges.
 
@@ -71,7 +77,7 @@ The placement scans use Unicorn to run the compiled rendering rules on the games
 ## Other release checks
 
 - **Identification.** The local verifier checked the 16 MiB size, code, revision and SHA-1 of each supplied image against the [pret/pokefirered reference list](https://github.com/pret/pokefirered/blob/master/README.md). The sender only sees the cartridge's reported identity. The receiver independently checks the game header. These checks cannot authenticate a physical cartridge.
-- **Sender.** The Node test replayed the camera server from the bundled page and compared the installer and transfer bytes with independent builds. All 40 cases passed, covering four accepted identities, malformed data, unsupported games, languages and revisions, allocation failure and a mismatched receipt. Chrome tests used a simulated USB adapter and status events for firmware refusal, connect, waiting, disconnect, progress and all four labels. The 39-item checklist kept separate notes for each game and exported a report marked v1.2.4 at 390 and 1,050 pixels wide.
+- **Sender.** The Node test replayed the camera server from the bundled page and compared the installer and transfer bytes with independent builds. All 40 cases passed, covering four accepted identities, malformed data, unsupported games, languages and revisions, allocation failure and a mismatched receipt. Chrome tests used a simulated USB adapter and status events for firmware refusal, connect, waiting, disconnect, progress and all four labels. The 44-item checklist kept separate notes for each game and exported a report marked v1.3.0 at 390 and 1,050 pixels wide.
 - **Startup.** mGBA ran an in-memory test copy with the cartridge's own Mystery Gift interpreter and simulated link replies. The title sequence ran with the camera installed and off. The tests rejected a damaged transfer, insufficient RAM and each of the other three receivers on every game.
 - **Field.** The test party stopped at the Pallet Town water boundary without Surf. Other checks covered leaving a house, a cave, four close-up directions, sprite depth, repeated toggling and held movement. The Start test checked 2,487 active frames per game, including the party, Bag, Trainer Card, Options, save cancellation and closing the menu. A separate check returned from the Pokédex. The 8,490-frame conversation test covered a sign, multi-page dialogue, both healing responses, PC and shop interaction.
 - **Battles and saving.** Each version reached the native battle transition and commands, opened the Bag and party, ran attack animations, used a Potion, won a fight and showed the experience reward. A separate replay caught a Pokémon, saved a two-member party to blank emulated Flash, then loaded it through Continue with and without the camera. Audio checks measured signal activity and timing in the field and battle. The command view held its horizontal positions for 600 frames with and without the camera. No personal saves were used.
@@ -79,7 +85,7 @@ The placement scans use Unicorn to run the compiled rendering rules on the games
 
 ## Original map survey and limitations
 
-The map and crossing files below record the **1.0.0** survey. The [1.2.4 survey](#gyms-landmarks-and-map-coverage) is summarized above. Use `--wide` to repeat the full survey with the current source.
+The map and crossing files below record the **1.0.0** survey. The [1.3.0 survey](#gyms-landmarks-and-map-coverage) is summarized above. Use `--wide` to repeat the full survey with the current source.
 
 Each game received its own map sweep. [Map samples](results/maps.tsv) retain both the initial result and the final tested position. Each pass required entering the view, turning and leaving it. Of the 421 passes per game, 399 passed initially, 14 at a different spawn, two after dialogue, four with later story conditions and two in Rock Tunnel with Flash active. This includes all 76 outdoor maps. The story and Flash flags were changed only in the test environment.
 
@@ -96,7 +102,7 @@ Each game received its own map sweep. [Map samples](results/maps.tsv) retain bot
 
 The sender contains four builds. Only one is transferred. [The binding table](../tools/bindings.tsv) maps game functions and data to each revision. Each build gets its own generated constants and compiles from the same sources. The [release check](../tests/release/check.py) covers the six compiled sections, receiver, packed data and full exchange for each version.
 
-The 712-byte receiver loads the selected image. The main program and its session state occupy 16,376 of 16,384 bytes. The fast drawing loop uses 1,652 bytes. The two placement banks use 442 and 748 bytes, and the read-only area uses all 2,196 bytes. The 348-byte setup routine runs once in temporary storage. The [memory breakdown](HOW-IT-WORKS.md#how-the-scenery-fits-in-ram) explains how building shapes are shared. The [manifest](results/manifest.json) records the current sizes and hashes for each revision.
+The receiver uses 708 bytes on LeafGreen 1.1 and 712 bytes on the other three revisions. The main program and its session state occupy 16,376 of 16,384 bytes. The fast drawing loop uses 1,656 bytes. The two placement banks use 444 and 746 bytes, and the read-only area uses 2,188 bytes. The 344-byte setup routine runs once in temporary storage. The [memory breakdown](HOW-IT-WORKS.md#how-the-scenery-fits-in-ram) explains how building shapes are shared. The [manifest](results/manifest.json) records the current sizes and hashes for each revision.
 
 ## Reproducing the tests
 
@@ -124,4 +130,4 @@ $env:MGBA_DLL = 'C:\emulator\mgba_libretro.dll'
 python -m tools.verify --wide 'C:\dumps\game.gba'
 ```
 
-Omit `--wide` to run the release checks, including the statue, counter, wall, Saffron Gym, Route 23, Indigo Plateau, cave, landmark, interior, tree, pond, rear entrance, plant, gatehouse and Fly tests, without the additional map survey. Multiple dump paths can be passed together. The runner creates a private temporary directory per game for captures and disposable Flash. The extended report goes in `build/<target>/map-checks.tsv` and the crossing data in `build/<target>/cross_0.tsv`. The verifier builds its test fixtures separately from the sender. Test fixtures, ROMs, screenshots and emulators are never sent to the GBA. The ZIP contains source for the fixtures, with no ROMs, captures, saves or emulator included.
+Omit `--wide` to run the release checks, including the statue, counter, wall, Saffron Gym, Route 23, Indigo Plateau, cave, landmark, interior, tree, pond, rear entrance, plant, gatehouse, escalator, stair landing and Fly tests, without the additional map survey. Multiple dump paths can be passed together. The runner creates a private temporary directory per game for captures and disposable Flash. The extended report goes in `build/<target>/map-checks.tsv` and the crossing data in `build/<target>/cross_0.tsv`. The verifier builds its test fixtures separately from the sender. Test fixtures, ROMs, screenshots and emulators are never sent to the GBA. The ZIP contains source for the fixtures, with no ROMs, captures, saves or emulator included.

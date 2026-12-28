@@ -30,6 +30,8 @@ GAMEPLAY = (
     "maps.exteriors fixture",
     "maps.plants fixture",
     "maps.interiors fixture postgame",
+    "field.landings fixture postgame",
+    "field.landings fixture postgame sample release",
     "maps.shops fixture postgame",
     "maps.placements fixture",
     "maps.trees fixture postgame",

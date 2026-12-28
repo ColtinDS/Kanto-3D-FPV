@@ -39,8 +39,7 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
     if bank == 2 and m in (0x2aa, 0x2ab, 0x2ac, 0x2b2, 0x2b3, 0x2b4, 0x2e7, 0x2ef, 0x365, 0x366, 0x367):
         expect("Center equipment trim", 31)
     if (bank, m) in ((5, 0x2ac), (7, 0x293), (9, 0x2d5), (13, 0x29b), (13, 0x2a3),
-                     (29, 0x2e2), (29, 0x2fb), (33, 0x374), (38, 0x2e1), (52, 0x2c1),
-                     (6, 0x348), (6, 0x34b)) or (bank == 30 and not gate and m in (0x294, 0x296, 0x2a4, 0x2a6)):
+                     (29, 0x2e2), (29, 0x2fb), (33, 0x374), (38, 0x2e1), (52, 0x2c1)) or (bank == 30 and not gate and m in (0x294, 0x296, 0x2a4, 0x2a6)):
         expect("other counter ends", 20)
     if overlay == 0x116d:
         expect("terminal floors", 0)
@@ -64,6 +63,17 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
         expect("cottage equipment", 15)
     if bank == 9 and m in (0x2ab, 0x2ac, 0x2b3, 0x2b4):
         expect("lab housing", 25 + (64 if m < 0x2b3 else 0))
+    if bank == 7:
+        if m in (0x281, 0x283, 0x2a2):
+            expect("wheel overlaps", 0)
+        if m in (0x282, 0x284, 0x28b):
+            expect("Bike Shop props", {0x282: 3, 0x284: 4, 0x28b: 5}[m])
+        if m in (0x2a8, 0x2a9, 0x2a0, 0x2a1, 0x28d, 0x28e, 0x28f, 0x29b, 0x2a4):
+            expect("Bike Shop racks and walls", 31)
+        if m in (0x285, 0x286, 0x287):
+            expect("Bike Shop ceiling trim", 0)
+        if m == 0x288:
+            expect("Bike Shop counter return", 20)
     if bank == 1:
         if m in (0x290, 0x291, 0x298, 0x299, 0x295, 0x285):
             expect("Mart walls", 60)
@@ -116,12 +126,27 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
         expect("office floor edges", 0)
     if bank == 33 and m in (0x33e, 0x33f, 0x346, 0x347):
         expect("office wall returns", 60)
-    if bank == 6:
-        if m in (0x281, 0x2c8, 0x2cb, 0x2d0, 0x2d3, 0x2d8, 0x2db, 0x300, 0x307, 0x308, 0x30c,
-                 0x30d, 0x30f, 0x320, 0x323, 0x328, 0x32b, 0x330, 0x333):
-            expect("link room walls", 60)
-        if m in (0x2a1, 0x2a2, 0x2ac, 0x2ad, 0x2d9, 0x2da, 0x309, 0x30e, 0x331, 0x332):
-            expect("link room thresholds and corners", 0)
+    if bank == 31:
+        if m in (0x2b5, 0x2b6, 0x2e2):
+            expect("Power Plant rocks", 11)
+        if m in (0x2d8, 0x2d9):
+            expect("Power Plant drums", 6)
+        if 0x283 <= m <= 0x287 or 0x2a9 <= m <= 0x2ae or m in (0x293, 0x297, 0x298, 0x2e0):
+            expect("Power Plant backing walls", 60)
+        if m in (0x2d0, 0x2d1):
+            expect("drum overlaps", 0)
+    if bank == 52:
+        if m in (0x380, 0x388, 0x389):
+            expect("Trainer Tower posts", 8)
+        if m == 0x38a:
+            expect("post overlaps", 0)
+        if m == 0x382:
+            expect("wall behind posts", 31)
+    if bank == 13:
+        if m in (0x2b8, 0x2b9, 0x2c0, 0x2c1):
+            expect("Game Corner machines", 9 + (m & 1))
+        if m in (0x2a8, 0x2a9, 0x2d8, 0x2d9):
+            expect("machine overlaps", 0)
     if bank == 33 and m in (0x316, 0x317, 0x31e, 0x31f, 0x388, 0x389, 0x391):
         expect("papers on desks", 20)
     if bank == 38 and m in (0x292,0x293,0x29a,0x29b,0x2b9,0x2ba,0x2bb,0x2c1,0x2c2,0x2c3):
@@ -256,7 +281,7 @@ def all_surfaces(s):
     print("Campaign tiles", dict(counts))
     assert counts["indoor maps"] == 262 and counts["rooms"] == 251
     assert counts["service positions"] == 730 and counts["Center counter ends"] == 41
-    assert counts["Center equipment trim"] == 228 and counts["other counter ends"] == 47
+    assert counts["Center equipment trim"] == 228 and counts["other counter ends"] == 45
     assert counts["terminals"] == counts["terminal floors"] == 45
     assert counts["Mart registers"] == 12 and counts["Mart counters and cases"] == 84
     assert counts["aisle positions"] == 166 and counts["department registers"] == 2
@@ -267,8 +292,15 @@ def all_surfaces(s):
     assert counts["tower statues"] == 4
     assert counts["Indigo Plateau passage"] == 1
     assert counts["office wall returns"] == 136 and counts["office floor edges"] == 525
-    assert counts["link room walls"] and counts["link room thresholds and corners"]
+    assert counts["Power Plant rocks"] == 190 and counts["Power Plant drums"] == 70
+    assert counts["drum overlaps"] == 39 and counts["Power Plant backing walls"] == 225
+    assert counts["Trainer Tower posts"] == 8 * 18 and counts["post overlaps"] == 8 * 5
+    assert counts["wall behind posts"] == 8
+    assert counts["Game Corner machines"] == 30 and counts["machine overlaps"] == 6
     assert counts["lab threshold"] == 3
+    assert counts["Bike Shop props"] == 10 and counts["wheel overlaps"] == 8
+    assert counts["Bike Shop racks and walls"] == 15 and counts["Bike Shop ceiling trim"] == 11
+    assert counts["Bike Shop counter return"] == 1
     assert counts["home PCs"] == 3
     assert counts["rooftop table"] == counts["bed tops"] == counts["lab housing"] == 4
     assert counts["monitor desks"] >= 6 and counts["house seats"] > 0

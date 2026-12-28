@@ -19,7 +19,7 @@ static __attribute__((noinline)) void gate_art(void) {
     }
     if (WORLD->type == 4 && !room() && id != 281) {
         sc->gate = 6;
-        static const u16 faces[] __attribute__((section(".sites_b"))) = {0x299, 0x2c4, 0x297, 0x28f};
+        static const u16 faces[] __attribute__((section(".data.cave_faces"))) = {0x299, 0x2c4, 0x297, 0x28f};
         fill32(FORMS + 60 * 16, 0x20202020, 16);
         for (int i = 0; i < 4; i++)
             copy32(BAND(i), texture(faces[i]), 256);
@@ -50,8 +50,12 @@ static __attribute__((noinline)) void gate_art(void) {
         {0x28, 0x20, 0x20},   {0x28c, 0x284, 0x284}, {0x28d, 0x285, 0x285},
         {0x291, 0x28c, 0x28c}, {0x28d, 0x28d, 0x28d}, {0x28b, 0x283, 0x283},
         {0x2a3, 0x29b, 0x29b}};
+    // Lowering rows of rocks exposes the cutaway beside them. Reuse
+    // the Power Plant's intact wall bands behind the loose props.
+    static const u16 plant[] __attribute__((section(".data.plant"))) = {0x295, 0x28d, 0x285};
+    const u16 *face = id == 168 ? plant : faces[panel];
     for (int i = 0; i < 3; i++) {
-        const u8 *src = texture(faces[panel][i]);
+        const u8 *src = texture(face[i]);
         copy32(BAND(i), src, 256);
         copy32(BAND(i + 3), src, 256);
     }
@@ -92,8 +96,8 @@ static __attribute__((noinline)) void gate_art(void) {
             // Vertical risers on 1F. On the landing, treads recede west.
             static const u8 step[] = {0xc2, 0xce, 0xc4, 0xc1};
             ((u8 *)sc->tex)[119 * 256 + i] = step[h & 3] ^ recolor;
-            static const u8 landing[] = {0xc1, 0xc2, 0xc2, 0xc1, 0xc1, 0xc2, 0xc3, 0xc1,
-                                         0xc1, 0xc3, 0xce, 0xc1, 0xc1, 0xce, 0xc4, 0xc2};
+            static const u8 landing[] __attribute__((section(".data.landing"))) = {
+                0xc1, 0xc2, 0xc2, 0xc1, 0xc1, 0xc2, 0xc3, 0xc1, 0xc1, 0xc3, 0xce, 0xc1, 0xc1, 0xce, 0xc4, 0xc2};
             ((u8 *)sc->tex)[125 * 256 + i] = landing[(i >> 8) * 8 + (x >> 1)] ^ recolor;
             // On the flanks follow the tread outline instead of wrapping
             // stripes around the corner. Keep the shadow under each lip.
@@ -159,7 +163,7 @@ static __attribute__((noinline)) int gate_room(int m, int a) {
             return tex(m);
         // Each flight covers three rows. List the two columns of each
         // row in approach order. Lower floors alternate east and west.
-        static const u8 steps[] = {
+        static const u8 steps[] __attribute__((section(".data.tower_steps"))) = {
             0x9d, 0x9f, 0x96, 0xa4, 0x9e, 0xac, 0xbc, 0xbb, 0xc4, 0xc3, 0xcc, 0xd5,
             0xb1, 0xb2, 0xb9, 0xba, 0xc1, 0xc2, 0xbe, 0xa6, 0xad, 0xae, 0xb5, 0xb6, 0xa5};
         for (u32 i = 0; i < sizeof steps; i++)

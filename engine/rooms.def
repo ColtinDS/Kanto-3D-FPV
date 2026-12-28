@@ -30,23 +30,21 @@
     2b6=FLOOR 2d3=WALL 2d7=WALL
     2da=FLOOR 2df=WALL 320=FLOOR
     326=FLOOR 333=DOOR 33e-33f=WALL
-// Link rooms. Keep the floor, exit mats and north wall art intact.
-6:
-    281=WALL 298=WALL 2a0=TRIM 2a8=TRIM
-    2b0-2bb=WALL 2bc-2bf=TRIM 2c0-2c3=WALL 2c4-2c7=TRIM
-    348=DESK 34b=DESK 341-342=TRIM 338-33b=TRIM
-    2d9-2da=BARE 309=BARE 30e=BARE 331-332=BARE
-    2c8=WALL 2cb=WALL 2cf-2d0=WALL 2d3=WALL
-    2d7-2d8=WALL 2db=WALL 2df=WALL
-    300=WALL 307-308=WALL 30c-30d=WALL 30f=WALL
-    320=WALL 323=WALL 328=WALL 32b=WALL 330=WALL 333=WALL
 // Warden's house
 5:
     2ef-2f1=DESK
     297=TRIM 2ac=DESK // Pewter Museum checkout
 // Bicycle Shop
 7:
-    28e=TRIM 293=DESK
+    // Each rear rack ends at its own base. The wall tools sit behind
+    // the counter and the small displays stand on the shop floor.
+    // Keep the top moulding for the wall sample, with no extra column
+    // above the rack, plant or register when a solid tile touches it.
+    285-287=BARE
+    28d-28f=TRIM 29b=TRIM 2a4=TRIM 2a0-2a1=TRIM 2a8-2a9=TRIM
+    288=DESK 293=DESK
+    // Left wheel overlaps are painted on walkable tiles overhead.
+    281=BARE 282=BIKE 283=BARE 284=RED_BIKE 2a2=BARE 28b=TOOLBOX
 // Bedroom
 8:
     28c=DESK 294=DESK
@@ -87,6 +85,14 @@
 // Display cases
 13:
     29b=DESK 2a3=DESK 2f3=TRIM 303=TRIM
+    // Celadon Game Corner. Clear the upper lip painted in the aisle.
+    2a8-2a9=BARE 2d8-2d9=BARE
+    2b8=SLOT_LEFT 2b9=SLOT_RIGHT 2c0=SLOT_LEFT 2c1=SLOT_RIGHT
+// Power Plant. Treat each drum as a separate capped prop.
+31:
+    2b5-2b6=BOULDER 2e2=BOULDER
+    2d0-2d1=BARE 2e0=WALL 2d8-2d9=DRUM
+    283-287=WALL 293=WALL 297-298=WALL 2a9-2ae=WALL
 // S.S. Anne
 20:
     356=WALL 35e=DOOR 366=WALL
@@ -190,3 +196,5 @@
     289-28b=WALL 291-292=TRIM 2b5=TRIM
     2c1=DESK 2b9=TRIM 2c5-2c7=TRIM 2bd-2bf=TRIM
     2ab=COUNTER 2ce=COUNTER 2e8=DESK 2f0=TRIM 376-377=COUNTER
+    // Post tops overhang the floor, the central wall and other posts.
+    380=POST 388-389=POST 38a=BARE 382=TRIM

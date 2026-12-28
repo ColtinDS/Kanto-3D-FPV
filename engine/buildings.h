@@ -37,6 +37,10 @@
     SITE(3, 12, 28, 4, 90, 0, 10, 0),
     SITE(3, 21, 28, 6, 56, 1, 3, 0),
     SITE(3, 27, 28, 4, 62, 3, 13, 0),
+    // Cerulean's two window-only homes also need a fixed roof line.
+    // The eastern fence must never become the bottom row of the facade.
+    SITE(3, 38, 10, 6, 54, 1, 14, 0),
+    SITE(3, 31, 28, 5, 54, 1, 14, 0),
     // Lavender
     SITE(4, 4, 5, 5, 70, 4, 13, 0),
     SITE(4, 8, 11, 5, 56, 3, 15, 0),

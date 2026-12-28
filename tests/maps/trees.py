@@ -77,8 +77,12 @@ def profiles(bank, m, p):
             return ({0: 2, 3: 1, 8: 4, 11: 3, 16: 2, 19: 1}.get(offset, 0),)
     if bank == 1 and m in (0x2b2, 0x2ba):
         return (3 if m == 0x2b2 else 4,)
-    if bank == 4 and m in (0x2a3, 0x2a4, 0x2a5, 0x2a6, 0x2fa):
-        return (2 if m in (0x2a4, 0x2a6, 0x2fa) else 1,)
+    if bank == 4 and m == 0x2fa:
+        return (2,)
+    if bank == 4 and 0x2a3 <= m <= 0x2a6:
+        # The foreground is the eastern Cerulean roof. Check that its
+        # profile matches the wall below it in the layout sweep.
+        return (41,)
     if bank == 10 and 0x2c0 <= m <= 0x2c3:
         return (1 + m % 2,)
     if bank in (6, 10) and m in (0x294, 0x295, 0x296, 0x2e3, 0x2e4, 0x2ed) and 0x47 in [v & ~0x400 for v in p]:
@@ -159,6 +163,25 @@ def sweep(s):
         cpu.mem_write(address + 76, bytes(4))
         call("scenery")
         call("buildings")
+        if (g, n) == (3, 3):
+            for left, front, width in [(38, 10, 6), (31, 28, 5)]:
+                code = call("describe", left, front) >> 8
+                assert 32 <= code < 60
+                for x in range(left, left + width):
+                    for y in range(front - 3, front + 1):
+                        v = call("describe", x, y) >> 8
+                        expected = 64 if y < front and not cells[y*w+x] & 3072 else code
+                        assert v == expected, ("Cerulean", x, y, v, expected)
+            for y in range(11, 18):
+                assert call("describe", 41, y) >> 8 == 14
+        if (g, n) == (1, 0):
+            for x in (3, 7):
+                assert call("describe", x, 10) >> 8 == 60
+                assert call("describe", x, 11) >> 8 == 14
+                assert call("describe", x, 12) >> 8 == 14
+        if (g, n) == (3, 59):
+            assert call("describe", 42, 4) >> 8 == 0
+            assert call("describe", 42, 5) >> 8 == 14
         for i, a in enumerate(cells):
             m = a & 1023
             if bank == 10 and (0x2c8 <= m <= 0x2e2 or m == 0x31c):

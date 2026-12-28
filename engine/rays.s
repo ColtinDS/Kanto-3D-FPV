@@ -313,7 +313,8 @@ ray:
     ldrb r1,[r0,#63]
     cmp r1,#0
     beq .floor
-    cmp r1,#30
+    ldr r2,[r12,#116]                 @ minimum prop height for sprite occlusion
+    cmp r1,r2
     ldrge r2,[r12,#64]
     cmpge r2,r3
     strgt r3,[r12,#64]

@@ -41,6 +41,7 @@ void setup(void) {
     scene(0x4079, 4);
     scene(0x4083, 1);
     scene(0x4089, 1);
+    flag(0x26d); // The Game Corner staircase is open in both directions.
 #endif
     const unsigned char *spawn = (const unsigned char *)0x08efffe0;
     ((void (*)(int, int, int, int, int))ROM_SetWarpDestination_THUMB)(spawn[0], spawn[1], -1,

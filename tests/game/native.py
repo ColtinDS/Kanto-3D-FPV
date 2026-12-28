@@ -111,7 +111,7 @@ elif "cave" in sys.argv:
 else:
     assert "fixture" in sys.argv
     # Time the encounter for a damaging move so the Potion can be tested.
-    seq("320 4:R+SEL 151::first")
+    seq("320 4:R+SEL 155::first")
     inspect(1, 1, 28)
     seq("100:DOWN 80:UP 120:DOWN 200::encounter 5:A 350::wild 5:A 340::command")
     choice = inspect(0, 1, 28)

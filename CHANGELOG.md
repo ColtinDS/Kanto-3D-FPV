@@ -1,5 +1,32 @@
 # Kanto 3D FPV changelog
 
+## [1.3.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.3.0)
+
+### Escalators, stairs and doorways
+
+- **Pokémon Centers.** Fixed a turn that could send you straight back down the escalator when you held **↑**. You now face into the room when you step off, whether you’re going upstairs or downstairs. This covers all 19 Pokémon Centers in Kanto and the Sevii Islands.
+- **Staircases and other exits.** FPV now follows the direction the game gives your Trainer on arrival. This fixes the same problem on stairs that reverse direction between floors, including those in the Rocket Hideout and Celadon Department Store. Doorways and directional exits use the same correction. Walking backward or sideways across a connected route still keeps your view steady.
+
+### Cerulean City, fences and coastal paths
+
+- **House exteriors.** Fixed two Cerulean houses with windows across the front. The roof and windows stay level, and the fence beside the eastern house ends below the wall. The fence used to pull part of the house upward and leave a strip of grass through the middle.
+- **Bicycle Shop.** Separated the red and yellow bicycles so the rows no longer stack on top of each other. Restored the wheels and handlebars, put both toolboxes on the floor and lined up the tools on the back wall. Fixed the ends of the display racks and the extra wall strips above the plant and register.
+- **Viridian Forest and the Sevii Islands.** Separated the north gate from the adjoining fence posts. Fixed patches of coastal grass that could rise above fences and roofs, including on Green Path on Six Island.
+
+### Power Plant, Trainer Tower and Celadon Game Corner
+
+- **Power Plant.** Fixed 190 boulders and 70 barrels that could stack into walls. The barrels have individual lids, the rows stay separate and the wall behind them no longer has black gaps. Items behind a barrel no longer appear on its front.
+- **Trainer Tower.** Fixed all 144 white posts across the eight challenge floors on Seven Island. Each post has a single rounded top. Trainers behind the posts no longer show through them.
+- **Celadon Game Corner.** Fixed 30 slot machine positions. The two sides of each row line up, the tops stay at cabinet height and the aisles stay clear when you look down them.
+
+### Memory and testing
+
+Removed 43 bytes of unused room data and changed how the compiler groups frequently used values in RAM. The renderer reuses space for outdoor scenery to draw indoor objects. Both drawing buffers stay the same size. The compressed program sent to the game is **72 to 76 bytes larger** than in 1.2.4, depending on the revision.
+
+The offline cartridge checklist now includes 44 checks. The emulator tests cover 162 directions of travel on escalators and stairs, including the rooftop exit at Celadon Department Store.
+
+[Release notes](docs/releases/v1.3.0.md) · [Compare with 1.2.4](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.2.4...v1.3.0)
+
 ## [1.2.4](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.4)
 
 ### Route 23 and Indigo Plateau

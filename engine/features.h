@@ -17,8 +17,8 @@ static __attribute__((noinline)) void classify(u8 *out, const u8 *p, unsigned ba
                 unsigned spec = codes[v >> 3];
                 if (!spec)
                     spec = *p++;
-                if (spec >= 84)
-                    to += spec - 76;
+                if (spec >= 108)
+                    to += spec - 100;
                 else
                     for (unsigned n = 0; n <= (spec & 3); n++)
                         *to++ = spec >> 2;

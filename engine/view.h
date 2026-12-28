@@ -17,7 +17,7 @@
 // 183..198 sky, 199..202 height and style lookup, 203..207 siding, 208..213 wall/door bands.
 // Indoors, reuse 116..118 for the TV, 119..126 for steps, 127 for the lower
 // landing, 128..131 for the terminal and 134 for the edge of a table.
-// Indoor props use 135..142. The room classification table uses 143..146.
+// Indoor props use 135..142 and other indoor props 147..182. The room rules use 143..146.
 // On Route 23 the three wall panels start at 131, 175 and 203.
 #define CACHE_N 116
 static struct Shot *SHOT;
@@ -48,7 +48,7 @@ struct Camera3 {
     u32 angle;
     u16 step;
     u16 col;
-    int reserved[2];
+    int occluderHeight, reserved;
     u16 shown;
     u8 choice, _pad;
     int realX, realY;
@@ -97,11 +97,12 @@ static const u16 *layers(int m) {
     return bank(m)->metatiles + index_of(m) * 8;
 }
 #define BACKGROUND_ONLY 1024
+#define FOREGROUND_ONLY 2048
 /* Lazily expand a metatile to a linear texture using the live VRAM tiles,
  * flips, palette banks and the original two layers. */
 static __attribute__((noinline)) int tex(u32 m) {
     struct Camera3 *s = sc;
-    int bare = m >> 10;
+    int layer = m >> 10;
     m &= 1023;
     int n = s->slot[m];
     if (n)
@@ -131,7 +132,7 @@ static __attribute__((noinline)) int tex(u32 m) {
     const u16 *p = layers(m);
     u32 row[16];
     for (int i = 0; i < 4; i++) {
-        u32 a = p[i], b = bare ? 0 : p[i + 4];
+        u32 a = layer == 2 ? 0 : p[i], b = layer == 1 ? 0 : p[i + 4];
         ((PaintFn)SHOT->code)((u32 *)(0x6000000 + 32 * (a & 1023)),
                               (u32 *)(0x6000000 + 32 * (b & 1023)), a | (b << 16), row);
         u32 *o = (u32 *)out + (i & 1) * 2 + (i >> 1) * 32;
@@ -316,6 +317,7 @@ static int cell(int x, int y) {
 static __attribute__((noinline)) int league(void) {
     return (u32)sc->layout->tilesets[1] == ROM_gTileset_General + 10 * 24;
 }
+#include "features.h"
 static __attribute__((noinline)) int solid(int a) {
     if (!(a & 0xc00))
         return 0;
@@ -325,10 +327,12 @@ static __attribute__((noinline)) int solid(int a) {
     // A League plinth occupies its own cell in front of the column.
     if (m == 8 || (!sc->inside && FEATURES[m] == 20))
         return 0;
+    // Do not pull Power Plant props into adjacent wall faces.
+    if (WORLD->layoutId == 168 && FITTINGS[m])
+        return 0;
     u32 attr = attributes(m);
     return !(attr & 0x400) && (attr & 255) - 0x10u >= 16 && (attr & 0xfc) != 0x38;
 }
-#include "features.h"
 #include "scenery.h"
 static int center_room(void);
 #include "gates.h"
@@ -527,6 +531,7 @@ struct Ray {
     u32 *pending, *first;
     int roofStep, roofOffset;
     int (*pitch)(struct Ray *, int, int);
+    int occluderHeight;
 };
 /* The first camera projects the eave at the hit and the ridge farther
  * back at half pitch. Stretch the source roof between those screen rows.
@@ -621,7 +626,8 @@ static __attribute__((noinline)) void column(int c) {
                     layers,
                     0,
                     0,
-                    pitch};
+                    pitch,
+                    s->occluderHeight};
     ray(&p);
     SHOT->depth[c] = p.depth >> 10;
 }

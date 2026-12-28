@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.4/Kanto-3D-FPV-v1.2.4.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.3.0/Kanto-3D-FPV-v1.3.0.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -38,6 +38,12 @@ Edit the indoor or outdoor definition file and rebuild. Each section starts with
 
 For service desks, check the decorative ends as well as tiles with behavior `0x80`. The [placement test](../tests/maps/placements.py) checks both. Use the [indoor statue tests](../tests/maps/statues.py) for figures that overlap walls or furniture and the [boundary tests](../tests/maps/boundaries.py) for office shutters and floor edges.
 
+For rows of objects, use the [shop and scenery checks](../tests/maps/shops.py) to compare the display and the wall or aisle behind it. The tests cover both Cerulean houses through the [outdoor scan](../tests/maps/trees.py), as well as bicycles, barrels, rocks, posts and slot machines through the [placement scan](../tests/maps/placements.py).
+
+### Checking arrival direction
+
+The [input code](../engine/lens.h) synchronizes the view with the Trainer after the game handles the landing. The [landing tests](../tests/field/landings.py) find both ends of each staircase or escalator from the game maps. Run the [verifier](TESTING.md#reproducing-the-tests) to check holding forward and releasing it during travel. The disposable test party has the Game Corner stairs unlocked. Connected route boundaries and Fly use separate checks.
+
 ### Checking Gym walls and Route 23
 
 Run the [Saffron Gym checks](../tests/maps/walls.py) and [League checks](../tests/maps/league.py) with the [emulator verifier](TESTING.md#reproducing-the-tests). The first test looks in four directions from each of the nine rooms, then checks a warp pad and the exit. The second finds the statue artwork in the game maps and checks the pedestal, the tile behind it and the surface under each span. It also crosses the steps between Route 23 and Indigo Plateau in all three lanes, facing both directions.
@@ -68,7 +74,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.2.4.json](../tests/release/v1.2.4.json) are the expected checksums for [v1.2.4](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.2.4). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.3.0.json](../tests/release/v1.3.0.json) are the expected checksums for [v1.3.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.3.0). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |

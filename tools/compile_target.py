@@ -23,6 +23,18 @@ def invoke(*args):
     subprocess.run([ZIG, *args], cwd=ROOT, check=True)
 
 
+# On Thumb-1, strength-reducing loops creates extra pointer variables
+# and spills. Keep indexed loops and let adjacent globals share a base
+# address, reducing the number of pointers stored in the Thumb code.
+# Allow loop interchange for smaller loop bodies in the resident module.
+NATIVE_FLAGS = [
+    "-fno-unroll-loops", "-fno-strict-overflow", "-ffunction-sections",
+    "-mllvm", "-disable-machine-licm", "-mllvm", "-inline-threshold=0",
+    "-mllvm", "-disable-machine-cse", "-mllvm", "-disable-lsr",
+    "-mllvm", "-arm-global-merge=true", "-mllvm", "-enable-loopinterchange",
+]
+
+
 def compile_one(output, source, name, mode="arm", optimization="-O2"):
     obj = output / f"{name}.o"
     invoke(
@@ -45,7 +57,7 @@ def compile_one(output, source, name, mode="arm", optimization="-O2"):
         "-I",
         output,
         optimization,
-        *(["-fno-unroll-loops", "-fno-strict-overflow", "-ffunction-sections", "-mllvm", "-disable-machine-licm", "-mllvm", "-inline-threshold=0", "-mllvm", "-disable-machine-cse"] if name == "native" else []),
+        *(NATIVE_FLAGS if name == "native" else []),
         "-c",
         source,
         "-o",

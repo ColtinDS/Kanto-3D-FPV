@@ -7,6 +7,8 @@
     009=8 010-011=8 0d4=8
     0db-0dd=8 0e4=8 1e6=8
     00e-00f=14
+// The coastal turf above Sevii fences and roofs is ground even where blocked.
+    132-133=8
 // The Gym sign already includes the painted crown. Its tile is cached
 // with the overlay for the upright sign, so use clean turf underneath.
     160=14
@@ -104,7 +106,8 @@
 34:
     283=6 286-287=8
     281=8 288-28a=14
-    2a7=1
+// Viridian Forest. The narrow gate returns and fence ends are separate.
+    28b=6 28d=6 2a6-2a7=2
 61:
     346=7
     396=4 // Bond Bridge east beach

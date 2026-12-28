@@ -3,14 +3,23 @@
  * texels reveal the actual ground, sky or another object behind them. */
 #define ART(n) ((u8 *)sc->tex + (135 + (n) * 4) * 256)
 #define SKY ((u8 *)sc->tex + 183 * 256)
-// A plant uses palette zero over a different floor in each room.
+// Inside, retain just the prop palette. Outside, remove the grass shades.
 static __attribute__((noinline)) void prop(int id, int bottom, int top, int height) {
     const u8 *a = texture(bottom), *b = texture(top);
+    // Post edges share palette 12 with the floor. Drop only the three
+    // floor shades so the white highlight stays intact.
+    static const u8 palettes[] __attribute__((section(".data.palettes"))) = {0, 0, 0, 8, 8, 8, 8, 0, 12, 8, 8, 7};
+    int palette = bottom == 0x2b8 ? 12 : palettes[id];
     for (int x = 0; x < 16; x++) {
         u8 *col = ART(id) + 64 * x;
+        // Fit a 21px bicycle onto one square, including the five
+        // pixels of wheel and handlebar painted on the next floor tile.
+        int u = (id == 3 || id == 4) ? ((21 * x + 8) >> 4) - 5 : x;
+        const u8 *front = u < 0 ? b : a;
         for (int h = 0; h < height; h++) {
-            int c = (h < 16 ? a : b)[((15 - h) & 15) * 16 + x];
-            if (id >= 2 ? (unsigned)(c - 8) < 8 : (c >> 4) != (bottom == 0x2b8 ? 12 : 0))
+            int c = (h < 16 ? front : b)[((15 - h) & 15) * 16 + (u & 15)];
+            if (sc->inside ? (c >> 4) != palette || (id == 8 && (unsigned)(c - 0xc9) < 3)
+                           : (unsigned)(c - 8) < 8)
                 c = 0;
             col[h] = c;
         }
@@ -28,6 +37,9 @@ static __attribute__((noinline)) int room(void) {
 }
 static inline __attribute__((always_inline)) void room_art(void);
 static __attribute__((noinline)) void panorama(void) {
+    // Use the normal depth cutoff everywhere except rooms where solid,
+    // low props would otherwise show items or trainers through their faces.
+    sc->occluderHeight = 30;
     if (sc->inside) {
         // Exact RGB555 ramps for the two ceiling blends. Keep index 0 free.
         static const u16 ceiling[][11] __attribute__((section(".data.ceiling"))) = {
@@ -44,12 +56,46 @@ static __attribute__((noinline)) void panorama(void) {
             int base = WORLD->layoutId == 222 ? 0x32f : WORLD->layoutId == 167 ? 0x2d7 : 0x248;
             prop(0, bin ? 0x2b8 : 0x4f, bin ? 0x2b8 : 0x47, bin ? 16 : 32);
             prop(1, base, 0x240, 32);
+            // ART(2) holds the tile rules. Additional indoor props use
+            // free outdoor slots, indexed in the same order as fittings.
+            // Each row is one source object. Preserve slot 7 for the
+            // grass proximity check in rays.s. Rocks share the floor
+            // palette, so read their overlay in isolation.
+            static const struct {
+                u8 slot, height;
+                u16 base, cap;
+            } props[] __attribute__((section(".data.props"))) = {
+                {3, 16, 0x282, 0x281}, {4, 16, 0x284, 0x283}, {5, 16, 0x28b, 0x28b},
+                {6, 22, 0x2d9, 0x2d0}, {11, 16, 0x2b6 | FOREGROUND_ONLY, 0x2b6 | FOREGROUND_ONLY},
+                {8, 19, 0x380, 0x38a},
+                {9, 30, 0x2c0, 0x2a8}, {10, 30, 0x2c1, 0x2a9}
+            };
+            int id = WORLD->layoutId;
+            int k = 0, stop = 0;
+            if (id == 26) { // Bike Shop
+                stop = 3;
+            } else if (id == 27) { // Game Corner
+                k = 6;
+                stop = 8;
+            } else if (id == 168) { // Power Plant
+                k = 3;
+                stop = 5;
+            } else if ((unsigned)(id - 298) < 8) { // Trainer Tower
+                k = 5;
+                stop = 6;
+            }
+            if (k == 3 || k == 5)
+                sc->occluderHeight = 16;
+            for (; k < stop; k++)
+                prop(props[k].slot, props[k].base, props[k].cap, props[k].height);
             // Release temporary samples before pinning the wall bands.
             while (sc->next)
                 sc->slot[sc->id[--sc->next]] = 0;
             for (int face = 0; face < 4; face++) {
                 SHOT->art[face][1] = ART(0);
                 SHOT->art[face][2] = ART(1);
+                for (int i = 3; i <= 11; i++)
+                    SHOT->art[face][i] = ART(i);
             }
             // Reserve one continuous wall, including the ceiling trim. Never
             // fetch the tile above the void to draw the top half of a corner.
@@ -82,7 +128,7 @@ static __attribute__((noinline)) void panorama(void) {
     }
 }
 static __attribute__((noinline)) void canopy(void) {
-    static const u8 pieces[] = {0x26, 0x27, 0x1e, 0x1f, 0xe, 0xf};
+    static const u8 pieces[] __attribute__((section(".data.pieces"))) = {0x26, 0x27, 0x1e, 0x1f, 0xe, 0xf};
     for (int i = 0; i < 6; i++)
         tex(pieces[i]);
     // Two aligned halves for a tree. Eliminate overhead lawn in the
@@ -148,7 +194,7 @@ static inline int wide_kind(int m, int type) {
     return (unsigned)(m - 0x2f5) < sizeof safari ? safari[m - 0x2f5] : 0;
 }
 static void broad_canopy(int safari) {
-    static const u16 forest[][3] = {
+    static const u16 forest[][3] __attribute__((section(".data.forest"))) = {
         {0x2a3, 0x2a4, 0x2a5}, {0x2a0, 0x2a1, 0x2a2}, {0x288, 0x299, 0x28a}};
     static const u16 zone[][3] = {
         {0x30d, 0x30e, 0x30f}, {0x305, 0x306, 0x307}, {0x318, 0x319, 0x31a}, {0x308, 0x309, 0x30a}};
@@ -189,7 +235,7 @@ static __attribute__((noinline)) void arch(u8 *p, int height, int rim, int dark)
 }
 // On League maps the mailbox flank, second sign half and ferry
 // siding are unused. They can hold three complete 48-pixel faces.
-static const u8 masonry[] __attribute__((section(".sites_a"))) = {131, 175, 203};
+static const u8 masonry[] __attribute__((section(".data.masonry"))) = {131, 175, 203};
 static __attribute__((noinline)) void scenery(void) {
     classify(FEATURES, outdoor, ((u32)sc->layout->tilesets[1] - ROM_gTileset_General) >> 3);
     fill32(ART(0), 0, 12 * 1024);

@@ -40,28 +40,30 @@ FPV should work on most GBA flashcarts. The two tested models are SuperChis and 
 
 **I am still looking down at the map.** FPV starts off. Wait until a dialogue box, script, fade or menu finishes, then try the toggle from a normal outdoor position. Release R after toggling. If you reset after receiving the transfer, send it again.
 
-**I landed facing a Pokémon Center door.** Check for **v1.2.4** at the top of the sender. An older copy of the HTML file still sends its original version. Finish any save in progress, restart normally and send FPV from the updated page. The south-facing view applies when you finish a flight with FPV on.
+**I ride straight back on the escalator.** Check for **v1.3.0** in the sender and send it again after a normal restart. Hold **↑** to walk forward as you step off. Try releasing the button during the ride, too. On some Pokémon Tower and S.S. Anne landings, the path turns immediately. Use **←** or **→** to face the open path. In the rear stairwell at Celadon Condominiums, release **↑** on the floor you want because the next staircase is only one step away.
+
+**I landed facing a Pokémon Center door.** Check for **v1.3.0** at the top of the sender. An older copy of the HTML file still sends its original version. Finish any save in progress, restart normally and send FPV from the updated page. The south-facing view applies when you finish a flight with FPV on.
 
 **How do I move sideways?** In first person, press **L** to step left or **R** to step right without turning. Use **←** and **→** on the D-pad to turn. If you just used **R + SELECT**, release both buttons before pressing **R** again.
 
-**I see repeated statues, stripes along Route 23 or a counter that reaches the ceiling.** Check for **v1.2.4** at the top of the sender. If you still have an older version in memory, finish saving, restart normally and send the new version. Look at the object from the front and side with **L** or **R**, then press **R + SELECT** to compare the same spot from overhead. Include both views and the nearest landmark or building floor in your report.
+**I see repeated statues, stripes along Route 23 or a counter that reaches the ceiling.** Check for **v1.3.0** at the top of the sender. If you still have an older version in memory, finish saving, restart normally and send the new version. Look at the object from the front and side with **L** or **R**, then press **R + SELECT** to compare the same spot from overhead. Include both views and the nearest landmark or building floor in your report.
 
 **The arches above the Indigo Plateau steps are missing.** The first-person view shows a clear path with low rails and one statue on either side at the bottom. The arches are visible in the overhead view. This is intentional.
 
-**A roof, wall or pond looks wrong.** Check for **v1.2.4** in the sender header. The connection log shows the game revision separately as 1.0 or 1.1. Step back to see the roof, then use **R + SELECT** to compare the same spot from overhead. If you see an extra door, a repeated pond rim or a wall cutting across a path, include both views and the direction you faced in your report.
+**A roof, wall or pond looks wrong.** Check for **v1.3.0** in the sender header. The connection log shows the game revision separately as 1.0 or 1.1. Step back to see the roof, then use **R + SELECT** to compare the same spot from overhead. If you see an extra door, a repeated pond rim or a wall cutting across a path, include both views and the direction you faced in your report.
 
-**A cave entrance looks like solid rock.** Check for **v1.2.4** at the top of the sender and resend FPV if needed. Some entrances stay sealed until you open them in the game. Use **R + SELECT** to compare the same spot from overhead. If a usable opening is missing in first person, include the location, floor, direction and both views in your report.
+**A cave entrance looks like solid rock.** Check for **v1.3.0** at the top of the sender and resend FPV if needed. Some entrances stay sealed until you open them in the game. Use **R + SELECT** to compare the same spot from overhead. If a usable opening is missing in first person, include the location, floor, direction and both views in your report.
 
 **The view pauses in a menu or battle.** Full-screen pages and battles use the original display. Returning to Start can briefly show a black background while the field redraws. If the view stays unavailable, try a normal outdoor area. In Rock Tunnel, the darkness effect can prevent FPV until Flash is active.
 
 **The game looks or behaves unexpectedly.** Stop without saving. Once any save operation has finished, reset to return to the ordinary game. If the problem remains, check the cartridge normally before attempting another transfer.
 
-**A shelf, staircase or tree changes shape when I turn.** Check that you're using **v1.2.4**. Compare the object from the front and side, then press **R + SELECT** to show the same position from overhead. Include the town or route, the building and floor if indoors, and the direction you were looking.
+**Objects stack up or change shape when I turn.** Check that you're using **v1.3.0**. Compare the object from the front and side, then press **R + SELECT** to show the same position from overhead. Include the town or route, the building and floor if indoors, and the direction you were looking.
 
 ## Reporting a reproducible problem
 
 [Open a GitHub issue](https://github.com/ColtinDS/Kanto-3D-FPV/issues/new/choose) with the game, revision, console model, GB-Link firmware and browser. Include the exact message or location, which direction you faced, the buttons you pressed and what happened next. Mention whether the same thing happens after a normal restart without FPV.
 
-To use the optional offline checklist, extract the [v1.2.4 release ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.2.4/Kanto-3D-FPV-v1.2.4.zip). Open `Cartridge-tests.html` in the same folder as `Kanto-3D-FPV.html`. The **Open GB-Link sender** link works when those two files are together.
+To use the optional offline checklist, extract the [v1.3.0 release ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.3.0/Kanto-3D-FPV-v1.3.0.zip). Open `Cartridge-tests.html` in the same folder as `Kanto-3D-FPV.html`. The **Open GB-Link sender** link works when those two files are together.
 
 Download or copy your notes before closing the tab. Review any log or screenshot for personal information. Please do not attach ROMs or saves.

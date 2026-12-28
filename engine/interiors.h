@@ -40,6 +40,10 @@ static inline __attribute__((always_inline)) void room_art(void) {
 // Map entry expands the tile rules for this room only.
 static inline __attribute__((always_inline)) int fittings(int m) {
     int mode = FITTINGS[m];
+    if (mode >= BIKE) {
+        static const u8 floor[] __attribute__((section(".data.floors"))) = {0x9e, 0x9e, 0x9e, 0x9f, 0, 0xee, 0x91, 0x91, 0x9f};
+        return tex(0x200 + floor[mode - BIKE]) | ((mode - BIKE + 3) << 8);
+    }
     switch (mode) {
     case NONE: return 0;
     case BARE:
