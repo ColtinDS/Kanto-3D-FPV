@@ -4,16 +4,17 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.4.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.0/Kanto-3D-FPV-v1.4.0.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.0) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.4.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.1/Kanto-3D-FPV-v1.4.1.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.1) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.4.0** at the top of the page and send FPV again. Keep using your existing save.
+Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.4.1** at the top of the page and send FPV again. Keep using your existing save.
 
-## What's new in 1.4.0
+## What's new in 1.4.1
 
-- **Vermilion City and the S.S. Anne.** The ferry tent has a clear path between its posts. The same fix covers the eastern pier and the ship side. Inside the ship, beds lie flat and plates sit on the kitchen counter.
-- **Finding your way.** Both drops on Pokémon Mansion 3F are visible before you jump. Fixed the Power Plant exits, the Safari Zone exit, the Saffron gates on Routes 5 and 6 and the view down the Indigo Plateau steps.
-- **Indoor scenery.** Fixed the shuttle and display cases in Pewter Museum, the lobby fountains at Silph Co. and the rubble by the desk in Pokémon Mansion.
-- **Kanto and the Sevii Islands.** Fixed the approaches to Cinnabar and Five Island, the water behind the ferries at all nine island harbors, several cliff edges, the rocks on Kindle Road and Mt. Ember, and the side view of Memorial Pillar.
+- **Cave exits.** You can see the stone sides of the opening even when you’re standing on the last tile facing out.
+- **Approaching town.** Fixed the views of the Cinnabar Gym and Poké Mart from Route 20 and the Pokémon Centers on Five Island and Seven Island from the neighboring maps.
+- **Inside buildings.** Lowered the Cinnabar lab benches, the S.S. Anne cabin tables and the bin beside the stairs. Fixed the west wall near Zapdos and the walls and rubble in Pokémon Mansion.
+- **Outdoors.** Restored the lamps and rails on Cycling Road. The officer in Cerulean stays behind the shrubs. You can see the sky from the Celadon and Trainer Tower rooftops and from Navel Rock Summit.
+- **Memory.** Sharing scenery rules and packing the data more tightly kept the extra RAM needed for all 13 fixes to just 3 bytes.
 
 Your controls and save work the same way. See the [full changelog](CHANGELOG.md) for the details.
 
@@ -39,9 +40,9 @@ On a flashcart, launch your own unmodified copy of the game and use Mystery Gift
 
 FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
 
-The sender identifies the game and revision automatically. I verified **FPV v1.4.0** on all four English cartridges with GB-Link. The [test report](docs/TESTING.md) also covers the separate emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
+The sender identifies the game and revision automatically. I verified **FPV v1.4.1** on all four English cartridges with GB-Link. The [test report](docs/TESTING.md) also covers the separate emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
 
-| English cartridge | Game code | Revision | Cartridge tested with FPV 1.4.0 |
+| English cartridge | Game code | Revision | Cartridge tested with FPV 1.4.1 |
 | --- | --- | --- | --- |
 | FireRed 1.0 | BPRE | 0 | Working |
 | FireRed 1.1 | BPRE | 1 | Working |

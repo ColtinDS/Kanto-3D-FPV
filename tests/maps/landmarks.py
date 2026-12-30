@@ -5,8 +5,8 @@ The generated screenshots are local test artifacts only.
 """
 from pathlib import Path
 
-from tests.emulator.probe import EWRAM
-from tests.maps.details import look, rendered
+from tests.emulator.probe import EWRAM, scene
+from tests.maps.details import TEXTURES, look, rendered
 
 # Valid sample positions in the postgame fixture. Facing east, south,
 # west and north is numbered 0, 1, 2 and 3 respectively.
@@ -19,7 +19,8 @@ SAMPLES = (
     ("maze", 11, 3, 7, 18, 3, [(7, 16, 0)]),
     ("bins", 9, 6, 5, 16, 3, [(5, 14, 1)]),
     ("nugget", 3, 43, 11, 24, 2, [(9, 24, 18)]),
-    ("cycle", 3, 35, 12, 80, 0, [(22, 82, 18)]),
+    # One cutout lamp at the center, with a normal fence on each side.
+    ("cycle", 3, 35, 12, 80, 0, [(22, 81, 14), (22, 82, 11), (22, 83, 14)]),
     ("pens", 3, 7, 19, 9, 2, [(17, 10, 18)]),
     ("bond", 3, 48, 55, 10, 0, [(57, 11, 30)]),
     ("ship", 1, 7, 7, 4, 2, [(0, 4, 60)]),
@@ -51,6 +52,13 @@ def check():
         s = look(g, n, x, y, direction, name)
         for offset, expected in banks.items():
             assert s[offset:offset + len(expected)] == expected, (name, hex(offset))
+        if name == "cycle":
+            # Slot 8 is shared with shrubs outside Cycling Road. Reject a
+            # shrub, lawn-colored rectangle or an empty slot at this site.
+            start = scene(s) + TEXTURES + (135 + 8 * 4) * 256
+            pixels = s[start:start + 16 * 64]
+            assert max(pixels[63::64]) == 32
+            assert 0xbd in pixels and 0xbf not in pixels
         for col, row, profile in checks:
             cell = rendered(s, col, row)
             assert cell and (cell >> 8) & 63 == profile, (name, col, row, hex(cell))

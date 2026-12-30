@@ -108,6 +108,10 @@ static inline void view_init(void) {
     // The summit is open air even though its map type is cave.
     int outside = WORLD->type <= 3 || WORLD->layoutId == 118 || WORLD->layoutId == 281;
     s->inside = !outside && WORLD->layoutId != 123 && WORLD->layoutId != 315;
+    // Retain local tileset handling on the three roofs and Navel Rock.
+    int id = WORLD->layoutId;
+    if (id == 187 || id == 197 || id == 306 || id == 345)
+        s->inside = 2;
     // Tileset descriptors have a 24-byte stride. Cache the compact
     // eight-byte tags once, before any textures are expanded.
     int tag = ((u32)s->layout->tilesets[1] - ROM_gTileset_General) >> 3;

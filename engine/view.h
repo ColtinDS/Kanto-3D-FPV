@@ -259,7 +259,7 @@ static __attribute__((noinline)) void buildings(void) {
         MATERIALS[k + 5] = stripe ? 0x2a : i >= 8 && i < 11 ? 0x21 : door;
     }
 }
-static inline __attribute__((always_inline)) int facade(int x, int y, int m, int a) {
+static __attribute__((noinline)) int facade(int x, int y, int m, int a) {
     int across = abs_i(x - sc->pierX), back = y - sc->pierY;
     if (across <= 3 && back >= 1 && back <= 5) {
         // Keep the floating moorings separate from the five roof panels.
@@ -334,8 +334,8 @@ static __attribute__((noinline)) int solid(int a) {
     // A League plinth occupies its own cell in front of the column.
     if (m == 8 || (!sc->inside && FEATURES[m] == 20))
         return 0;
-    // Do not pull Power Plant props into adjacent wall faces.
-    if (WORLD->layoutId == 168 && FITTINGS[m])
+    // Keep loose objects out of adjacent wall and window bands.
+    if ((sc->secondary == 129 || sc->secondary == 147) && FITTINGS[m])
         return 0;
     u32 attr = attributes(m);
     return !(attr & 0x400) && (attr & 255) - 0x10u >= 16 && (attr & 0xfc) != 0x38;
@@ -375,8 +375,20 @@ static __attribute__((noinline)) int cave(int y, int a, int m) {
 static __attribute__((noinline)) int describe(int x, int y) {
     int a = cell(x, y), m = a & 1023;
     int height = 0, foot = y;
-    if (sc->secondary == 18 && FEATURES[m] >= 22)
+    if ((FEATURES[m] & 254) == 22 && sc->secondary == 18)
         return tex(0x1c1) | (FEATURES[m] == 22 ? (m - 0x2d4 + 0x85) << 8 : 0);
+    // Lower the outer fascia below eye level. Preserve the penthouses,
+    // vending machines and the landing at the top of Trainer Tower.
+    if (sc->inside == 2) {
+        int tag = sc->secondary;
+        if (tag == 177)
+            return tex(m);
+        int keep = tag == 192 ? m >= 0x349 && m < 0x36b :
+                   tag == 159 ? ((unsigned)(x - 8) < 4 && (unsigned)(y - 13) < 7) || m < 0x319 :
+                   y <= 15 && x >= 16 && x <= 24;
+        if (!keep && (a & 0xc00) && !FITTINGS[m])
+            return tex(m) | (18 << 8);
+    }
     if (sc->gate == 6)
         return cave(y, a, m);
     // Only the blocking pot cell owns a plant. Keep the wall/floor layer
@@ -452,8 +464,8 @@ static __attribute__((noinline)) int describe(int x, int y) {
         // The Five Island roof reaches the water in plan view. Expose
         // the grass under its top row and the adjacent end cap.
         // In this tileset that cap is at padded x=28 on Five Island,
-        // x=76 from Water Labyrinth. Other cliff corners end at x=27.
-        if (sc->secondary == 186 && ((m - 0x300u) < 5 || (m == 0x11f && x >= 28)))
+        // x=76 from Water Labyrinth and x=4 from Five Isle Meadow.
+        if (sc->secondary == 186 && ((m - 0x300u) < 5 || (m == 0x11f && (x >= 28 || x == 4))))
             return 0x4000 | tex(m);
         int building = facade(x, y, m, a);
         if (building)
@@ -483,7 +495,7 @@ static __attribute__((noinline)) int describe(int x, int y) {
         // map to rail, foot L/R, canopy L/R, lawn or Pallet's mailbox.
         // On long runs a roof tile has no reliable foot to its south.
         // Repeat the post and both gold panels along the wall instead.
-        if (feature >= 16)
+        if ((unsigned)(feature - 16) <= 3)
             return (60 << 8) + 1 + masonry[feature == 19 ? wrap(x + y, 3) : feature - 16];
         // Nugget Bridge's overhead rails include grass and a shadow.
         // Use the middle plank for the raised strip along both banks.
@@ -493,10 +505,6 @@ static __attribute__((noinline)) int describe(int x, int y) {
             return tex(1);
         if (feature == 8)
             return tex(m | BACKGROUND_ONLY);
-        if (feature >= 9) {
-            static const u8 clean[] = {0xe7, 0x24, 0x25, 0x1e, 0x1f};
-            m = clean[feature - 9];
-        }
         if (feature == 4 && ((a & 0xc00) || m == 0x71))
             return 123 | (30 << 8);
         if (feature == 5 && (a & 0xc00))
@@ -507,9 +515,9 @@ static __attribute__((noinline)) int describe(int x, int y) {
         // the stone band from scenery(), using Mt. Ember's own rock there.
         if (feature == 3 && (a & 0xc00))
             return (m >= 0x363 ? 121 : 125) | (18 << 8);
-        int kind = decor(m, x, y);
+        int kind = feature >= 24 ? feature - 24 : behavior(m) == 2 ? 5 + ((x + y) & 1) : 0;
         if (kind)
-            return (kind << 8) | (kind <= 4 ? 7 + (m & 1) : kind <= 6 ? tex(13) : tex(1));
+            return (kind << 8) | (kind <= 4 ? 7 + ((grove() ? m : kind - 1) & 1) : kind <= 6 ? tex(13) : tex(1));
         if (feature == 1 && solid(a))
             return tex(m) | (15 << 8);
     }
@@ -643,7 +651,7 @@ static __attribute__((noinline)) void column(int c) {
                     0,
                     FORMS,
                     SHOT->art[face],
-                    s->inside ? SKY : SKY + 32 * (sx & 127),
+                    s->inside == 1 ? SKY : SKY + 32 * (sx & 127),
                     layers,
                     layers,
                     0,

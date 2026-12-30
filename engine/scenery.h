@@ -19,7 +19,7 @@ static __attribute__((noinline)) void prop(int id, int bottom, int top, int heig
         for (int h = 0; h < height; h++) {
             int c = (h < 16 ? front : b)[((15 - h) & 15) * 16 + (u & 15)];
             if (sc->inside ? (c >> 4) != palette || (id == 8 && (unsigned)(c - 0xc9) < 3)
-                           : (unsigned)(c - 8) < 8)
+                           : (unsigned)(c - 8) < 8 || (c == 0xbf && height == 32 && id == 8))
                 c = 0;
             col[h] = c;
         }
@@ -35,7 +35,7 @@ static __attribute__((noinline)) void panorama(void) {
     struct Camera3 *cam = sc;
     // Use the normal depth cutoff everywhere except rooms where solid,
     // low props would otherwise show items or trainers through their faces.
-    cam->occluderHeight = 30;
+    cam->occluderHeight = WORLD->layoutId == 81 ? 10 : 30;
     if (cam->inside) {
         // Exact RGB555 ramps for the two ceiling blends. Keep index 0 free.
         static const u16 ceiling[][11] __attribute__((section(".data.ceiling"))) = {
@@ -97,7 +97,8 @@ static __attribute__((noinline)) void panorama(void) {
             // fetch the tile above the void to draw the top half of a corner.
             room_art();
         }
-        return;
+        if (cam->inside == 1)
+            return;
     }
     static const u16 sky[] __attribute__((section(".sites_b"))) = {0,      0x7ea9, 0x7ecc, 0x7eee, 0x7f10, 0x7f33,
                               0x7f78, 0x7fff, 0x7b9a, 0x6710, 0x5b2e, 0x46a7};
@@ -161,29 +162,6 @@ static void tuft(void) {
     }
 }
 #define grove() (sc->grove)
-// Forest and Safari trees have a wider base and different palettes.
-// The two rows of map cells use three independent columns of artwork.
-static inline int wide_kind(int m, int type) {
-    // The two rows use profiles 1,2,3 and 4,12,13 (left to right).
-    // Profile 8 keeps the fence where a treetop overhangs it.
-    static const u8 forest[] = {
-        1, 3,                          // 28e..28f single tree
-        1, 2, 3, 0, 0, 0, 3, 0,       // 290..297 overlapping crowns
-        4, 12, 13, 0, 0, 0, 1, 0,     // 298..29f offset row
-        1, 2, 3, 4, 12, 13};          // 2a0..2a5
-    static const u8 safari[] = {
-        1, 2, 3,                        // 2f5..2f7
-        0, 0, 0, 0, 3, 4, 12, 13,
-        0, 0, 0, 0, 13, 1, 2, 3,       // 300..307
-        8, 8, 8, 1, 3, 4, 12, 13,
-        0, 0, 0, 4, 13, 1, 2, 3,       // 310..317
-        4, 12, 13, 0, 0, 4, 12, 13,
-        1, 2, 3, 4, 0, 4, 12, 13,      // 320..327
-        1, 2, 3, 1, 2, 3};
-    if (type == 1)
-        return (unsigned)(m - 0x28e) < sizeof forest ? forest[m - 0x28e] : 0;
-    return (unsigned)(m - 0x2f5) < sizeof safari ? safari[m - 0x2f5] : 0;
-}
 static void broad_canopy(int safari) {
     static const u8 forest[][3] __attribute__((section(".data.forest"))) = {
         {0xa3, 0xa4, 0xa5}, {0xa0, 0xa1, 0xa2}, {0x88, 0x99, 0x8a}};
@@ -216,11 +194,17 @@ static void broad_canopy(int safari) {
 }
 // Cut a recessed arch into two bottom-first bands of local cliff rock.
 static __attribute__((noinline)) void arch(u8 *p, int height, int rim, int dark) {
-    for (int x = 1; x < 8; x++) {
+    // At the exit tile the eye is eight pixels from the arch. Keep
+    // the stone sides in the field of view even at that distance.
+    int start = height == 25 ? 3 : 1;
+    for (int x = start; x < 8; x++) {
         int h = height - ((7 - x) * (7 - x) >> 3);
         for (int j = 0; j < h; j++) {
             u8 *row = p + (j ^ 15) * 16;
-            row[x] = row[15-x] = x == 1 || j >= h - 2 || j < 2 ? rim : dark;
+            int color = rim;
+            if (x != start && (unsigned)(j - 2) < (unsigned)(h - 4))
+                color = dark;
+            row[x] = row[15-x] = color;
         }
     }
 }
@@ -241,7 +225,7 @@ static __attribute__((noinline)) void scenery(void) {
     }
     // One continuous rock face with a short lip. Keep the shifted
     // inner rock in a separate slot for the eight-pixel jump ledges.
-    static const u16 bands[] __attribute__((section(".sites_a"))) = {0x35c, 0x351, 0x7c, 0x71};
+    static const u16 bands[] __attribute__((section(".data.bands"))) = {0x35c, 0x351, 0x7c, 0x71};
     int island = sc->secondary == 183;
     for (int i = island ? 0 : 2; i < 4; i++)
         copy32(sc->tex[120 + i], texture(bands[i]), 256);
@@ -270,6 +254,12 @@ static __attribute__((noinline)) void scenery(void) {
     }
     if (sc->secondary == 3)
         prop(8, 0x2ad, 0x2a5, 22);
+    // Cycling Road has no shrubs. Give each streetlight one upright
+    // midway along its rail, using the two red bands on clear ground.
+    else if (WORLD->layoutId == 105) {
+        FEATURES[0x32b] = FEATURES[0x32d] = 35;
+        prop(8, 0x32b, 0x323, 32);
+    }
     else if (!grove())
         prop(8, 5, 5, 16);
     // Neither League map has the two-piece sign. Reuse its first
@@ -325,60 +315,30 @@ static __attribute__((noinline)) void scenery(void) {
             for (int j = 0; j < 3; j++)
                 copy32(sc->tex[masonry[i] + j], texture(0x200 + wall[i * 3 + j]), 256);
     }
+    // View-dependent profiles 1..14. Each nibble is ART(n) + 3,
+    // or zero for a transparent column. The last four rows select
+    // the wider forest and Safari silhouettes.
+    static const u8 planes[][7] __attribute__((section(".data.planes"))) = {
+        {0x04,0x03,0x65,0x87,0x11,0xcb,0x8d},
+        {0x00,0x43,0x65,0x87,0xa9,0xcb,0xed},
+        {0x40,0x30,0x65,0x87,0x11,0xcb,0x8d},
+        {0x43,0x00,0x65,0x87,0xa9,0xcb,0xed},
+        {0x0b,0xd0,0x65,0x87,0x11,0x0b,0x80},
+        {0xcb,0x0d,0x65,0x87,0xa9,0x0b,0xe0},
+        {0x00,0x0b,0x65,0x87,0x11,0x0b,0x8d},
+        {0x00,0xb0,0x65,0x87,0xa9,0xcb,0xed}
+    };
     for (int face = 0; face < 4; face++) {
         u8 **p = SHOT->art[face];
-        // On the X axis the tree is sampled across its two rows. On Y,
-        // across its two columns. Render only one plane through each tree.
-        for (int j = 0; j < 4; j++) {
-            int near = face & 1 ? (j >> 1) == (face == 1) : (j & 1) == (face == 2);
-            int half = face & 1 ? j & 1 : 1 - (j >> 1);
-            p[1 + j] = near ? ART(half) : 0;
+        const u8 *row = planes[face + (type ? 4 : 0)];
+        for (int j = 0; j < 14; j++) {
+            int id = (row[j >> 1] >> ((j & 1) * 4)) & 15;
+            p[j + 1] = id ? ART(id - 3) : 0;
         }
-        for (int j = 5; j <= 14; j++)
-            p[j] = ART(j - 3);
-        if (!(face & 1)) {
-            p[9] = p[10] = ART(-2);
-            if (!type && !league()) {
-                if ((u32)sc->layout->tilesets[1] == ROM_gTileset_PalletTown)
-                    p[11] = ART(-1);
-                p[12] = p[13] = ART(-2);
-            }
-            p[14] = ART(5);
+        if (!(face & 1) && !type && !league()) {
+            if ((u32)sc->layout->tilesets[1] == ROM_gTileset_PalletTown)
+                p[11] = ART(-1);
+            p[12] = p[13] = ART(-2);
         }
-        if (type)
-            for (int k = 0; k < 6; k++) {
-                int row = k >= 3, x = k - row * 3, slot = k < 4 ? k + 1 : k + 8;
-                int visible = face & 1 ? row == (face == 3) : x == (face == 2 ? 2 : 0);
-                p[slot] = visible ? ART(8 + (face & 1 ? x : 2 * row)) : 0;
-            }
     }
-}
-static inline __attribute__((always_inline)) int decor(int m, int x, int y) {
-    int type = grove();
-    if (type) {
-        int id = wide_kind(m, type);
-        if (id)
-            return id;
-    }
-    if (!type && (m == 5 || (sc->where == 3 && m == 0x2ad)))
-        return 11;
-    if (m >= 0x1c && m <= 0x1f)
-        return 3 + (m & 1);
-    if ((m >= 0x14 && m <= 0x17) || (m >= 0x24 && m <= 0x27))
-        return 1 + (m & 1);
-    if (m == 2 || m == 3)
-        return m + 7;
-    if (m == 0x168 || m == 0x169)
-        return m - 0x168 + 12;
-    if (m == 0xe7 || m == 0xe6)
-        return 8;
-    if (m >= 0xe8 && m <= 0xf9)
-        return 14;
-    if (m == 0xfc || m == 0xfd)
-        return 14;
-    if (m == 4)
-        return 7;
-    if (behavior(m) == 2)
-        return 5 + ((x + y) & 1);
-    return 0;
 }

@@ -20,7 +20,7 @@ def read_groups(filename, modes):
             ends = [int(v, 16) for v in span.split("-")]
             kind = modes.index(name) if modes else int(name)
             start, end = ends[0], ends[-1] + 1
-            assert 0 < kind <= 26 and 0 <= start < end <= 1024
+            assert 0 < kind <= 39 and 0 <= start < end <= 1024
             assert not any(grid[start:end]), (filename, bank, item)
             grid[start:end] = bytes([kind]) * (end - start)
     return groups
@@ -28,15 +28,15 @@ def read_groups(filename, modes):
 
 def runs(grid, start):
     # A token covers a gap of 0..7 cells and a run of up to four.
-    # Values >=108 instead advance by a multiple of eight, up to 152 cells.
+    # Values >=160 instead advance by a multiple of eight, up to 96 cells.
     cursor = start
     for i, mode in enumerate(grid):
         if not mode or i < cursor:
             continue
         gap = i - cursor
         while gap >= 8:
-            step = min(gap & ~7, 152)
-            yield 0, 100 + step
+            step = min(gap & ~7, 96)
+            yield 0, 152 + step
             gap -= step
         end = i + 1
         while end < min(i + 4, 1024) and grid[end] == mode:
@@ -84,8 +84,8 @@ def pack_surfaces(output):
             for v in src:
                 cursor += v & 7
                 spec = codes[v >> 3] or next(src)
-                if spec >= 108:
-                    cursor += spec - 100
+                if spec >= 160:
+                    cursor += spec - 152
                 else:
                     for _ in range((spec & 3) + 1):
                         decoded[cursor] = spec >> 2

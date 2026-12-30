@@ -19,7 +19,7 @@ static __attribute__((noinline)) void gate_art(void) {
     }
     if (WORLD->type == 4 && !room() && sc->inside) {
         sc->gate = 6;
-        static const u16 faces[] __attribute__((section(".data.cave_faces"))) = {0x299, 0x2c4, 0x297, 0x28f};
+        static const u16 faces[] = {0x299, 0x2c4, 0x297, 0x28f};
         fill32(FORMS + 60 * 16, 0x20202020, 16);
         for (int i = 0; i < 4; i++)
             copy32(BAND(i), texture(faces[i]), 256);

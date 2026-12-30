@@ -1,5 +1,39 @@
 # Kanto 3D FPV changelog
 
+## [1.4.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.1)
+
+### Cave exits and connected maps
+
+- **Cave exits.** Standing on the last tile facing out could turn the whole screen black. The stone sides of the opening now stay visible up close, including in Rock Tunnel with Flash.
+- **Cinnabar Island from Route 20.** Fixed the repeating walls and roof sections on the Gym and Poké Mart when you Surf west toward town.
+- **Seven Island from Trainer Tower.** The Pokémon Center now has one continuous roof and side wall on the approach from the north.
+- **Five Island from Five Isle Meadow.** Removed the block of cliff that covered the end of the Pokémon Center and restored the shoreline beside it.
+
+### Furniture and walls
+
+- **Cinnabar Pokémon Lab.** Lowered the two benches in the Research Room and the one in the Experiment Room so you can see across them.
+- **S.S. Anne cabins.** Fixed the tables in all seven first-floor cabins. The tops sit level and the legs reach the floor.
+- **S.S. Anne B1F.** Brought the floating bin beside the stairs back down to the floor.
+- **Power Plant.** Closed the black gap in the west wall near Zapdos, including the smaller gaps where the wall meets the ceiling.
+- **Pokémon Mansion.** Kept the rubble below the window on 3F and fixed the mismatched strips at the end of the partition on 2F.
+
+### Roads, rooftops and the summit
+
+- **Cycling Road.** Reassembled the lamps and railings on both sides of Route 17. Each lamp has one upright post, and the grass stays on the ground.
+- **Cerulean City.** The shrubs now hide the officer when they block your view. Step onto the path and you can see the officer again.
+- **Rooftops.** Lowered the outer walls at Celadon Department Store, Celadon Condominiums and Trainer Tower so you can see the sky. The stairs, tables and rooftop structures stay in place.
+- **Navel Rock Summit.** Replaced the cave ceiling and tall walls with open sky and a clear view over the rocky edge.
+
+### Memory and testing
+
+I moved the forest and Safari Zone tree rules into the same compressed table as the other outdoor scenery. When you turn, the renderer looks up which parts of each tree or post to show. Two choices fit in each byte, so all 112 choices take just 56 bytes. I also simplified the code that draws building faces and cave arches and moved small tables between the existing memory regions.
+
+Together, the 13 fixes and these optimizations use **3 more bytes of RAM** during play than 1.4.0. That leaves **10 bytes free** across three separate regions. Both drawing buffers stay the same size. The compressed program sent to each English revision is **21,636 bytes**, up 4 bytes.
+
+The offline cartridge checklist now has 60 checks. In mGBA, I compared 89 viewpoints and checked 49 cave transitions on each of the four English revisions.
+
+[Release notes](docs/releases/v1.4.1.md) · [Compare with 1.4.0](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.4.0...v1.4.1)
+
 ## [1.4.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.0)
 
 ### Vermilion City and the S.S. Anne

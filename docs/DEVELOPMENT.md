@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.0/Kanto-3D-FPV-v1.4.0.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.1/Kanto-3D-FPV-v1.4.1.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -35,6 +35,10 @@ Open **`dist/Kanto-3D-FPV.html`** in desktop Chrome or Edge. The checklist is be
 ### Changing tile rules
 
 Edit the indoor or outdoor definition file and rebuild. Each section starts with a decimal tileset bank. A tile number or range is hexadecimal. Bank 0 supplies the shared rules. On map entry, the renderer applies the matching secondary bank over the shared rules. The compiler checks for overlapping ranges in a bank and generates `surfaces.h` in each target directory.
+
+The [outdoor definitions](../engine/terrain.def) also select which part of a tree, fence or post to draw. For these tiles, add 24 to the profile number. The [scenery code](../engine/scenery.h) selects a row for the viewing direction and the type of tree. Each byte holds two selections, with the first in the low four bits. Zero leaves the column transparent. Keep the packer and [decoder](../engine/features.h) in sync when changing the range of rule numbers.
+
+Check the [Cycling Road lamps](../tests/maps/landmarks.py) for a visible post, a transparent background and rails on either side. For the Cinnabar, Five Island and Seven Island approaches, check the building from both maps. A neighboring map may show only the last few tiles of a building.
 
 For service desks, check the decorative ends as well as tiles with behavior `0x80`. The [placement test](../tests/maps/placements.py) checks both. Use the [indoor statue tests](../tests/maps/statues.py) for figures that overlap walls or furniture and the [boundary tests](../tests/maps/boundaries.py) for office shutters and floor edges.
 
@@ -80,7 +84,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.4.0.json](../tests/release/v1.4.0.json) are the expected checksums for [v1.4.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.0). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.4.1.json](../tests/release/v1.4.1.json) are the expected checksums for [v1.4.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |

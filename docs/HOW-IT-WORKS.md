@@ -45,9 +45,11 @@ On Route 23, the overhead view paints the top of a statue on the pillar, grass o
 
 The stairway crosses the boundary between Route 23 and Indigo Plateau. The lower pair of statues uses different artwork from the other League statues. The renderer separates the two bases from the railings, draws a low rail along each side and uses only the underlying stair tiles beneath the arches. The arches themselves remain visible in the overhead view.
 
+Celadon’s two rooftops, the top of Trainer Tower and Navel Rock Summit use the local tileset for objects and the outdoor sky for the background. On the roofs the renderer lowers the outside wall while preserving the stair landings, furniture and access buildings. On the summit the surrounding rock stays at ground level.
+
 Some outdoor spaces, including the S.S. Anne deck and island harbors, use indoor map types. FPV recognizes those layouts and draws sky and level water beyond the rails. In Icefall Cave, crossing the waterfall refreshes the view so the water meets the pool on the correct side of the drop.
 
-The [cave rules](../engine/view.h) use rock from the current tileset to draw the wall. This keeps bits of the floor and neighboring rocks out of the wall texture. The renderer places an arch or the rungs of an upward ladder behind the tile that triggers the transition. The tile itself stays clear. Downward ladders and holes are drawn on the floor. Outdoors, the terrain rules distinguish an open cave mouth from a sealed entrance.
+The [cave rules](../engine/view.h) use rock from the current tileset to draw the wall. This keeps bits of the floor and neighboring rocks out of the wall texture. The renderer places an arch or the rungs of an upward ladder behind the tile that triggers the transition. The tile itself stays clear. The stone sides of the inner arch extend far enough into view that you can still see them from the exit tile. Downward ladders and holes are drawn on the floor. Outdoors, the terrain rules distinguish an open cave mouth from a sealed entrance.
 
 The game signals a successful Fly trip as it loads the destination. At that point FPV sets the current and target headings to south before the field becomes visible. Cancelling Fly, walking through a door or crossing a route does not trigger this change.
 
@@ -65,18 +67,18 @@ FPV uses the 16 KiB normally set aside for Help as its main workspace. In 1.2.0 
 
 ### Sharing building shapes
 
-The [building table](../engine/buildings.h) lists **191 placements across 43 layouts**. Many buildings share the same width, height, wall sample and rear door position. The [packing script](../tools/sites.py) stores each distinct shape once.
+The [building table](../engine/buildings.h) lists **195 placements across 44 layouts**. Many buildings share the same width, height, wall sample and rear door position. The [packing script](../tools/sites.py) stores each distinct shape once.
 
-For 100 placements, both coordinates fit in six bits and the building uses one of the 12 most common eligible shapes. The remaining four bits in those two bytes identify the shape. The other 91 placements use a third byte for the shape so larger coordinates and less common buildings still fit. The build checks every decoded record against the source.
+For 102 placements, both coordinates fit in six bits and the building uses one of the 12 most common eligible shapes. The remaining four bits in those two bytes identify the shape. The other 93 placements use a third byte for the shape so larger coordinates and less common buildings still fit. The build checks every decoded record against the source.
 
 | Data | Count | Bytes each | Total |
 | --- | ---: | ---: | ---: |
-| Area and length in bytes | 43 | 2 | 86 B |
-| Shared shapes | 66 | 3 | 198 B |
-| Compact building positions | 100 | 2 | 200 B |
-| Extended building positions | 91 | 3 | 273 B |
+| Area and length in bytes | 44 | 2 | 88 B |
+| Shared shapes | 67 | 3 | 201 B |
+| Compact building positions | 102 | 2 | 204 B |
+| Extended building positions | 93 | 3 | 279 B |
 
-The table uses **757 bytes**, down from 841 in 1.3.0. Four new positions and two more area headers cost 16 bytes. Packing the 100 common positions saves 100 bytes, leaving a net saving of **84 bytes**. The added records keep the buildings in view when approaching Cinnabar Island from Route 21 South and Five Island from Water Labyrinth. FPV prepares up to 24 building records for the current view.
+The table uses **772 bytes**, up 15 bytes from 1.4.0. Four more positions cover the Cinnabar Gym and Poké Mart from Route 20 and the Pokémon Centers seen from Five Isle Meadow and Trainer Tower. The position list grew by 10 bytes. One more area header uses 2 bytes and one more shared shape uses 3 bytes. Storing the 102 common positions in two bytes saves 102 bytes compared with using three bytes for every position. FPV prepares up to 24 building records for the current view.
 
 ### Reusing space as you play
 
@@ -90,26 +92,28 @@ The [angle table](../engine/support.h) now stores 33 samples per quarter turn, d
 
 The [surface packer](../tools/surfaces.py) reads the indoor and outdoor rules at compile time. It stores runs of tiles with the same behavior, skips gaps and gives common runs a short code. On map entry, the [renderer](../engine/features.h) expands the shared rules and the ones specific to the current tileset. It can then look up a tile directly while drawing.
 
+The packer can now represent 39 rule numbers, up from 26. It uses a shorter maximum skip for unused tiles so the extra rules still fit the same format. The renderer uses the shared table for forest and Safari Zone trees instead of carrying two separate lists. The [scenery code](../engine/scenery.h) also replaces repeated direction checks with eight rows of 14 artwork selections. Each selection needs four bits, so the complete table takes **56 bytes**. A zero leaves that part of the view transparent.
+
 Indoors, the 1,024 tile entries fit in the space normally used for an outdoor tree. This leaves the scene and frame buffers at their existing sizes. The space available after the program loads is separate from the size of the compressed transfer.
 
 On the two Vermilion dock maps, the renderer borrows three grass and flower slots for the ferry tent. It draws the roof and posts from the game’s own tiles and leaves the paving flat. The outer edge of the connected Route 6 map keeps its ground texture so the borrowed slots cannot draw tent panels in the grass.
 
 The [copy routine](../engine/support.h) uses the GBA’s built-in fast copy for whole 32-byte blocks. Other sizes still use the word loop. This shortens the program while keeping the same buffer sizes.
 
-### Memory use in 1.4.0
+### Memory use in 1.4.1
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
-| Help memory, including 20 bytes of session state | 16,384 B | 16,384 B | 0 B |
-| Area headers, shared shapes and other data | 444 B | 444 B | 0 B |
-| Building positions and other scenery data | 748 B | 747 B | 1 B |
-| Read-only data and routines | 2,196 B | 2,188 B | 8 B |
+| Help memory, including 20 bytes of session state | 16,384 B | 16,380 B | 4 B |
+| Area headers, shared shapes and other data | 444 B | 442 B | 2 B |
+| Building positions and other scenery data | 748 B | 748 B | 0 B |
+| Read-only data and routines | 2,196 B | 2,196 B | 0 B |
 | Fast drawing loop | 1,656 B | 1,652 B | 4 B |
 | One-time setup, cleared before play | 384 B | 344 B | 40 B |
 
 The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another. The table includes all the data in each region, including the scenery that now uses the space saved on building records.
 
-The five regions used during play have **13 bytes free** between them. The 40 spare setup bytes are temporary. The [packaging script](../tools/pack.py) compresses each program for transfer. All four [packed images](TESTING.md#offline-tests-for-fpv-140) are 21,632 bytes, an increase of 144 to 152 bytes over 1.3.0.
+Compared with 1.4.0, the main region uses 4 fewer bytes and the first placement bank uses 2 fewer. The second bank uses 1 more byte and the read-only region uses 8 more. The fast loop is unchanged. The net increase during play is **3 bytes**, leaving **10 bytes free** across three regions. The 40 spare setup bytes are temporary. The [packaging script](../tools/pack.py) compresses each program for transfer. All four [packed images](TESTING.md#offline-tests-for-fpv-141) are 21,636 bytes, an increase of 4 bytes over 1.4.0.
 
 ## Four revisions, one download
 

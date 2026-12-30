@@ -95,6 +95,16 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
         expect("Viridian dividers", 60)
     if bank == 19 and m in (0x294, 0x2b0, 0x2dc, 0x2dd):
         expect("Cinnabar dividers", 60)
+    if bank == 9 and m in (0x6f, 0x77, 0x7f, 0x8f, 0x300, 0x308):
+        expect("lab benches", 20)
+    if bank == 20 and m in (0x338, 0x339, 0x340, 0x341, 0x348, 0x349):
+        expect("1F cabin tables", 20)
+    if bank == 20 and m == 0x289:
+        expect("ship bins", 15)
+    if bank == 31 and m in (0x2b8, 0x2c0, 0x2c8):
+        expect("west plant wall", 60)
+    if bank == 37 and m in (0x2b4, 0x2ee, 0x2f6):
+        expect("mansion end caps", 31)
     if bank == 9 and m in (0x90, 0x91, 0x92):
         expect("lab threshold", 60)
     if bank == 29:
@@ -235,7 +245,9 @@ def all_surfaces(s):
         if 161 <= layout_id <= 167:
             gate = 2
         cpu.mem_write(address, struct.pack("<IBBH", layout, g, n, gate))
-        cpu.mem_write(address + 8, bytes([1, (sec - target.ROM_gTileset_General) >> 3, 1, 0]))
+        # Exercise the open-air branch on roofs, including both stair landings.
+        inside = 2 if layout_id in (187, 197, 306) else 1
+        cpu.mem_write(address + 8, bytes([inside, (sec - target.ROM_gTileset_General) >> 3, 1, 0]))
         cpu.mem_write(address + 424, bytes(1024))  # Reset texture lookup per tileset.
         # The renderer expands its compact per-room lookup on map entry.
         # Replay that setup as well as changing the raw map in scratch RAM.
@@ -310,6 +322,9 @@ def all_surfaces(s):
     assert counts["Mart registers"] == 12 and counts["Mart counters and cases"] == 84
     assert counts["aisle positions"] == 166 and counts["department registers"] == 2
     assert counts["club and house tables"] == 28 and counts["cafe tables"] == 16
+    assert counts["lab benches"] == 3 * 6 and counts["1F cabin tables"] == 7 * 6
+    assert counts["ship bins"] == 2 and counts["west plant wall"] == 3
+    assert counts["mansion end caps"] == 135
     assert counts["ship tables"] == 102 and counts["bulkheads"] == 637
     assert counts["Saffron dividers"] == 48 and counts["Saffron warp pads"] == 30
     assert counts["Viridian dividers"] and counts["Cinnabar dividers"]

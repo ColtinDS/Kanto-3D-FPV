@@ -7,7 +7,7 @@ static inline __attribute__((always_inline)) void room_art(void) {
         int x = i & 15, y = i >> 4;
         int edge = x < 8 ? x : 15 - x;
         // The short return and recessed shadow sit below the glass.
-        static const u8 rim[] __attribute__((section(".data.rim"))) = {0x14, 0x1e, 0x12, 0x11, 0x12, 0x13, 0x13, 0x12};
+        static const u8 rim[] = {0x14, 0x1e, 0x12, 0x11, 0x12, 0x13, 0x13, 0x12};
         sc->tex[134][i] = y > 11 && edge < 2 ? 0x11 + edge * 2 : rim[y & 7];
         // Plain side panels with a vent, never a duplicate display.
         int shade = edge == 0 || y == 15 ? 0x11 : edge == 1 ? 0x13 : 0x12;
@@ -38,7 +38,7 @@ static inline __attribute__((always_inline)) void room_art(void) {
 static inline __attribute__((always_inline)) int fittings(int m) {
     int mode = FITTINGS[m];
     if (mode >= BIKE) {
-        static const u8 floor[] __attribute__((section(".sites_b"))) = {0x9e, 0x9e, 0x9e, 0x9f, 0, 0xee, 0x91, 0x91, 0x9f};
+        static const u8 floor[] __attribute__((section(".data.prop_floor"))) = {0x9e, 0x9e, 0x9e, 0x9f, 0, 0xee, 0x91, 0x91, 0x9f};
         return tex(0x200 + floor[mode - BIKE]) | ((mode - BIKE + 3) << 8);
     }
     switch (mode) {
