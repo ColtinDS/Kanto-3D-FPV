@@ -1,15 +1,28 @@
-# Kanto 3D FPV 1.4.1 · Compatibility and testing
+# Kanto 3D FPV 1.4.2 · Compatibility and testing
 
 ## Physical hardware
 
-**ColtinDS verified FPV v1.4.1 on all four English cartridge revisions with GB-Link.** These are FireRed 1.0 and 1.1 and LeafGreen 1.0 and 1.1. Only the English releases have been tested and verified.
+**ColtinDS tested FPV v1.4.2 on all four English cartridge revisions on real hardware.** These are FireRed 1.0 and 1.1 and LeafGreen 1.0 and 1.1. Only the English releases have been tested and verified.
 
 In earlier flashcart testing, ColtinDS also confirmed **SuperChis** and **ChisFlash 1.1**. The game revisions used in those two sessions were not recorded. Most GBA flashcarts running a supported, unmodified game are expected to work.
 
+## Gameplay checks in 1.4.2
+
+The [new mGBA tests](../tests/field/campaign.py) ran on all four revisions from disposable starting positions. All **26 additional captures** matched across the four games. These were targeted tests. They did not repeat the entire story.
+
+- **Changing tiles.** The game ran the Card Key event on Silph Co. 2F and 3F. The test checked the view before turning, compared it with a fresh redraw and walked through the opening. At Icefall Cave, both starting positions showed cracked ice after backing up and led to B1F on the next crossing. Seven more approaches from the side passed on LeafGreen 1.1.
+- **Switching views.** Pressing R zero to 15 frames before SELECT kept the same position and heading beside the Pallet bedroom stairs and in open space. Holding R alone for 9, 12, 15, 18 or 24 frames produced a right step. In six LeafGreen 1.1 route cases the right step crossed the boundary on frame 23 and the left step on frame 8. A very short tap of R can be ignored.
+- **Talking.** The test tried A at 14 timings after a backward step and after a step to either side. None started a conversation out of view. Facing the Viridian nurse and pressing A still worked.
+- **Pokémon Mansion.** The edge remained visible at both 3F drops. The five approach tiles led to their expected destinations on 1F or 2F.
+- **Cinnabar Island.** A separate timing run measured 96 turns across the four games. In the six LeafGreen 1.1 timing variations at (15, 17), the second turn settled 26–33 frames after the player released the D-pad, compared with 66–95 in 1.4.1. These are emulator measurements of the redraw at this location.
+- **Quick turns.** Both Left to Right and Right to Left returned to the starting heading with zero or one frame between presses. Holding either direction turned the view only once.
+
+**Rendering and memory.** On LeafGreen 1.1, 224 unchanged terrain views matched 1.4.1 with tile animations paused for the comparison. The new tile painter matched the earlier code and a separate pixel reference in 16,384 combinations of palettes, flips and overlays. Each revision completed 60 cycles of switching views, turning and using the menu. The heap returned to the same layout after each exit. Party data, emulated save memory and the five loaded regions stayed unchanged.
+
 ## Cave exits, map boundaries and rooftops
 
-- **Cave transitions.** A separate mGBA run checked 49 transitions per revision. At 35 south-facing exits, the test stopped at the opening, checked that the screen still showed part of the arch and turned before leaving. The other 14 approaches faced north. Destinations matched the overhead checks, including two paths in Lost Cave that return to the same room. Rock Tunnel checks used Flash.
-- **Scenery.** I compared 89 viewpoints across all four games, including the Route 20 approach to Cinnabar, Seven Island from Trainer Tower and Five Island from Five Isle Meadow. The checks also covered the Cerulean officer, the Celadon and Trainer Tower rooftops and Navel Rock Summit. The images matched between revisions.
+- **Cave transitions in 1.4.1.** A separate mGBA run checked 49 transitions per revision. At 35 south-facing exits, the test stopped at the opening, checked that the screen still showed part of the arch and turned before leaving. The other 14 approaches faced north. Destinations matched the overhead checks, including two paths in Lost Cave that return to the same room. Rock Tunnel checks used Flash.
+- **Scenery in 1.4.1.** I compared 89 viewpoints across all four games, including the Route 20 approach to Cinnabar, Seven Island from Trainer Tower and Five Island from Five Isle Meadow. The checks also covered the Cerulean officer, the Celadon and Trainer Tower rooftops and Navel Rock Summit. The images matched between revisions.
 - **[Furniture and walls](../tests/maps/placements.py).** The scan checked 18 lab bench tiles, 42 table tiles in the seven first-floor cabins, two bin tiles, three west wall panels at the Power Plant and 135 wall ends in Pokémon Mansion. On [Cycling Road](../tests/maps/landmarks.py), the test checked the red post, its transparent background and the rails on both sides.
 - **On cartridge.** Stop on the last tile before a cave exit and face out. Look for stone on both sides of the dark opening, turn and walk out. At the Celadon Department Store, check the view over the edge and take the stairs back inside.
 
@@ -32,7 +45,7 @@ In earlier flashcart testing, ColtinDS also confirmed **SuperChis** and **ChisFl
 
 - **[Indoor statues](../tests/maps/statues.py).** The test located 34 figures in the eight Gyms, the League reception gate, Lance’s room and the Indigo Plateau lobby. Six more views cover the four figures on Pokémon Tower 7F and at the Trainer Tower counter. Together these checks cover 38 statues across 13 maps.
 - **[Counter heights](../tests/maps/placements.py).** The renderer checks covered all 730 positions with the game’s counter behavior on 89 maps. Registers, statues and openings have their own expected heights. The test also checked 41 Pokémon Center counter ends, 45 other counter ends and 228 tiles around the equipment. One counter can span several tiles.
-- **[Walls and doorways](../tests/maps/boundaries.py).** The 30 offline captures include Cerulean Gym, Rocket Hideout B1F, Silph Co. 3F and the passage in the Indigo Plateau lobby. For the Card Key door, the test checked the locked shutter and temporarily restored the open tiles in emulator memory. It checked movement from both sides in each state. The story event itself was outside the test.
+- **[Walls and doorways](../tests/maps/boundaries.py).** The 30 offline captures include Cerulean Gym, Rocket Hideout B1F, Silph Co. 3F and the passage in the Indigo Plateau lobby. For the Card Key door, the test checked the locked shutter and temporarily restored the open tiles in emulator memory. It checked movement from both sides in each state. The new [Card Key test](../tests/field/campaign.py) also runs the unlock event in the game.
 - **On cartridge.** Walk up the steps from Route 23 and face back down the stairs. Check each statue from the side. Inside, look toward the north doorway, then move sideways along the healing desk and the shop counter. Compare the same positions with the overhead view.
 
 ## Saffron City Gym and Route 23
@@ -41,16 +54,16 @@ In earlier flashcart testing, ColtinDS also confirmed **SuperChis** and **ChisFl
 - **[League statues](../tests/maps/league.py).** The test located 35 pedestals on Route 23 and six at Indigo Plateau, including the two at the foot of the stairs. It checked 41 views, the tiles behind the statues and all 54 path and water tiles beneath the six spans. The [outdoor scan](../tests/maps/trees.py) also checked 896 wall tiles, 16 rail tiles and 27 path tiles on the steps. A separate set of 12 movement checks crossed the map boundary in all three lanes, walking forward and backward from both sides.
 - **On cartridge.** In Saffron, look along a divider and step sideways with **L** or **R**. On Route 23, approach from both sides and check the statues by the shrubs and water. Press **R + SELECT** to compare the same spot from overhead.
 
-## Offline tests for FPV 1.4.1
+## Offline tests for FPV 1.4.2
 
 The following results come from separate automated tests using the offline sender, a simulated adapter and local copies of the four games. The packed image is the compressed program for one cartridge. The receiver and link messages are separate.
 
-| English game | Target | Packed image | Change from 1.4.0 | Indoor statues | League views | Walls and doors | Shop and furniture views |
+| English game | Target | Packed image | Change from 1.4.1 | Indoor statues | League views | Walls and doors | Shop and furniture views |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FireRed 1.0 | BPRE0 | 21,636 B | +4 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
-| FireRed 1.1 | BPRE1 | 21,636 B | +4 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
-| LeafGreen 1.0 | BPGE0 | 21,636 B | +4 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
-| LeafGreen 1.1 | BPGE1 | 21,636 B | +4 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
+| FireRed 1.0 | BPRE0 | 21,664 B | +28 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
+| FireRed 1.1 | BPRE1 | 21,664 B | +28 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
+| LeafGreen 1.0 | BPGE0 | 21,664 B | +28 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
+| LeafGreen 1.1 | BPGE1 | 21,664 B | +28 B | 40 / 40 | 41 / 41 | 30 / 30 | 37 / 37 |
 
 The regular test suite compared **253 camera views**. For each view, the capture matched across all four English revisions. In addition to the 148 shown in the table, the tests compared 21 views at the Vermilion piers and Route 6 border, 40 views in and around Saffron Gym, 14 in and around caves, 27 at Gym exits and other landmarks, two on Route 12 and one in a Pokémon Center for the indoor placement scan.
 
@@ -93,7 +106,7 @@ The placement scans use Unicorn to run the compiled rendering rules on the games
 ## Other release checks
 
 - **Identification.** The local verifier checked the 16 MiB size, code, revision and SHA-1 of each supplied image against the [pret/pokefirered reference list](https://github.com/pret/pokefirered/blob/master/README.md). The sender only sees the cartridge's reported identity. The receiver independently checks the game header. These checks cannot authenticate a physical cartridge.
-- **Sender.** The Node test replayed the camera server from the bundled page and compared the installer and transfer bytes with independent builds. All 40 cases passed, covering four accepted identities, malformed data, unsupported games, languages and revisions, allocation failure and a mismatched receipt. Chrome tests used a simulated USB adapter and status events for firmware refusal, connect, waiting, disconnect, progress and all four labels. The 60-item checklist kept separate notes for each game and exported a report marked v1.4.1 at 390 and 1,050 pixels wide.
+- **Sender.** The Node test replayed the camera server from the bundled page and compared the installer and transfer bytes with independent builds. All 40 cases passed, covering four accepted identities, malformed data, unsupported games, languages and revisions, allocation failure and a mismatched receipt. Chrome tests used a simulated USB adapter and status events for firmware refusal, connect, waiting, disconnect, progress and all four labels. The 67-item checklist kept separate notes for each game and exported a report marked v1.4.2 at 390 and 1,050 pixels wide.
 - **Startup.** mGBA ran an in-memory test copy with the cartridge's own Mystery Gift interpreter and simulated link replies. The title sequence ran with the camera installed and off. The tests rejected a damaged transfer, insufficient RAM and each of the other three receivers on every game.
 - **Field.** The test party stopped at the Pallet Town water boundary without Surf. Other checks covered leaving a house, a cave, four close-up directions, sprite depth, repeated toggling and held movement. The Start test checked 2,487 active frames per game, including the party, Bag, Trainer Card, Options, save cancellation and closing the menu. A separate check returned from the Pokédex. The 8,490-frame conversation test covered a sign, multi-page dialogue, both healing responses, PC and shop interaction.
 - **Battles and saving.** Each version reached the native battle transition and commands, opened the Bag and party, ran attack animations, used a Potion, won a fight and showed the experience reward. A separate replay caught a Pokémon, saved a two-member party to blank emulated Flash, then loaded it through Continue with and without the camera. Audio checks measured signal activity and timing in the field and battle. The command view held its horizontal positions for 600 frames with and without the camera. No personal saves were used.
@@ -101,7 +114,7 @@ The placement scans use Unicorn to run the compiled rendering rules on the games
 
 ## Original map survey and limitations
 
-The map and crossing files below record the **1.0.0** survey. The [1.4.1 survey](#gyms-landmarks-and-map-coverage) is summarized above. Use `--wide` to repeat the full survey with the current source.
+The map and crossing files below record the **1.0.0** survey. The [1.4.2 survey](#gyms-landmarks-and-map-coverage) is summarized above. Use `--wide` to repeat the full survey with the current source.
 
 Each game received its own map sweep. [Map samples](results/maps.tsv) retain both the initial result and the final tested position. Each pass required entering the view, turning and leaving it. Of the 421 passes per game, 399 passed initially, 14 at a different spawn, two after dialogue, four with later story conditions and two in Rock Tunnel with Flash active. This includes all 76 outdoor maps. The story and Flash flags were changed only in the test environment.
 
@@ -118,7 +131,7 @@ Each game received its own map sweep. [Map samples](results/maps.tsv) retain bot
 
 The sender contains four builds. Only one is transferred. [The binding table](../tools/bindings.tsv) maps game functions and data to each revision. Each build gets its own generated constants and compiles from the same sources. The [release check](../tests/release/check.py) covers the six compiled sections, receiver, packed data and full exchange for each version.
 
-The receiver uses 712 bytes on each revision. The main program and its session state occupy 16,380 of the 16,384 bytes in the Help buffer. The fast drawing loop uses 1,652 bytes. The two placement banks use 442 and 748 bytes, and the read-only area uses 2,196 bytes. The 344-byte setup routine runs once in temporary storage. The [memory breakdown](HOW-IT-WORKS.md#how-the-scenery-fits-in-ram) explains how building shapes are shared. The [manifest](results/manifest.json) records the current sizes and hashes for each revision.
+The receiver uses 712 bytes on each revision. The main program and its session state occupy all 16,384 bytes in the Help buffer. The fast drawing loop uses 1,652 bytes. The two placement banks use 442 and 748 bytes, and the read-only area uses 2,196 bytes. The 344-byte setup routine runs once in temporary storage. The [memory breakdown](HOW-IT-WORKS.md#how-the-scenery-fits-in-ram) explains how building shapes are shared. The [manifest](results/manifest.json) records the current sizes and hashes for each revision.
 
 ## Reproducing the tests
 
@@ -146,4 +159,4 @@ $env:MGBA_DLL = 'C:\emulator\mgba_libretro.dll'
 python -m tools.verify --wide 'C:\dumps\game.gba'
 ```
 
-Omit `--wide` to run the release checks, including the Vermilion ferry, statue, counter, wall, Saffron Gym, Route 23, Indigo Plateau, cave, landmark, interior, tree, pond, rear entrance, plant, gatehouse, escalator, stair landing and Fly tests, without the additional map survey. Multiple dump paths can be passed together. The runner creates a private temporary directory per game for captures and disposable Flash. The extended report goes in `build/<target>/map-checks.tsv` and the crossing data in `build/<target>/cross_0.tsv`. The verifier builds its test fixtures separately from the sender. Test fixtures, ROMs, screenshots and emulators are never sent to the GBA. The ZIP contains source for the fixtures, with no ROMs, captures, saves or emulator included.
+Omit `--wide` to run the release checks, including the gameplay checks above, the Vermilion ferry, statue, counter, wall, Saffron Gym, Route 23, Indigo Plateau, cave, landmark, interior, tree, pond, rear entrance, plant, gatehouse, escalator, stair landing and Fly tests, without the additional map survey. Multiple dump paths can be passed together. The runner creates a private temporary directory per game for captures and disposable Flash. The extended report goes in `build/<target>/map-checks.tsv` and the crossing data in `build/<target>/cross_0.tsv`. The verifier builds its test fixtures separately from the sender. Test fixtures, ROMs, screenshots and emulators are never sent to the GBA. The ZIP contains source for the fixtures, with no ROMs, captures, saves or emulator included.

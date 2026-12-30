@@ -30,15 +30,12 @@ hot_paint:
     push    {r4-r11, lr}
     ldr     r4, .Lbytes
     ldr     r5, .Lnibbles
-    mov     r6, r2, lsl #16
-    mov     r6, r6, lsr #28
-    orr     r6, r6, r6, lsl #8
-    orr     r6, r6, r6, lsl #16
-    mov     r6, r6, lsl #4                      @ the palettes, in every byte
+    ldr     r12, .Lpal
+    mov     r6, r2, lsr #12
+    and     r6, r6, #15
+    mul     r6, r12, r6
     mov     r7, r2, lsr #28
-    orr     r7, r7, r7, lsl #8
-    orr     r7, r7, r7, lsl #16
-    mov     r7, r7, lsl #4
+    mul     r7, r12, r7
     bic     r2, r2, #0x300                      @ the tile number's bits count the 16 groups of pixels
     bic     r2, r2, #0xFF
     tst     r2, #0x800
@@ -60,16 +57,21 @@ hot_paint:
     MIRROR  r9
 .Lhalf:
     SPREAD  r10, r8, r6
+    @ No foreground pixels left in this row. Keep the base unchanged.
+    cmp     r9, #0
+    beq     .Lwrite
     SPREAD  r11, r9, r7
     orr     r12, r12, r12, lsr #4
     bic     r10, r10, r12
     orr     r10, r10, r11
+.Lwrite:
     str     r10, [r3], #4
     mov     r8, r8, lsr #16
     mov     r9, r9, lsr #16
     add     r2, r2, #0x10
     tst     r2, #0x10
     bne     .Lhalf
+    add     r3, r3, #8                         @ skip the other half of the 16px row
     tst     r2, #0x100
     beq     .Lrow
     pop     {r4-r11, lr}
@@ -78,3 +80,8 @@ hot_paint:
     .word   0x00FF00FF
 .Lnibbles:
     .word   0x0F0F0F0F
+.Lpal:
+    .word   0x10101010
+    .if (. - hot_paint) != 320
+    .error "Update PAINT_WORDS before changing the painter size"
+    .endif

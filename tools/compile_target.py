@@ -102,6 +102,6 @@ def compile_fixtures(output):
     fixtures = ROOT / "tests" / "fixtures"
     obj = compile_one(output, fixtures / "boot.s", "test")
     invoke("ld.lld", "-Ttext=0x08f60000", "-o", output / "test.elf", obj)
-    for name in ("fixture", "lit", "postgame", "fly"):
+    for name in ("fixture", "lit", "postgame", "fly", "card"):
         obj = compile_one(output, fixtures / f"{name}.c", name, "thumb", "-Os")
         invoke("ld.lld", "-Ttext=0x08f70000", "-e", "setup", "-o", output / f"{name}.elf", obj)

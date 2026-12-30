@@ -90,12 +90,12 @@ const {
       const tabs = page.locator('#tabs button');
       const checks = page.locator('#checks select');
       assert.equal(await tabs.count(), 4);
-      assert.equal(await checks.count(), 60);
+      assert.equal(await checks.count(), 67);
       for (let i = 0; i < 4; i++) {
         await tabs.nth(i).click();
         await checks.nth(i).selectOption(i === 2 ? 'Issue' : 'Pass');
         await page.fill('#notes', 'Observations ' + i);
-        assert.equal(await page.textContent('#progress'), '1 of 60 checked');
+        assert.equal(await page.textContent('#progress'), '1 of 67 checked');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       }
       await tabs.first().click();
@@ -104,9 +104,10 @@ const {
       const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
       const md = fs.readFileSync(await file.path(), 'utf8');
       assert.equal(md, await page.inputValue('#report'));
-      assert.ok(md.includes('Kanto 3D FPV · v1.4.1 · Physical cartridge tests'));
-      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.4.1-hardware.md');
-      for (const item of ['Cave thresholds', 'Cinnabar from Route 20', 'Seven Island approach', 'Five Island approach',
+      assert.ok(md.includes('Kanto 3D FPV · v1.4.2 · Physical cartridge tests'));
+      assert.equal(file.suggestedFilename(), 'Kanto3D-v1.4.2-hardware.md');
+      for (const item of ['Silph Co. 2F and 3F', 'Icefall Cave 1F', 'Pallet Town bedroom', 'Viridian Pokémon Center',
+          'Pokémon Mansion 3F', 'Cinnabar shops', 'Quick turns', 'Cave thresholds', 'Cinnabar from Route 20', 'Seven Island approach', 'Five Island approach',
           'Cinnabar lab', 'S.S. Anne furniture', 'West wall and windows', 'Cycling Road', 'Cerulean officer', 'Open air',
           'Vermilion ferry canopy', 'Mansion drops and debris', 'Gate openings', 'Museum and Silph lobby', 'Island cliffs', 'Coastal approaches', 'Pokémon Center PC', 'Escalators and stairs', 'Poké Mart', 'Furniture and corners', 'Route 12', 'Forest paths',
           'Cave exits', 'Route 23', 'Gyms', 'Rails and cliffs', 'S.S. Anne', 'Island ferries', 'Island landmarks',
@@ -117,7 +118,7 @@ const {
       assert.equal(md.match(/Observations /g).length, 4);
       assert.equal(md.match(/ — Issue/g).length, 1);
       assert.equal(md.match(/ — Pass/g).length, 3);
-      assert.equal(md.match(/ — Untested/g).length, 4 * (60 - 1));
+      assert.equal(md.match(/ — Untested/g).length, 4 * (67 - 1));
       console.log('Sheet and export verified at width', width);
     }
     assert.deepEqual(errors, []);

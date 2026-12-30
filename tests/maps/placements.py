@@ -292,7 +292,10 @@ def all_surfaces(s):
                     assert query(x, y) == 127
             if not gate and m == 8:
                 if (g, n, y) == (1, 61, 19) and x in (18, 19, 20, 23, 24):
-                    expect("Mansion shaft edges", 31)
+                    # Only the shaft is recessed. Its backing wall must
+                    # remain visible from the last walkable square.
+                    expect("Mansion shaft edges", 0)
+                    assert query(x, y + 1) >> 8 == 60
                 else:
                     expect("wall edges", 60)
 

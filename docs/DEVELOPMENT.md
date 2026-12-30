@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.1/Kanto-3D-FPV-v1.4.1.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.2/Kanto-3D-FPV-v1.4.2.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -50,6 +50,14 @@ The [scenery code](../engine/scenery.h) uses three outdoor slots for the two pos
 
 Run the [ferry test](../tests/maps/ferry.py) with the private verifier. It compares the three lanes in both directions with the overhead view and checks the eastern pier. The full verifier includes this test on each supplied cartridge revision.
 
+### Checking movement and live map changes
+
+The [gameplay tests](../tests/field/campaign.py) use the [Card Key fixture](../tests/fixtures/card.c) for Silph Co. and a separate postgame fixture for the other cases. Run the [private verifier](TESTING.md#reproducing-the-tests) with your own dump. The fixtures stay out of the sender.
+
+When changing the scenery cache, check the shutter and the ice **before** turning. Compare the view with a fresh redraw at the same position. Check all five approaches to the two drops in Pokémon Mansion. For Cinnabar, compare the same turn and input timing on the same revision.
+
+When changing input handling, test R just before SELECT, R held on its own, immediate Left and Right reversals and A after backing up or stepping sideways. Check both the view and the Trainer’s position. Confirm that you can still talk to the nurse when facing her.
+
 ### Checking arrival direction
 
 The [input code](../engine/lens.h) synchronizes the view with the Trainer after the game handles the landing. The [landing tests](../tests/field/landings.py) find both ends of each staircase or escalator from the game maps. Run the [verifier](TESTING.md#reproducing-the-tests) to check holding forward and releasing it during travel. The disposable test party has the Game Corner stairs unlocked. Connected route boundaries and Fly use separate checks.
@@ -58,7 +66,7 @@ The [input code](../engine/lens.h) synchronizes the view with the Trainer after 
 
 Run the [Saffron Gym checks](../tests/maps/walls.py) and [League checks](../tests/maps/league.py) with the [emulator verifier](TESTING.md#reproducing-the-tests). The first test looks in four directions from each of the nine rooms, then checks a warp pad and the exit. The second finds the statue artwork in the game maps and checks the pedestal, the tile behind it and the surface under each span. It also crosses the steps between Route 23 and Indigo Plateau in all three lanes, facing both directions.
 
-For a [manual comparison](TESTING.md#saffron-city-gym-and-route-23), press **L** or **R** in FPV to move sideways without turning. Use **R + SELECT** to compare the same position from overhead.
+For a [manual comparison](TESTING.md#saffron-city-gym-and-route-23), press **L** or briefly hold **R** in FPV to move sideways without turning. Use **R + SELECT** to compare the same position from overhead.
 
 ### Changing a building
 
@@ -84,7 +92,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.4.1.json](../tests/release/v1.4.1.json) are the expected checksums for [v1.4.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.1). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.4.2.json](../tests/release/v1.4.2.json) are the expected checksums for [v1.4.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.2). The sender test runs 40 simulated exchanges, compares each transfer with the independent compiler output and records the successful exchanges. The release check then verifies nine SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |

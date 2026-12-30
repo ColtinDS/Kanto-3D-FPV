@@ -244,6 +244,15 @@ ray:
 @ Same 64x64 grid used by the vertical and horizontal lookups. An empty
 @ entry is populated from the retail map by a Thumb helper once per cell.
 .newcell:
+    @ lr is the last unpainted row. If even the highest roof projects
+    @ below it, every remaining sample is sky. Only check cache misses.
+    @ Saved props are still composited at .done.
+    rsb r3,lr,#39
+    ldr r10,[r12,#76]
+    mul r3,r10,r3
+    ldr r10,[r12,#120]
+    cmp r3,r10
+    bgt .sky
     push {lr}
     bl .load
     pop {lr}

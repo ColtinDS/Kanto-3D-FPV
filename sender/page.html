@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data:">
-<title>Kanto 3D FPV · v1.4.1 · FireRed &amp; LeafGreen · GB-Link</title>
+<title>Kanto 3D FPV · v1.4.2 · FireRed &amp; LeafGreen · GB-Link</title>
 <style>
 *{box-sizing:border-box}body{background:#f3f4eb;color:#173a32;font:16px/1.5 "Segoe UI",Arial,sans-serif;margin:0}
 main{max-width:1000px;margin:0 auto;padding:25px 28px 50px}
@@ -74,12 +74,12 @@ footer a{color:inherit;text-underline-offset:3px}footer{color:#52675c;margin:20p
 <g fill="#103d34"><use href="#pine" x="103" y="55"/><use href="#pine" x="119" y="60"/><use href="#pine" x="196" y="51"/><use href="#pine" transform="translate(215 35) scale(1.8)"/><use href="#pine" transform="translate(235 18) scale(2.5)"/></g>
 <path fill="url(#fade)" d="M0 0h96v88H0z"/>
 </svg>
-<div class="copy"><div class="label">FireRed + LeafGreen &nbsp; / &nbsp; v1.4.1</div><h1>Kanto 3D <span>FPV</span></h1><p>Explore Kanto and the Sevii Islands in first person.</p></div>
+<div class="copy"><div class="label">FireRed + LeafGreen &nbsp; / &nbsp; v1.4.2</div><h1>Kanto 3D <span>FPV</span></h1><p>Explore Kanto and the Sevii Islands in first person.</p></div>
 </div>
 <div class="columns">
 <article>
 <h2>Send FPV to your GBA</h2>
-<p><b>Tested and verified on English releases only.</b> The sender automatically detects FireRed or LeafGreen and selects the matching version (1.0 or 1.1). All four English revisions were verified on cartridge with FPV v1.4.1. Most GBA flashcarts should work. Earlier flashcart tests covered SuperChis and ChisFlash 1.1.</p>
+<p><b>Tested and verified on English releases only.</b> The sender automatically detects FireRed or LeafGreen and selects the matching version (1.0 or 1.1). All four English revisions were verified on cartridge with FPV v1.4.2. Most GBA flashcarts should work. Earlier flashcart tests covered SuperChis and ChisFlash 1.1.</p>
 <div class="ident"><span>Cartridge</span><strong id="cart">Waiting for game</strong></div>
 <button id="connect">Connect GB-Link</button>
 <div id="panel" role="status" aria-live="polite" data-state="idle">
@@ -96,7 +96,7 @@ footer a{color:inherit;text-underline-offset:3px}footer{color:#52675c;margin:20p
 <li>Connect your GBA to GB-Link with a <b>Game Boy Color link cable</b>. Plug GB-Link into your computer and select <b>Connect GB-Link</b>.</li>
 <li>On your GBA, open <b>Mystery Gift → Wonder Cards</b>. Choose <b>Receive</b> if shown, then <b>Wireless Communication</b>.</li>
 <li>Check the detected game and version. After the automatic restart, choose <b>Continue</b> and finish any recap.</li>
-<li>Stand still on the map. Hold <b>R</b>, tap <b>SELECT</b> and release both. Repeat to return to the overhead view.</li>
+<li>Stand still on the map. Press <b>R + SELECT</b> together and release both. Repeat to return to the overhead view.</li>
 </ol>
 <h3>FPV controls</h3>
 <table aria-label="First-person controls">
@@ -104,18 +104,18 @@ footer a{color:inherit;text-underline-offset:3px}footer{color:#52675c;margin:20p
 <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>Turn left or right</td></tr>
 <tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd></th><td>Walk forward or backward</td></tr>
 <tr><th scope="row"><kbd>L</kbd></th><td>Step left without turning</td></tr>
-<tr><th scope="row"><kbd>R</kbd></th><td>Step right without turning</td></tr>
-<tr><th scope="row"><kbd>A</kbd></th><td>Talk, read or interact</td></tr>
+<tr><th scope="row"><kbd>R</kbd></th><td>Hold briefly to step right without turning</td></tr>
+<tr><th scope="row"><kbd>A</kbd></th><td>Face the person or object, then press A</td></tr>
 <tr><th scope="row"><kbd>START</kbd></th><td>Open the menu</td></tr>
 </table>
 <details><summary>Exploring in first person</summary><p>Signs, conversations, route names and the Start menu appear over the first-person view. Press B to close the menu. You keep facing the same direction when crossing connected routes.</p></details>
 <details><summary>Battles and full-screen menus</summary><p>Wild encounters and battles against in-game Trainers use the game’s original view, controls and animations. FPV returns when you regain control on the map. Full-screen menus and some scripted scenes also pause FPV.</p></details>
-<details><summary>What’s new in v1.4.1?</summary><p>The stone sides of cave exits stay visible up close. Buildings keep their shape as you approach Cinnabar, Five Island and Seven Island. I also fixed furniture in the Pokémon Lab and on the S.S. Anne, walls in the Power Plant and Pokémon Mansion, the lamps on Cycling Road and the officer behind the shrubs in Cerulean. You can now see open sky from the rooftops in Celadon and at Trainer Tower, and from Navel Rock Summit.</p></details>
+<details><summary>What’s new in v1.4.2?</summary><p>Card Key doors at Silph Co. and cracked ice in Icefall Cave now update as you play. You can see the edge of both drops in Pokémon Mansion, and turns respond faster on Cinnabar Island. I also fixed accidental steps when switching views, talking to people behind you and missed turns when you change direction quickly.</p></details>
 
 <details><summary>Session limits</summary><p>Help is disabled while FPV is loaded. The view may update more slowly than the game. To use FPV after a reset or power-off, send it again. Never reset or disconnect power during a save.</p></details>
 </article>
 </div>
-<footer><span>GB-Link firmware 3.0.0+</span><span>FPV · v1.4.1</span><a href="https://github.com/ColtinDS/Kanto-3D-FPV/tree/v1.4.1" rel="noopener noreferrer" target="_blank">Source &amp; credits</a></footer>
+<footer><span>GB-Link firmware 3.0.0+</span><span>FPV · v1.4.2</span><a href="https://github.com/ColtinDS/Kanto-3D-FPV/tree/v1.4.2" rel="noopener noreferrer" target="_blank">Source &amp; credits</a></footer>
 </main>
 <script>/* BUNDLE */</script>
 </body>

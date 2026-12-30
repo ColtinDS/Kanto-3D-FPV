@@ -24,6 +24,10 @@ void setup(void) {
     give(1, 5);
     give(13, 5);
     void (*flag)(int) = (void *)ROM_FlagSet_THUMB;
+#ifdef TEST_CARD
+    give(355, 1); // Card Key
+    flag(0x192); // Collected on 5F
+#endif
     flag(0x828);
     flag(0x829);
     flag(0x82f);

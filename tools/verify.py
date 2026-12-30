@@ -24,6 +24,8 @@ GAMEPLAY = (
     "field.start fixture",
     "field.faces fixture",
     "field.talk fixture",
+    "field.campaign fixture card",
+    "field.campaign fixture postgame",
     "maps.held fixture",
     "field.arrival fixture fly",
     "maps.details fixture",

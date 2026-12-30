@@ -65,6 +65,7 @@ def init():
     data[0xF00000 : 0xF00000 + len(tape)] = tape
     if "fixture" in sys.argv:
         fixture = (
+            "card" if "card" in sys.argv else
             "fly" if "fly" in sys.argv else
             "lit" if "lit" in sys.argv else "postgame" if "postgame" in sys.argv else "fixture"
         )

@@ -19,11 +19,17 @@ The same sender works with original retail cartridges and should work with most 
 
 ## What changes in the field
 
-[Input and view management](../engine/lens.h) keep the direction you look separate from the direction you are walking. In first person, press **L** to step left or **R** to step right without turning. Use **←** and **→** on the D-pad to turn. The game receives each backward or sideways step as a normal direction input relative to your heading. The game decides whether the step is allowed, whether a ledge triggers, whether a script runs and whether a battle starts. This is why walking backward across a route can preserve your view without moving the player directly.
+[Input and view management](../engine/lens.h) keep the direction you look separate from the direction you are walking. In first person, press **L** to step left or hold **R** briefly to step right without turning. Use **←** and **→** on the D-pad to turn. The game receives each backward or sideways step as a normal direction input relative to your heading. The game decides whether the step is allowed, whether a ledge triggers, whether a script runs and whether a battle starts. This is why walking backward across a route can preserve your view without moving the player directly.
+
+**R + SELECT** switches views. To keep a slightly early R press from making you step sideways, FPV waits up to 15 field input ticks for SELECT. A very short tap of R alone can be ignored. The turn control remembers which direction you held, so switching directly to the opposite direction starts a new turn. Holding a direction still turns you only once. If you press A before your Trainer has turned back to face the view, FPV ignores that press. Face the person or object and press A again.
 
 When an escalator, stairway or ordinary doorway loads another map, the game can turn the Trainer before handing back control. FPV waits for the game to choose the landing direction, then uses it for both the first view and the next step. This happens once per arrival. Crossing a continuous route boundary keeps the old heading. Fly still faces south on arrival.
 
 The [renderer](../engine/view.h) reads the current map and its active tiles. The game supplies the art for the ground, walls and objects. [Scenery rules](../engine/scenery.h) combine pieces that belong together, such as a plant and its pot. The round pond in Celadon uses twelve flat tiles, so turning sideways keeps the rim on the ground. Characters use their game sprites. Close-up rendering limits magnification to help keep faces visible.
+
+FPV normally reuses the scenery around you when you stand still. A field script can change that scenery while you read a message. The camera uses a spare field to remember that it needs a fresh view when the game returns control. That lets both halves of a Card Key shutter disappear without making you move first. Icefall Cave also refreshes its entrance and first-floor tiles as you change rows and when the view settles, since a step can crack the ice without a message.
+
+On Pokémon Mansion 3F, the two drops use a dark floor at the edge so you can see the wall beyond. The game still chooses where you land. On Cinnabar Island, the renderer checks how much of each column is already covered before loading more terrain. When even the tallest remaining roof would be hidden, it skips that work and still draws visible objects.
 
 The [building table](../engine/buildings.h) tells the renderer where a building starts and ends. Earlier versions often estimated the shape from a door. An apartment with no entrance could go unrecognized, and the two doors of the Department Store could produce two separate buildings. The updated renderer can give both doors a single roof and keep the apartments next door separate.
 
@@ -100,11 +106,13 @@ On the two Vermilion dock maps, the renderer borrows three grass and flower slot
 
 The [copy routine](../engine/support.h) uses the GBA’s built-in fast copy for whole 32-byte blocks. Other sizes still use the word loop. This shortens the program while keeping the same buffer sizes.
 
-### Memory use in 1.4.1
+The [tile painter](../engine/paint.s) now decodes each 8 × 8 section straight into the texture cache. It writes the rows 16 bytes apart, skips empty overlays and avoids copying a temporary row into place. The [sprite code](../engine/lens.h) copies pairs of attributes together when sorting people by distance. It also reuses earlier size checks and fixed camera values. The frame and scene buffers keep their previous sizes.
+
+### Memory use in 1.4.2
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
-| Help memory, including 20 bytes of session state | 16,384 B | 16,380 B | 4 B |
+| Help memory, including 20 bytes of session state | 16,384 B | 16,384 B | 0 B |
 | Area headers, shared shapes and other data | 444 B | 442 B | 2 B |
 | Building positions and other scenery data | 748 B | 748 B | 0 B |
 | Read-only data and routines | 2,196 B | 2,196 B | 0 B |
@@ -113,7 +121,9 @@ The [copy routine](../engine/support.h) uses the GBA’s built-in fast copy for 
 
 The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another. The table includes all the data in each region, including the scenery that now uses the space saved on building records.
 
-Compared with 1.4.0, the main region uses 4 fewer bytes and the first placement bank uses 2 fewer. The second bank uses 1 more byte and the read-only region uses 8 more. The fast loop is unchanged. The net increase during play is **3 bytes**, leaving **10 bytes free** across three regions. The 40 spare setup bytes are temporary. The [packaging script](../tools/pack.py) compresses each program for transfer. All four [packed images](TESTING.md#offline-tests-for-fpv-141) are 21,636 bytes, an increase of 4 bytes over 1.4.0.
+Compared with 1.4.1, the input and drawing routines that grew added **120 bytes**. Smaller sprite, texture, display and other routines recovered **116 bytes**. The main region grew by **4 bytes** and is now full. The other regions stayed the same size. The **6 bytes free** during play are split between the fast drawing loop and the first data bank. The 40 spare setup bytes are temporary.
+
+The [packaging script](../tools/pack.py) compresses each program for transfer. All four [packed images](TESTING.md#offline-tests-for-fpv-142) are 21,664 bytes each, up 28 bytes from 1.4.1. The compressed size and the space used in RAM change independently.
 
 ## Four revisions, one download
 

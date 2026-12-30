@@ -2,6 +2,7 @@
 #define CX 120
 #define CY 80
 #define FOCAL 85
+#define EYE_HEIGHT 11
 #define FAC 1024
 #define FRAME_BYTES (CX * CY)
 #define GROUND_TILES 0x06008700
@@ -37,7 +38,7 @@ struct Shot {
     } rays[CX];
     u16 depth[CX];
     u16 held[512];
-    u32 code[PAINT_WORDS];
+    u32 code[PAINT_WORDS], reservedPaint[84 - PAINT_WORDS]; // Keep the frame offset stable.
     u32 pixels[FRAME_BYTES / 4];
 };
 struct Camera3 {
@@ -48,7 +49,7 @@ struct Camera3 {
     u32 angle;
     u16 step;
     u16 col;
-    int occluderHeight, reserved;
+    int occluderHeight, dirty;
     u16 shown;
     u8 choice, _pad;
     int realX, realY;
@@ -72,7 +73,8 @@ struct Camera3 {
 typedef char shot_memory[sizeof(struct Shot) <= SHOT_BYTES ? 1 : -1];
 typedef char scene_memory[sizeof(struct Camera3) <= SCENE_BYTES ? 1 : -1];
 static struct Camera3 *sc;
-static u8 wanted, visible, complete, debounce, turning;
+static u8 wanted, visible, complete, debounce;
+static s8 turning;
 static u16 look, desired;
 static inline __attribute__((always_inline)) int abs_i(int v) {
     return v < 0 ? -v : v;
@@ -130,16 +132,12 @@ static __attribute__((noinline)) int tex(u32 m) {
     s->slot[m] = n + 1;
     u8 *out = s->tex[n];
     const u16 *p = layers(m);
-    u32 row[16];
+    // Decode straight into each 8x8 quadrant at the final 16-byte stride.
     for (int i = 0; i < 4; i++) {
         u32 a = layer == 2 ? 0 : p[i], b = layer == 1 ? 0 : p[i + 4];
         ((PaintFn)SHOT->code)((u32 *)(0x6000000 + 32 * (a & 1023)),
-                              (u32 *)(0x6000000 + 32 * (b & 1023)), a | (b << 16), row);
-        u32 *o = (u32 *)out + (i & 1) * 2 + (i >> 1) * 32;
-        for (int k = 0; k < 8; k++, o += 4) {
-            o[0] = row[2 * k];
-            o[1] = row[2 * k + 1];
-        }
+                              (u32 *)(0x6000000 + 32 * (b & 1023)), a | (b << 16),
+                              (u32 *)out + (i & 1) * 2 + (i >> 1) * 32);
     }
     if (m == 13 && !s->inside)
         for (int i = 0; i < 256; i++) {
@@ -397,9 +395,10 @@ static __attribute__((noinline)) int describe(int x, int y) {
     if (indoor) {
         const u16 *p = layers(m);
         int top = p[4];
-        // The five blocked cells behind the Mansion drops are open shafts.
+        // Keep the five shafts dark at floor level. Let the wall behind
+        // them frame the opening even from one square away.
         if (sc->where == 0x3d01 && y == 26 && ((unsigned)(x - 25) < 3 || (unsigned)(x - 30) < 2))
-            return tex(8) | (31 << 8);
+            return tex(8);
         int face = furniture(x, y, a, p);
         if (face)
             return face;
@@ -561,7 +560,7 @@ struct Ray {
     u32 *pending, *first;
     int roofStep, roofOffset;
     int (*pitch)(struct Ray *, int, int);
-    int occluderHeight;
+    int occluderHeight, limit;
 };
 /* The first camera projects the eave at the hit and the ridge farther
  * back at half pitch. Stretch the source roof between those screen rows.
@@ -628,6 +627,9 @@ static __attribute__((noinline)) void column(int c) {
     u32 layers[10 * 3];
     int face = ((s->angle + 8192) >> 14) & 3;
     int sx = ((int)s->angle >> 9) + ((2 * c + 1 - s->step) * (s->step == 80 ? 42 : 28) >> 8);
+    // At Cinnabar the tallest roof crest is 60 px, other walls at most
+    // 63. From eye height 11, 52 * 85 = 4420. Round up to 4608 for
+    // fixed-point error and use the full draw distance everywhere else.
     struct Ray p = {s->x,
                     s->y,
                     dx,
@@ -657,7 +659,8 @@ static __attribute__((noinline)) void column(int c) {
                     0,
                     0,
                     pitch,
-                    s->occluderHeight};
+                    s->occluderHeight,
+                    s->where == 0x803 ? 4608 << 10 : 0x7fffffff};
     ray(&p);
     SHOT->depth[c] = p.depth >> 10;
 }

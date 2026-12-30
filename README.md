@@ -4,19 +4,18 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.4.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.1/Kanto-3D-FPV-v1.4.1.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.1) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.4.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.2/Kanto-3D-FPV-v1.4.2.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.2) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.4.1** at the top of the page and send FPV again. Keep using your existing save.
+Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.4.2** at the top of the page and send FPV again. Keep using your existing save.
 
-## What's new in 1.4.1
+## What's new in 1.4.2
 
-- **Cave exits.** You can see the stone sides of the opening even when you’re standing on the last tile facing out.
-- **Approaching town.** Fixed the views of the Cinnabar Gym and Poké Mart from Route 20 and the Pokémon Centers on Five Island and Seven Island from the neighboring maps.
-- **Inside buildings.** Lowered the Cinnabar lab benches, the S.S. Anne cabin tables and the bin beside the stairs. Fixed the west wall near Zapdos and the walls and rubble in Pokémon Mansion.
-- **Outdoors.** Restored the lamps and rails on Cycling Road. The officer in Cerulean stays behind the shrubs. You can see the sky from the Celadon and Trainer Tower rooftops and from Navel Rock Summit.
-- **Memory.** Sharing scenery rules and packing the data more tightly kept the extra RAM needed for all 13 fixes to just 3 bytes.
+- **Silph Co. and Icefall Cave.** See the hallway open when you use the Card Key and the crack in the ice when you step back.
+- **Pokémon Mansion and Cinnabar Island.** You can see the edge of both drops on 3F. The view turns faster near the Pokémon Center and Poké Mart.
+- **Movement.** Pressing R just before SELECT gives you time to switch views without stepping onto the stairs. You can reverse a turn immediately, and tapping A after backing up won’t start a conversation behind you.
+- **Memory.** I saved 116 bytes elsewhere in the engine, so all six fixes together only needed 4 more bytes of RAM.
 
-Your controls and save work the same way. See the [full changelog](CHANGELOG.md) for the details.
+**One control change to remember.** Press **R + SELECT** together to switch views. Hold **R** briefly to step right. See the [full changelog](CHANGELOG.md) for details.
 
 ## Why I made this
 
@@ -40,9 +39,9 @@ On a flashcart, launch your own unmodified copy of the game and use Mystery Gift
 
 FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
 
-The sender identifies the game and revision automatically. I verified **FPV v1.4.1** on all four English cartridges with GB-Link. The [test report](docs/TESTING.md) also covers the separate emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
+The sender identifies the game and revision automatically. I tested **FPV v1.4.2** on all four English cartridge revisions on real hardware. The [test report](docs/TESTING.md) also covers the separate emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
 
-| English cartridge | Game code | Revision | Cartridge tested with FPV 1.4.1 |
+| English cartridge | Game code | Revision | Cartridge tested with FPV 1.4.2 |
 | --- | --- | --- | --- |
 | FireRed 1.0 | BPRE | 0 | Working |
 | FireRed 1.1 | BPRE | 1 | Working |
@@ -61,7 +60,7 @@ The sender identifies the game and revision automatically. I verified **FPV v1.4
 3. **Start the transfer.** On the GBA title menu choose **Mystery Gift → Wonder Cards → Receive → Wireless Communication**. If the game skips the Receive prompt, go straight to Wireless Communication.
 4. **Wait for the automatic restart.** Check that the sender shows the correct game and version. Keep the page open until it says **FPV transfer confirmed**. Let the game restart on its own.
 5. **Choose Continue.** Finish any recap. Check your usual location and party. The overhead view at this point is expected.
-6. **Enter first person.** Stand still on the map, hold **R**, tap **SELECT** and release both buttons. Give the first view a moment to draw.
+6. **Enter first person.** Stand still on the map, press **R + SELECT** together and release both buttons. Give the first view a moment to draw.
 
 If the wrong game or save appears, stop without saving. See [troubleshooting](docs/TROUBLESHOOTING.md) for transfer, startup and display issues.
 
@@ -73,12 +72,12 @@ If the wrong game or save appears, stop without saving. See [troubleshooting](do
 | **← / →** | Turn left or right a quarter turn per press |
 | **↑ / ↓** | Walk forward or backward |
 | **L** | Step left without turning |
-| **R** | Step right without turning |
+| **R** | Hold briefly to step right without turning |
 | **A** | Talk, read a sign or interact |
 | **START** | Open the regular Start menu over the scene |
 | **B** | Back out of menus and dialogue as usual |
 
-Face the person or sign before pressing **A**. Dialogue, choices and route names appear over the scene. You can walk backward across a connected route boundary and keep looking in the same direction.
+Face the person or sign before pressing **A**. If you pressed it while turning or backing up, press it again once you’re facing forward. Dialogue, choices and route names appear over the scene. You can walk backward across a connected route boundary and keep looking in the same direction.
 
 ## Battles, saving and resets
 
@@ -91,7 +90,7 @@ The cartridge still controls where you can walk, when you need Surf, where you c
 - FPV builds the view from a flat map. Walls can repeat a window pattern, and tall roofs can go out of view up close. Unusual corners, overlapping characters and scenery near map edges can still look imperfect.
 - The view can take longer to draw in busy areas. Full-screen menus, warps and scripted scenes may briefly show the original display. FPV resumes when the field is available.
 - The Help feature is unavailable while the program is loaded. In dark areas such as Rock Tunnel, use Flash to make the first-person view available.
-- The [test report](docs/TESTING.md) covers 253 matching emulator captures across all four English revisions and the wider LeafGreen 1.1 survey. It lists the four locations that remain unverified.
+- The [test report](docs/TESTING.md) covers 253 regular views and 26 new gameplay captures that matched across all four English revisions and the wider LeafGreen 1.1 survey. It lists the four locations that remain unverified.
 
 ## Documentation and support
 

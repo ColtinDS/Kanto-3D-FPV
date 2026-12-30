@@ -1,5 +1,29 @@
 # Kanto 3D FPV changelog
 
+## [1.4.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.2)
+
+### Exploring in first person
+
+- **Silph Co. and Icefall Cave.** The view could keep showing a closed shutter after you used the Card Key, or solid ice after you cracked it. You can now see the open hallway when the message closes and the crack when you step back onto solid ground.
+- **Pokémon Mansion.** Walking up to either drop on 3F could turn the whole screen black. The edge and the wall behind it now stay visible. All five approach tiles still lead to their original destinations.
+- **Cinnabar Island.** Turning near the Pokémon Center and Poké Mart could leave the view stuck on the previous direction. The renderer now skips scenery that’s completely hidden. In the same mGBA test on LeafGreen 1.1, the view settled 26–33 frames after the player released the D-pad, down from 66–95.
+
+### Movement and interactions
+
+- **Switching views near stairs.** Pressing R just before SELECT could move you sideways and send you downstairs. FPV now gives SELECT a short window to register. Press **R + SELECT** together and release both to switch views. Hold **R** briefly on its own to step right.
+- **Talking after a step.** Backing up or sidestepping past someone and tapping A could start a conversation behind you. FPV now ignores an early press while your Trainer is still turning. Face the person and press **A** again.
+- **Quick turns.** You can switch directly from Left to Right or Right to Left without a pause. Holding one direction still gives you one quarter turn.
+
+### Memory and testing
+
+I rewrote the tile drawing code to put pixels directly into the texture cache, simplified how FPV positions characters on screen and reused a spare field to track changes to the map. I also removed repeated checks and memory copies.
+
+The parts of the engine that grew added **120 bytes**, and the parts I streamlined saved **116 bytes**. All six fixes together use **4 more bytes of RAM** during play than 1.4.1. That leaves **6 bytes free** across two separate regions. Both drawing buffers stay the same size. Each compressed transfer is **21,664 bytes**, up 28 bytes.
+
+The offline cartridge checklist now has 67 checks. The new mGBA tests cover both Card Key shutters, cracked ice, all five Mansion approaches, the Cinnabar turns and the new input timing on all four English revisions.
+
+[Release notes](docs/releases/v1.4.2.md) · [Compare with 1.4.1](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.4.1...v1.4.2)
+
 ## [1.4.1](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.1)
 
 ### Cave exits and connected maps

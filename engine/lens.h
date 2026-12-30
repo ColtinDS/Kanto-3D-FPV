@@ -14,16 +14,21 @@ static u8 waitForUnlock;
 static u8 alignOnArrival;
 static inline void lens_input(void) {
     int keys = HELD;
-    if (!(keys & R))
+    // 0..15 gives SELECT priority. 16..24 feeds a full native turn
+    // and step, 255 consumes the shoulder until release. Only finish a
+    // deliberate solo press (at least nine ticks) when no new key is down.
+    if (!(keys & R) && (keys || (unsigned)(debounce - 9) >= 15))
         debounce = 0;
-    if (LOCKED)
+    if (LOCKED) {
+        debounce = 255;
         return;
+    }
     waitForUnlock = 0;
     if (!field())
         return;
     if ((keys & R) && (FRESH & SELECT)) {
         alignOnArrival = wanted = !wanted;
-        debounce = 1;
+        debounce = 255;
         eat(SELECT | R);
         return;
     }
@@ -32,36 +37,36 @@ static inline void lens_input(void) {
         return;
     if (!sc)
         return;
-    int swing = (keys & RIGHT ? 1 : 0) - (keys & LEFT ? 1 : 0);
-    int walk = (keys & UP ? 1 : 0) - (keys & DOWN ? 1 : 0);
-    // In FPV, L steps left and R steps right without turning. Release R
-    // after R + SELECT before using it to move sideways.
-    int side = ((keys & R) && !debounce ? 1 : 0) - (keys & L ? 1 : 0);
-    {
-        int dir = -1;
-        eat(0xf0 | L | R);
-        if (swing && !turning) {
-            desired += swing * 16384;
-            turning = 1;
-            if (!MEM8(RAM_gPlayerAvatar_2) && facing() != (desired >> 14))
-                dir = desired >> 14;
-        }
-        if (!swing)
-            turning = 0;
-        int delta = (s16)(desired - look);
-        look += clamp(delta, -1536, 1536);
-        if (!delta) {
-            int head = desired >> 14;
-            if (walk)
-                dir = (head + (walk > 0 ? 0 : 2)) & 3;
-            else if (side)
-                dir = (head + side) & 3;
-            else if (!swing && !MEM8(RAM_gPlayerAvatar_2) && facing() != head)
-                dir = head;
-        }
-        if (dir >= 0)
-            HELD |= axes[dir];
+    // Never finish a delayed sidestep after releasing a direction or both
+    // shoulders. Leave the consumed chord latched until R is released.
+    if (debounce < 24) {
+        if (keys & (L | 0xf0))
+            debounce = 0;
+        else if ((keys & R) | debounce)
+            debounce++;
     }
+    int swing = ((keys >> 4) & 1) - ((keys >> 5) & 1);
+    int side = keys & L ? (keys & R ? 0 : -1) : (unsigned)(debounce - 16) <= 8;
+    int turn = swing && swing != turning;
+    turning = swing;
+    if (turn)
+        desired += swing * 16384;
+    int head = desired >> 14;
+    int delta = (s16)(desired - look);
+    look += clamp(delta, -1536, 1536);
+    int away = facing() != head;
+    // Only field presses are translated. Script and menu keys pass through.
+    eat(0xf0 | L | R | (away || delta ? A : 0));
+    int dir = head;
+    if (!delta && (keys & (UP | DOWN)) == UP)
+        dir = head;
+    else if (!delta && (keys & (UP | DOWN)) == DOWN)
+        dir += 2;
+    else if (!delta && side)
+        dir += side;
+    else if (!away || (!turn && (swing || delta)) || MEM8(RAM_gPlayerAvatar_2))
+        return;
+    HELD |= axes[dir & 3];
 }
 static __attribute__((noinline)) void exit_view(void) {
     if (visible && (VC == FIELD_VBL || CB2 == FIELD_CB)) {
@@ -120,13 +125,15 @@ static inline void view_init(void) {
     s->grove = tag == 102 || tag == 174 ? 1 : tag == 24 && (s->where & 255) == 1 ? 2 : 0;
     s->col = s->next = 0;
     SHOT->rayKey = 0;
+    // Publish the arrival heading before the first render. The first
+    // x comparison forces both axes to be set before either y check.
     s->angle = look;
-    s->x = s->y = 0;
-    s->eye = 0;
+    s->x = -400;  // outside the camera's fixed-point coordinate grid
     s->choice = 0;
-    s->centerX = s->centerY = -400;
+    s->dirty = 0;
+    s->centerX = -400;  // outside the padded map
     fill32(s->id, 0, sizeof s->id + sizeof s->reservedIds + sizeof s->slot);
-    fill32(SHOT->usedRows, 0, sizeof SHOT->usedRows);
+    // The first grid reset also clears all reverse row references.
     fill32(SHOT->staged, 0, sizeof SHOT->staged);
     copy32(SHOT->code, hot_paint, sizeof SHOT->code);
     panorama();
@@ -191,7 +198,7 @@ static void people(void) {
         if (((const u8 *)sp)[62] & 4)
             continue;
         int w = -(s8)((const u8 *)sp)[40], h = -(s8)((const u8 *)sp)[41];
-        if (w <= 0 || h <= 0 || w > 32 || h > 32)
+        if ((unsigned)(w - 1) >= 32 || (unsigned)(h - 1) >= 32)
             continue;
         int east = (s16)(ax + sp[16]);
         int south = (s16)(ay + sp[17] + h);
@@ -216,7 +223,7 @@ static void people(void) {
         if (s->gate == 5 && MEM8(obj + 5) == 108)
             scale *= 2;
         int sole = h == 16 ? 14 : h;
-        int feet = 2 * s->horizon + divide((s->eye + (s16)sp[19]) * focal + sizeZ / 2, sizeZ);
+        int feet = CY + divide((EYE_HEIGHT + (s16)sp[19]) * focal + sizeZ / 2, sizeZ);
         int sy = feet - divide(sole * 256 + scale / 2, scale);
         if (sy < -63 || sy >= 224)
             continue;
@@ -224,8 +231,9 @@ static void people(void) {
         int k = count++;
         while (k && order[k - 1] > z) {
             order[k] = order[k - 1];
-            for (int b = 0; b < 3; b++)
-                out[4 * k + b] = out[4 * k - 4 + b];
+            typedef u32 Pair __attribute__((may_alias));
+            ((Pair *)out)[2 * k] = ((Pair *)out)[2 * k - 2];
+            out[4 * k + 2] = out[4 * k - 2];
             k--;
         }
         order[k] = z;
@@ -244,7 +252,7 @@ static void people(void) {
             static const u8 toward[] = {2, 1, 3, 0};
             u32 source = 0x06010000 + 32 * (sp[2] & 1023);
             if (sp[20] == 0xf0f8 && *(const u32 *)(sp + 4) == ROM_sAnimTable_Standard &&
-                (((const u8 *)sp)[42] & 3) == toward[(s->angle >> 14) & 3]) {
+                (((const u8 *)sp)[42] & 3) == toward[s->angle >> 14]) {
                 // Match the alternating feet of the retail walk cycle.
                 static const u8 front[] = {3, 0, 4, 0};
                 int pose = ((const u8 *)sp)[42] < 4 ? 0 : front[((const u8 *)sp)[43] & 3];
@@ -276,12 +284,21 @@ static void prepare_view(void) {
         return;
     }
     struct Camera3 *s = sc;
-    if (LOCKED)
+    int locked = LOCKED;
+    if (locked) {
         choices(1);
+        // A field script can edit either half of a distant barrier.
+        s->dirty = 1;
+    }
     if (s->col == 0) {
         camera_at(&s->realX, &s->realY);
         int nx = s->realX * FAC, ny = s->realY * FAC;
         int moving = nx != s->x || ny != s->y || look != s->angle;
+        if (!locked && s->dirty) {
+            s->dirty = 0;
+            s->centerX = -400;
+            moving = 1;
+        }
         if (!moving && s->shown == 120 && visible) {
             // Static ground stays resident. Keep live objects and controls
             // updating without re-uploading the same image every few frames.
@@ -292,10 +309,11 @@ static void prepare_view(void) {
         SHOT->buildingKey = (s->step << 16) | look;
         s->x = nx;
         s->y = ny;
-        // Row 20 of Icefall Cave plus seven padding rows. Refresh the
-        // five water cells on crossing, even within the same cache window.
+        // Icefall entrance water depends on the camera row (293). On
+        // 1F (294) footsteps can crack live ice without locking input.
+        // Refresh on row changes and for the final stationary projection.
         if (abs_i((s->x >> 14) - s->centerX) > 5 || abs_i((s->y >> 14) - s->centerY) > 5 ||
-            (WORLD->layoutId == 293 && ((s->y >> 14) > 27) != (s->centerY > 27))) {
+            ((unsigned)(WORLD->layoutId - 293) < 2 && (!moving || s->centerY != (ny >> 14)))) {
             s->centerX = s->x >> 14;
             s->centerY = s->y >> 14;
             fill32(s->grid, 0, sizeof s->grid);
@@ -304,8 +322,8 @@ static void prepare_view(void) {
         s->angle = look;
         s->dx = sin14(look + 16384) >> 4;
         s->dy = sin14(look) >> 4;
-        s->eye = 11;
-        s->horizon = 40;
+        s->eye = EYE_HEIGHT;
+        s->horizon = CY / 2;
     }
     do {
         column(s->col++);
@@ -336,7 +354,8 @@ static void closeups(void) {
             continue;
         }
         int w = cam->wide[j], h = cam->tall[j];
-        if (w < 8 || h < 8 || w > 32 || h > 32)
+        // people() already checked both upper bounds before staging.
+        if (w < 8 || h < 8)
             continue;
         volatile u16 *dst = OAM + 4 * i;
         int start = o[2] & 1023;

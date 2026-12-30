@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kanto 3D FPV · v1.4.1 · Cartridge test notes</title>
+<title>Kanto 3D FPV · v1.4.2 · Cartridge test notes</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5ec;color:#18352d;font:16px/1.5 system-ui,sans-serif}
 main{max-width:870px;margin:auto;padding:28px 20px 56px}header,.top,.actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
@@ -21,7 +21,7 @@ button{cursor:pointer;border:none;color:white;font-weight:600;background:#155a42
 @media(max-width:650px){.tabs{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}section{padding:16px}main{padding:16px 12px}#checks label{grid-template-columns:1fr;gap:6px}}
 </style></head>
 <body><main>
-<header><b>Kanto 3D FPV &nbsp; / &nbsp; v1.4.1</b><a href="Kanto-3D-FPV.html" target="_blank" rel="noopener">Open GB-Link sender ↗</a></header>
+<header><b>Kanto 3D FPV &nbsp; / &nbsp; v1.4.2</b><a href="Kanto-3D-FPV.html" target="_blank" rel="noopener">Open GB-Link sender ↗</a></header>
 <h1>Cartridge test notes</h1>
 <p><strong>For English cartridges only.</strong> Choose the game version shown by the sender. For a flashcart test, record the model in Notes. FPV should work on most GBA flashcarts. Earlier testing covered SuperChis and ChisFlash 1.1. Each cartridge has its own notes. Switch between versions here to compare results. This page records your observations only. It has no connection to the adapter.</p>
 <aside><strong>Before you start</strong> · Back up and verify the save on each cartridge. Cancel any prompt to discard a Wonder Card. Stop without saving if the game behaves unexpectedly. Never cut power during a save.</aside>
@@ -45,7 +45,14 @@ const items=[
 ['Cartridge identification','The sender shows the expected title and revision. FireRed uses BPRE and LeafGreen uses BPGE.'],
 ['Transfer and restart','Select Mystery Gift → Wonder Cards. Choose Receive if prompted, then select Wireless Communication. Confirm transfer and automatic restart at the correct title.'],
 ['Continue','Check your usual save, finish the recap and verify your location and party.'],
-['First-person view (FPV)','Hold R, tap SELECT and release both. Press L to step left or R to step right without turning. Use the D-pad to turn and walk. Try talking to someone up close.'],
+['First-person view (FPV)','Press R + SELECT together and release both. Press L to step left or hold R briefly to step right without turning. Use the D-pad to turn and walk. Try talking to someone up close.'],
+['Silph Co. 2F and 3F','Open a closed shutter with the Card Key and dismiss the message. The open corridor should be visible immediately and after a full turn. Walk through without toggling FPV.'],
+['Icefall Cave 1F','Step onto fresh ice once and back up to solid ground. Look for the crack before stepping on it a second time.'],
+['Pallet Town bedroom','Stand beside the upstairs landing facing south. Press R just before SELECT, then release both. Expect the overhead view upstairs. Turn FPV back on and check the heading.'],
+['Viridian Pokémon Center','With your back to the nurse, back up to her and immediately tap A. You should get no greeting. Face her and try A again. Repeat after sidestepping.'],
+['Pokémon Mansion 3F','Approach both gaps in the south wall and stop at the edge. Look for a visible rim above the darkness. Confirm each drop still lands on its usual floor.'],
+['Cinnabar shops','Stand south of the Pokémon Center and Mart facing the sea. Turn left four times, pausing briefly between turns. Watch for a quicker response as you turn north and then west.'],
+['Quick turns','Switch from Left directly to Right and then try the reverse. Each pair should bring you back to your original direction. Holding one direction should turn only once.'],
 ['Cave thresholds','With Flash in Rock Tunnel, stop on the final tile facing out. Check for rock at both edges, turn, then walk out. Repeat in Diglett’s Cave.'],
 ['Cinnabar from Route 20','Surf west toward Cinnabar. Look for one continuous Gym wall and one Mart. Turn and check the view again after the map changes.'],
 ['Seven Island approach','Look south from Trainer Tower toward the Pokémon Center. Watch for duplicated signs as you cross into Seven Island.'],
@@ -120,7 +127,7 @@ function show(i){
 }
 function update(){
  el('notice').textContent='';
- const report=['# Kanto 3D FPV · v1.4.1 · Physical cartridge tests','', 'Manually reported observations. An untested or skipped check is not a pass.'];
+ const report=['# Kanto 3D FPV · v1.4.2 · Physical cartridge tests','', 'Manually reported observations. An untested or skipped check is not a pass.'];
  states.forEach((g,i)=>{
   const tested=g.results.filter(r=>r==='Pass'||r==='Issue').length;
   const b=el('tabs').children[i];b.setAttribute('aria-pressed',String(i===current));b.textContent=games[i];
@@ -131,7 +138,7 @@ function update(){
   report.push('',g.notes||'');
  });el('report').value=report.join('\n')
 }
-el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('report').value],{type:'text/markdown;charset=utf-8'}));a.download='Kanto3D-v1.4.1-hardware.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('report').value],{type:'text/markdown;charset=utf-8'}));a.download='Kanto3D-v1.4.2-hardware.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('report').value);el('notice').textContent='Copied'}catch{el('preview').open=true;el('report').select();el('notice').textContent='Use Ctrl+C to copy'}};
 show(0);
 </script></body></html>

@@ -72,7 +72,7 @@ static void heap_give(u8 *p, u32 bytes) {
 }
 
 typedef void (*PaintFn)(const u32 *, const u32 *, u32, u32 *);
-#define PAINT_WORDS 84
+#define PAINT_WORDS 80
 struct Events {
     u8 objects, doors, scripts, signs;
     const void *people;
