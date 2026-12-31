@@ -4,11 +4,13 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.4.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.2/Kanto-3D-FPV-v1.4.2.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.2) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.4.2 (final)](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.2/Kanto-3D-FPV-v1.4.2.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.2) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
 Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.4.2** at the top of the page and send FPV again. Keep using your existing save.
 
 ## What's new in 1.4.2
+
+Version 1.4.2 is the **final planned feature release** for Kanto 3D FPV.
 
 - **Silph Co. and Icefall Cave.** See the hallway open when you use the Card Key and the crack in the ice when you step back.
 - **Pokémon Mansion and Cinnabar Island.** You can see the edge of both drops on 3F. The view turns faster near the Pokémon Center and Poké Mart.
