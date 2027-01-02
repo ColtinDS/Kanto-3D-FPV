@@ -4,16 +4,16 @@
 0:
     008=WALL 175=DOOR
     06f=DESK 077=DESK 07f=DESK 08f=DESK // Cinnabar lab benches
-    04b=SEAT 04e=SEAT 0c0=TRIM
-    0c6-0c7=SEAT 102=BARE 103=POT
-    126-127=SEAT 12e=BARE 136=POT
-    167=SEAT 16f=SEAT 173=SEAT
+    04b=CHAIR 04e=CHAIR 0c0=TRIM
+    0c6-0c7=CHAIR 102=BARE 103=POT
+    126-127=CHAIR 12e=BARE 136=POT
+    167=CHAIR 16f=CHAIR 173=CHAIR
 // Retail counter tiles (behavior 0x80) already use the desk height.
 // Only non-interactive corners, cases and registers need overrides.
 // Mart
 1:
-    285=WALL 295=WALL
-    296-297=BARE 298-299=WALL 29d=TILL
+    285=WALL 295=TRIM
+    296-297=BARE 298-299=WALL 29d=REGISTER
     29e-29f=SHELF 2a0-2a1=BARE
     2a6-2a7=SHELF 2a8-2aa=BARE
     2ae-2af=SHELF 2b0-2b2=DESK 2b7=BARE
@@ -118,7 +118,7 @@
     2ec=TRIM 2e2=DESK 2fb=DESK 2f8-2fa=BARE 300-302=DESK 303=BARE
     308-30a=BARE 310-311=BARE 318-319=BARE
     31c=TILL 31f-321=SHELF
-    327-329=SHELF 330-331=SHELF 334-335=SEAT
+    327-329=SHELF 330-331=SHELF 334-335=CHAIR
     34b-34c=DESK 353-354=DESK
 // Shared bank 30, gatehouse layouts only. The plain houses in
 // this bank use the same numbers for unrelated objects.
@@ -127,12 +127,12 @@
     295-296=COUNTER 297=TRIM 2a0-2a1=TRIM 2a4-2a6=COUNTER
     2b0-2b1=TRIM 2cd=WALL 2ce=DOOR 2cf-2d0=WALL 2d3=WALL
     2d6-2d7=WALL 2d8=DOOR 2db=DOOR 2de-2e0=WALL 2e3=WALL
-    2e6-2e7=SEAT 303-305=WALL 306-307=TRIM 30b-30d=WALL
+    2e6-2e7=CHAIR 303-305=WALL 306-307=TRIM 30b-30d=WALL
 // Underground Path entrance counters use the same ends as the
 // gatehouses, with separate layout selection.
 30:
     294=DESK 296=DESK 2a4=DESK 2a6=DESK
-    2e6-2e7=SEAT
+    2e6-2e7=CHAIR
 // Sea Cottage
 32:
     099=TILL 29c=TILL 2a4=TILL
@@ -164,21 +164,24 @@
     2a3-2a6=WALL 2a7=WALL
 // Safari Zone and island homes
 36:
+    // Canopies lie on the north wall or a walkable wooden floor.
+    28e-28f=WALL 296-297=PALM 2b2=BARE 2bf=PALM
+    291=CHAIR 2a0=CHAIR
     294=TRIM 29f=TILL 2a6-2a7=TILL 2af=TILL
-    2ba-2bb=TILL 2c2=SEAT 2c4-2c5=DISPLAY
-    2df=SEAT 2e3=SEAT 2e9=DESK
+    2ba-2bb=TILL 2c2=CHAIR 2c4-2c5=DISPLAY
+    2df=CHAIR 2e3=CHAIR 2e9=DESK
     2f1=DESK
 // Mansion
 37:
     2cb-2cc=SEAT
     2b4=TRIM 2ee=TRIM 2f6=TRIM
-    2e3-2e4=WALL 2f0-2f1=SEAT 310-312=DESK
-    318-31a=DESK 35a-35b=SEAT 375-377=DESK
+    2e3-2e4=WALL 2f0-2f1=CHAIR 310-312=DESK
+    318-31a=DESK 35a-35b=CHAIR 375-377=DESK
 // Cafe
 38:
     292-293=DESK 29a-29b=DESK 2b9-2bb=DESK
     2d8=TRIM 2e1=DESK 2e7=TILL
-    2c1-2c3=DESK 2cd-2ce=SEAT 2e6=SEAT
+    2c1-2c3=DESK 2cd-2ce=CHAIR 2e6=CHAIR
 // School
 39:
     299-29a=DESK
@@ -187,7 +190,7 @@
     29d-29f=DESK 2a5-2a7=DESK 2b7=DESK
     2c0-2c1=SEAT 2c8-2cb=SEAT 2e9=DESK
     2f9=DESK 2fc=DESK 2ff=DESK
-    302=WALL 304=DESK 307=SEAT 309=SEAT
+    302=WALL 304=DESK 307=CHAIR 309=CHAIR 322=CHAIR
     30e-310=POT 319-31a=DESK
 // Condominiums
 41:
@@ -197,7 +200,7 @@
     2d5-2d7=DESK 2dd-2df=DESK 2e5-2e7=DESK
 // Burgled house
 42:
-    28d-28e=TRIM 295-296=TILL 29a=SEAT
+    28d-28e=TRIM 295-296=TILL 29a=CHAIR
     29e=BARE 2b0=DESK
 // The two statues at the top of Pokemon Tower stand on fluted columns.
 // Their crowns straddle two rows behind the base.

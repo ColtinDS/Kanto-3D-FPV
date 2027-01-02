@@ -22,7 +22,7 @@ static void before(void) {
     lens_input();
 }
 // No battle hooks. Only prepare map graphics while the field owns the display.
-static void after(void) {
+__attribute__((minsize)) static void after(void) {
     if (wanted)
         prepare_view();
 }

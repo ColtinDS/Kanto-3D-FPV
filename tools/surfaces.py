@@ -28,16 +28,19 @@ def read_groups(filename, modes):
 
 def runs(grid, start):
     # A token covers a gap of 0..7 cells and a run of up to four.
-    # Values >=160 instead advance by a multiple of eight, up to 96 cells.
+    # A skip and the following run BOTH have three bits for the gap.
+    # Steps of 8, 23 and 38 therefore cover every distance from 8 to 52.
+    # Keep a long jump for the sparsest banks.
     cursor = start
     for i, mode in enumerate(grid):
         if not mode or i < cursor:
             continue
         gap = i - cursor
         while gap >= 8:
-            step = min(gap & ~7, 96)
-            yield 0, 152 + step
-            gap -= step
+            step = 96 if gap >= 96 else 38 if gap >= 38 else 23 if gap >= 23 else 8
+            extra = min(gap - step, 7)
+            yield extra, 152 + step
+            gap -= step + extra
         end = i + 1
         while end < min(i + 4, 1024) and grid[end] == mode:
             end += 1
@@ -49,11 +52,11 @@ def pack_surfaces(output):
     # Group the special cases for the Thumb switch. Frequent run lengths
     # share their short codes with outdoor surfaces. The names in the
     # definition files stay independent of these build-time numbers.
-    modes = "NONE BARE COUNTER FLOOR WALL DOOR SHELF OFFICE_FLOOR POT SHUTTER TRIM STATUE HOUSING TILL DESK SEAT DISPLAY CASE BIKE RED_BIKE TOOLBOX DRUM RESERVED POST SLOT_LEFT SLOT_RIGHT BOULDER".split()
-    # TRIM starts the compact profile array in interiors.h.
-    assert modes[modes.index("TRIM"):modes.index("BIKE")] == ["TRIM", "STATUE", "HOUSING", "TILL", "DESK", "SEAT", "DISPLAY", "CASE"]
+    modes = "NONE BARE COUNTER FLOOR WALL DOOR SHELF OFFICE_FLOOR POT SHUTTER SEAT STATUE HOUSING CASE DESK TRIM DISPLAY TILL REGISTER BIKE RED_BIKE TOOLBOX DRUM RESERVED POST SLOT_LEFT SLOT_RIGHT BOULDER CHAIR PALM".split()
+    # SEAT starts the compact profile array in interiors.h.
+    assert modes[modes.index("SEAT"):modes.index("BIKE")] == ["SEAT", "STATUE", "HOUSING", "CASE", "DESK", "TRIM", "DISPLAY", "TILL", "REGISTER"]
     # Slot 7 is reserved for the near-camera grass cutoff in rays.s.
-    assert modes[modes.index("BIKE"):] == ["BIKE", "RED_BIKE", "TOOLBOX", "DRUM", "RESERVED", "POST", "SLOT_LEFT", "SLOT_RIGHT", "BOULDER"]
+    assert modes[modes.index("BIKE"):modes.index("CHAIR")] == ["BIKE", "RED_BIKE", "TOOLBOX", "DRUM", "RESERVED", "POST", "SLOT_LEFT", "SLOT_RIGHT", "BOULDER"]
     tables = [read_groups("terrain.def", None), read_groups("rooms.def", modes)]
     streams = {}
     counts = Counter()

@@ -8,15 +8,14 @@ static __attribute__((noinline)) void prop(int id, int bottom, int top, int heig
     const u8 *a = texture(bottom), *b = texture(top);
     // Post edges share palette 12 with the floor. Drop only the three
     // floor shades so the white highlight stays intact.
-    static const u8 palettes[] __attribute__((section(".data.palettes"))) = {0, 0, 0, 8, 8, 8, 8, 0, 12, 8, 8, 7};
-    int palette = bottom == 0x2b8 ? 12 : palettes[id];
+    int palette = id == 8 ? 12 : layers(bottom & 1023)[4] >> 12;
     for (int x = 0; x < 16; x++) {
         u8 *col = ART(id) + 64 * x;
         // Fit a 21px bicycle onto one square, including the five
         // pixels of wheel and handlebar painted on the next floor tile.
         int u = sc->inside && (id == 3 || id == 4) ? ((21 * x + 8) >> 4) - 5 : x;
         const u8 *front = u < 0 ? b : a;
-        for (int h = 0; h < height; h++) {
+        for (int h = height - 1; h >= 0; h--) {
             int c = (h < 16 ? front : b)[((15 - h) & 15) * 16 + (u & 15)];
             if (sc->inside ? (c >> 4) != palette || (id == 8 && (unsigned)(c - 0xc9) < 3)
                            : (unsigned)(c - 8) < 8 || (c == 0xbf && height == 32 && id == 8))
@@ -162,7 +161,7 @@ static void tuft(void) {
     }
 }
 #define grove() (sc->grove)
-static void broad_canopy(int safari) {
+__attribute__((minsize)) static void broad_canopy(int safari) {
     static const u8 forest[][3] __attribute__((section(".data.forest"))) = {
         {0xa3, 0xa4, 0xa5}, {0xa0, 0xa1, 0xa2}, {0x88, 0x99, 0x8a}};
     static const u8 zone[][3] __attribute__((section(".data.zone"))) = {
@@ -211,7 +210,7 @@ static __attribute__((noinline)) void arch(u8 *p, int height, int rim, int dark)
 // On League maps the mailbox flank, second sign half and ferry
 // siding are unused. They can hold three complete 48-pixel faces.
 static const u8 masonry[] __attribute__((section(".sites_b"))) = {131, 175, 203};
-static __attribute__((noinline)) void scenery(void) {
+static __attribute__((noinline, minsize)) void scenery(void) {
     classify(FEATURES, outdoor, sc->secondary);
     fill32(ART(0), 0, 12 * 1024);
     canopy();
@@ -225,10 +224,12 @@ static __attribute__((noinline)) void scenery(void) {
     }
     // One continuous rock face with a short lip. Keep the shifted
     // inner rock in a separate slot for the eight-pixel jump ledges.
-    static const u16 bands[] __attribute__((section(".data.bands"))) = {0x35c, 0x351, 0x7c, 0x71};
+    // Sand under the Mansion shares a slot with the distant route gates.
+    // Gate art replaces it on maps where there is no coastal overhang.
+    static const u16 bands[] __attribute__((section(".data.bands"))) = {0x35c, 0x351, 0x7c, 0x71, 0xd9};
     int island = sc->secondary == 183;
-    for (int i = island ? 0 : 2; i < 4; i++)
-        copy32(sc->tex[120 + i], texture(bands[i]), 256);
+    for (int i = island ? 0 : 2; i < 5; i++)
+        copy32(sc->tex[i == 4 ? 208 : 120 + i], texture(bands[i]), 256);
     // Kindle Road and Three Island use the Kanto stone even though
     // they share the secondary tileset used by the two mountains.
     int pale = WORLD->layoutId == 280 || WORLD->layoutId == 343;

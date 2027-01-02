@@ -129,6 +129,8 @@ def check(path, wide):
             run(f"emulator.run wrong-{other}")
     for command in GAMEPLAY:
         run(command)
+    run("maps.decoder")
+    run("maps.furnishings fixture postgame")
     if wide:
         for command in WORLD:
             run(command)

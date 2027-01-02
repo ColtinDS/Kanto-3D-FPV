@@ -56,7 +56,7 @@ static u8 *heap_take(u32 bytes) {
     b->size -= bytes + sizeof *n;
     return (u8 *)(n + 1);
 }
-static void heap_give(u8 *p, u32 bytes) {
+__attribute__((minsize)) static void heap_give(u8 *p, u32 bytes) {
     struct Block *b = HEAP, *const mine = (struct Block *)p - 1;
     for (u32 i = 0; b != mine; i++) { /* gone with a reset of the heap? */
         if (b->magic != HEAP_MAGIC || i == 256)

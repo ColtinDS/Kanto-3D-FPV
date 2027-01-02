@@ -86,7 +86,8 @@
     SITE(7, 37, 31, 5, 56, 2, 15, 3),
     SITE(7, 6, 32, 7, 79, 5, 6, 0),
     // Cinnabar
-    SITE(8, 5, 3, 7, 64, 1, 8, 0),
+    // The fifth band is the walkable roof on Route 21, just north of the seam.
+    SITE(8, 5, 3, 7, 80, 1, 8, 0),
     SITE(8, 17, 4, 6, 79, 4, 6, 0),
     SITE(8, 5, 9, 7, 63, 4, 15, 0),
     SITE(8, 12, 11, 5, 70, 4, 13, 0),
@@ -240,7 +241,7 @@
     SITE(56, -7, 6, 4, 70, 3, 13, 0),
     SITE(62, 58, 43, 5, 70, 4, 13, 0),
     // Complete front rows within the seven-tile south connection.
-    SITE(40, 5, 53, 7, 64, 1, 8, 0),
+    SITE(40, 5, 53, 7, 80, 1, 8, 0),
     SITE(40, 17, 54, 6, 79, 4, 6, 0),
     SITE(55, 59, 26, 5, 56, 2, 14, 0),
     SITE(55, 64, 26, 5, 70, 4, 13, 0),

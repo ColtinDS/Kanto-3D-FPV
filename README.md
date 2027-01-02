@@ -4,20 +4,20 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.4.2 (final)](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.2/Kanto-3D-FPV-v1.4.2.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.2) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.4.3 (final)](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.3/Kanto-3D-FPV-v1.4.3.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.3) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.4.2** at the top of the page and send FPV again. Keep using your existing save.
+Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.4.3** at the top of the page and send FPV again. Keep using your existing save.
 
-## What's new in 1.4.2
+## What's new in 1.4.3
 
-Version 1.4.2 is the **final planned feature release** for Kanto 3D FPV.
+**1.4.3 is the final release of Kanto 3D FPV.**
 
-- **Silph Co. and Icefall Cave.** See the hallway open when you use the Card Key and the crack in the ice when you step back.
-- **Pokémon Mansion and Cinnabar Island.** You can see the edge of both drops on 3F. The view turns faster near the Pokémon Center and Poké Mart.
-- **Movement.** Pressing R just before SELECT gives you time to switch views without stepping onto the stairs. You can reverse a turn immediately, and tapping A after backing up won’t start a conversation behind you.
-- **Memory.** I saved 116 bytes elsewhere in the engine, so all six fixes together only needed 4 more bytes of RAM.
+- Chairs and stools now stand upright in 73 rooms, including the rooms upstairs at route gates.
+- The roof behind Pokémon Mansion stays on the building, leaving the sand clear along Route 21.
+- Potted plants in the Safari Zone office, entrance, rest houses and Secret House have their leaves back.
+- Registers in all 12 Poké Marts have their full casing and a continuous counter underneath.
 
-**One control change to remember.** Press **R + SELECT** together to switch views. Hold **R** briefly to step right. See the [full changelog](CHANGELOG.md) for details.
+I also reduced the transfer size for all four game revisions. There are now **13 bytes free** during play, up from 6. See the [full changelog](CHANGELOG.md) and [memory breakdown](docs/HOW-IT-WORKS.md#memory-use-in-143).
 
 ## Why I made this
 
@@ -41,9 +41,9 @@ On a flashcart, launch your own unmodified copy of the game and use Mystery Gift
 
 FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
 
-The sender identifies the game and revision automatically. I tested **FPV v1.4.2** on all four English cartridge revisions on real hardware. The [test report](docs/TESTING.md) also covers the separate emulator checks. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
+The sender identifies the game and revision automatically. I tested **FPV v1.4.3** on all four English cartridge revisions on real hardware. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
 
-| English cartridge | Game code | Revision | Cartridge tested with FPV 1.4.2 |
+| English cartridge | Game code | Revision | Cartridge tested with FPV 1.4.3 |
 | --- | --- | --- | --- |
 | FireRed 1.0 | BPRE | 0 | Working |
 | FireRed 1.1 | BPRE | 1 | Working |
@@ -92,14 +92,13 @@ The cartridge still controls where you can walk, when you need Surf, where you c
 - FPV builds the view from a flat map. Walls can repeat a window pattern, and tall roofs can go out of view up close. Unusual corners, overlapping characters and scenery near map edges can still look imperfect.
 - The view can take longer to draw in busy areas. Full-screen menus, warps and scripted scenes may briefly show the original display. FPV resumes when the field is available.
 - The Help feature is unavailable while the program is loaded. In dark areas such as Rock Tunnel, use Flash to make the first-person view available.
-- The [test report](docs/TESTING.md) covers 253 regular views and 26 new gameplay captures that matched across all four English revisions and the wider LeafGreen 1.1 survey. It lists the four locations that remain unverified.
 
 ## Documentation and support
 
 - [Troubleshooting and reporting issues](docs/TROUBLESHOOTING.md)
 - [Source layout and development guide](docs/DEVELOPMENT.md)
 - [How the cartridge version works](docs/HOW-IT-WORKS.md)
-- [Compatibility, test results and build instructions](docs/TESTING.md)
+- [Cartridge test results and checklist](docs/TESTING.md)
 - [Report a problem](https://github.com/ColtinDS/Kanto-3D-FPV/issues/new/choose)
 
 The optional `Cartridge-tests.html` checklist in the release ZIP runs offline. It lets you record each revision separately and export a Markdown report. Please leave ROMs, saves and private data out of any issue you submit.
@@ -108,7 +107,7 @@ The optional `Cartridge-tests.html` checklist in the release ZIP runs offline. I
 
 - **decrypt (Decryptu)** created the original Kanto 3D renderer for [PokéLDN](https://github.com/Decryptu/pokeldn). That work made this cartridge edition possible.
 - The **[GB-Link team](https://github.com/GB-Link/gblink-wondercards)** developed the Wonder Card sender and link code used for this transfer.
-- **[pret](https://github.com/pret/pokefirered)** documented the game's structures and routines. **[mGBA](https://mgba.io/)** supported the offline checks.
+- **[pret](https://github.com/pret/pokefirered)** documented the game's structures and routines.
 - **[ColtinDS](https://github.com/ColtinDS)** adapted the first-person experience for original GBA cartridges, integrated the sender and tested the four English revisions.
 
 See [credits and source history](CREDITS.md), the [renderer license](engine/LICENSE) and the [sender license](sender/LICENSE). The release includes the source for both components. It contains no game ROMs, saves or extracted game artwork. This is an independent fan project unaffiliated with Nintendo, The Pokémon Company, PokéLDN or GB-Link.

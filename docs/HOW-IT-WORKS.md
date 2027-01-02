@@ -1,6 +1,6 @@
 # How the cartridge version works
 
-[Player guide](../README.md) · [Build and validation](TESTING.md) · [Source credits](../CREDITS.md)
+[Player guide](../README.md) · [Cartridge compatibility](TESTING.md) · [Source credits](../CREDITS.md)
 
 ## Why this needs its own sender
 
@@ -96,9 +96,11 @@ The [angle table](../engine/support.h) now stores 33 samples per quarter turn, d
 
 ### Sharing tile rules
 
-The [surface packer](../tools/surfaces.py) reads the indoor and outdoor rules at compile time. It stores runs of tiles with the same behavior, skips gaps and gives common runs a short code. On map entry, the [renderer](../engine/features.h) expands the shared rules and the ones specific to the current tileset. It can then look up a tile directly while drawing.
+The [surface packer](../tools/surfaces.py) reads the indoor and outdoor rules at compile time. It stores runs of tiles with the same behavior, skips gaps and gives common runs a short code. On map entry, the [Thumb decoder](../engine/surfaces.inc) expands the shared rules and the ones specific to the current tileset. It can then look up a tile directly while drawing.
 
-The packer can now represent 39 rule numbers, up from 26. It uses a shorter maximum skip for unused tiles so the extra rules still fit the same format. The renderer uses the shared table for forest and Safari Zone trees instead of carrying two separate lists. The [scenery code](../engine/scenery.h) also replaces repeated direction checks with eight rows of 14 artwork selections. Each selection needs four bits, so the complete table takes **56 bytes**. A zero leaves that part of the view transparent.
+The packer uses three bits to count up to seven empty cells before each run. A skip can now use those same bits, so longer gaps often need fewer instructions. The skip lengths are 8, 23, 38 and 96 cells. Common combinations share a 32-byte dictionary across indoor and outdoor tiles. The decoder expands one set of rules on map entry.
+
+The [scenery code](../engine/scenery.h) shares tree rules between forests and the Safari Zone. It stores eight rows of 14 artwork selections in **56 bytes**. Each selection takes four bits. A zero leaves that part of the view transparent.
 
 Indoors, the 1,024 tile entries fit in the space normally used for an outdoor tree. This leaves the scene and frame buffers at their existing sizes. The space available after the program loads is separate from the size of the compressed transfer.
 
@@ -108,25 +110,31 @@ The [copy routine](../engine/support.h) uses the GBA’s built-in fast copy for 
 
 The [tile painter](../engine/paint.s) now decodes each 8 × 8 section straight into the texture cache. It writes the rows 16 bytes apart, skips empty overlays and avoids copying a temporary row into place. The [sprite code](../engine/lens.h) copies pairs of attributes together when sorting people by distance. It also reuses earlier size checks and fixed camera values. The frame and scene buffers keep their previous sizes.
 
-### Memory use in 1.4.2
+### Chairs, plants, roof edges and registers
+
+The [indoor renderer](../engine/interiors.h) separates a chair from the floor beneath it. It reuses two graphics slots for the two chair orientations in rooms where the Game Corner machines are absent. A third slot holds the lower and upper halves of a Safari Zone plant together. The renderer reads the palette from the cartridge tile when it builds the object. This replaces a separate list of palette numbers.
+
+At the back of Pokémon Mansion, the top row of roof tiles crosses onto Route 21. Both maps now include that fifth row when drawing the building. The [ray renderer](../engine/rays.s) samples sand underneath, using a graphics slot that is available on those maps. The building search walks the list of active buildings directly.
+
+The [Poké Mart rules](../engine/rooms.def) keep the five rows of pixels at the top of the register together with its lower tile. The [texture routine](../engine/view.h) fills the four rows below the indicator lights with the existing counter trim. These changes leave the original collision and interaction tiles in place.
+
+### Memory use in 1.4.3
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
-| Help memory, including 20 bytes of session state | 16,384 B | 16,384 B | 0 B |
-| Area headers, shared shapes and other data | 444 B | 442 B | 2 B |
+| Help memory, including 20 bytes of session state | 16,384 B | 16,376 B | 8 B |
+| Area headers, shared shapes and other data | 444 B | 443 B | 1 B |
 | Building positions and other scenery data | 748 B | 748 B | 0 B |
-| Read-only data and routines | 2,196 B | 2,196 B | 0 B |
-| Fast drawing loop | 1,656 B | 1,652 B | 4 B |
+| Read-only data and routines | 2,196 B | 2,192 B | 4 B |
+| Fast drawing loop | 1,656 B | 1,656 B | 0 B |
 | One-time setup, cleared before play | 384 B | 344 B | 40 B |
 
-The [linker](../engine/link.ld) checks each region separately. A free byte in one region cannot extend another. The table includes all the data in each region, including the scenery that now uses the space saved on building records.
+Compared with 1.4.2, the main program uses 8 fewer bytes and the read-only region uses 4 fewer. The fast drawing loop grew by 4 bytes and the first scenery bank grew by 1 byte. That leaves **13 bytes free during play**, up from 6. The [linker](../engine/link.ld) checks each region separately. The largest available space is 8 bytes. The 40 spare setup bytes are temporary.
 
-Compared with 1.4.1, the input and drawing routines that grew added **120 bytes**. Smaller sprite, texture, display and other routines recovered **116 bytes**. The main region grew by **4 bytes** and is now full. The other regions stayed the same size. The **6 bytes free** during play are split between the fast drawing loop and the first data bank. The 40 spare setup bytes are temporary.
-
-The [packaging script](../tools/pack.py) compresses each program for transfer. All four [packed images](TESTING.md#offline-tests-for-fpv-142) are 21,664 bytes each, up 28 bytes from 1.4.1. The compressed size and the space used in RAM change independently.
+The [packaging script](../tools/pack.py) compresses each program for transfer. Each 1.0 image is **21,648 bytes** and each 1.1 image is **21,652 bytes**. These are 16 and 12 bytes smaller, respectively, than the 21,664-byte images in 1.4.2. The 712-byte receiver is unchanged. Compressed transfer size and runtime memory use change independently.
 
 ## Four revisions, one download
 
 Some cartridge routines and data move between releases. [The binding table](../tools/bindings.tsv) records the per-version locations. [The build](../build.py) generates named constants in a separate directory for each revision. The same engine code compiles against each set of constants. [The bundler](../tools/bundle.py) embeds all four images into one offline page. See the [development guide](DEVELOPMENT.md) for the file layout and release comparison.
 
-[The manifest](results/manifest.json) records the sizes and hashes of the compiled sections. [TESTING.md](TESTING.md) separates physical compatibility reports from the automated checks.
+[The manifest](results/manifest.json) records the sizes and hashes of the compiled sections. [TESTING.md](TESTING.md) lists the cartridge results and explains the hardware checklist.

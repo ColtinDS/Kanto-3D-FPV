@@ -139,6 +139,10 @@ static __attribute__((noinline)) int tex(u32 m) {
                               (u32 *)(0x6000000 + 32 * (b & 1023)), a | (b << 16),
                               (u32 *)out + (i & 1) * 2 + (i >> 1) * 32);
     }
+    // The checkout tile includes four rows of blue floor below the
+    // register. Continue the counter front under the status lights.
+    if (m == 0x29d && s->secondary == 39)
+        copy32(out + 192, s->tex[134] + 192, 64);
     if (m == 13 && !s->inside)
         for (int i = 0; i < 256; i++) {
             int c = out[i];
@@ -175,7 +179,7 @@ static __attribute__((noinline)) void buildings(void) {
     for (int n = 15 * 16; n < 1024; n++)
         FORMS[n] = n >> 4;
     static const u8 heights[][2] __attribute__((section(".data.heights"))) = {
-        {27, 55}, {23, 5}, {18, 8}, {20, 8}, {24, 32}, {25, 31}, {26, 31}, {28, 144}, {29, 87}, {30, 20}, {44, 103}};
+        {27, 55}, {23, 5}, {18, 8}, {20, 8}, {24, 32}, {25, 31}, {26, 31}, {28, 144}, {29, 87}, {30, 20}, {44, 103}, {59, 21}};
     for (u32 i = 0; i < sizeof heights / 2; i++)
         fill32(FORMS + 16 * heights[i][0], heights[i][1] * 0x01010101u, 16);
     sc->count = 0;
@@ -257,24 +261,24 @@ static __attribute__((noinline)) void buildings(void) {
         MATERIALS[k + 5] = stripe ? 0x2a : i >= 8 && i < 11 ? 0x21 : door;
     }
 }
-static __attribute__((noinline)) int facade(int x, int y, int m, int a) {
+static __attribute__((noinline, minsize)) int facade(int x, int y, int m, int a) {
     int across = abs_i(x - sc->pierX), back = y - sc->pierY;
-    if (across <= 3 && back >= 1 && back <= 5) {
+    if (across <= 3 && (unsigned)(back - 1) < 5) {
         // Keep the floating moorings separate from the five roof panels.
         if (across == 3)
             return tex(m);
         int up = 5 - back;
         return tex(m) | ((16 + (!across && up == 4)) << 8) | ((up < 4 ? up : 3) << 14);
     }
-    for (int i = 0; i < sc->count; i++) {
-        const struct House *b = &sc->house[i];
+    const struct House *b = sc->house;
+    for (int i = sc->count; i; --i, ++b) {
         int j = x - b->x, up = b->y - y;
         if ((u32)j >= b->w || (u32)up >= b->rows)
             continue;
         if (b->center && y < 7)
             return 0x4000 | tex(0x17b + j);
         if (up && !(a & 0xc00))
-            return 0x4000 | tex(m);
+            return (FEATURES[m] == 23 ? 0x8000 : 0x4000) | tex(m);
         // A crown can cover the base of a real wall in the overhead map.
         return tex(m | (FEATURES[m] == 8 ? BACKGROUND_ONLY : 0)) | (b->code << 8);
     }
@@ -323,7 +327,7 @@ static int cell(int x, int y) {
 }
 #define league() (sc->secondary == 30)
 #include "features.h"
-static __attribute__((noinline)) int solid(int a) {
+static __attribute__((noinline, minsize)) int solid(int a) {
     if (!(a & 0xc00))
         return 0;
     int m = a & 1023;
@@ -343,7 +347,7 @@ static __attribute__((noinline)) int solid(int a) {
 #include "gates.h"
 #include "television.h"
 #include "interiors.h"
-static __attribute__((noinline)) int cave(int y, int a, int m) {
+static __attribute__((noinline, minsize)) int cave(int y, int a, int m) {
     int id = WORLD->layoutId;
     // Project only the wall behind a threshold. The same tile IDs
     // in Seafoam and the spa border pools instead of passages.

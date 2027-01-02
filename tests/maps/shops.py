@@ -95,7 +95,8 @@ def main():
                  (31, 2), (34, 3), (35, 7), (37, 4)]:
         s = parcel() if g == 5 else check(g, n, 3, 6, 3, f"checkout-{g}-{n}")
         assert rendered(s, 3, 4) >> 8 == 20, (g, n, "counter")
-        assert rendered(s, 3, 2) >> 8 == 15, (g, n, "register")
+        assert rendered(s, 3, 2) >> 8 == 59, (g, n, "register")
+        assert rendered(s, 3, 1) >> 8 == 31, (g, n, "register cap")
     for n, x, y, tx, ty in [(3, 5, 9, 5, 6), (4, 6, 7, 6, 5)]:
         s = check(9, n, x, y, 3, f"Vermilion-{n}")
         assert rendered(s, tx, ty) >> 8 == 20

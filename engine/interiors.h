@@ -34,9 +34,30 @@ static inline __attribute__((always_inline)) void room_art(void) {
     }
 }
 
+// A room uses at most two seat orientations. Share the Game Corner slots
+// outside its layout. Safari pots get a separate slot and a full canopy.
+// Convert on first use only, then cache just the floor beneath the prop.
+static __attribute__((noinline, minsize)) int loose(int m, int mode, int top) {
+    int slot = 9 + (top & 1);
+    int height = 16, cap = m;
+    u8 *cached = sc->slot + m;
+    if (mode == PALM) {
+        slot = 6;
+        cap = 0x28e;
+        height = 32;
+    }
+    if (!*cached) {
+        prop(slot, m | FOREGROUND_ONLY, cap, height);
+        *cached = 0;
+    }
+    return tex(m | BACKGROUND_ONLY) | (slot << 8);
+}
+
 // Map entry expands the tile rules for this room only.
-static inline __attribute__((always_inline)) int fittings(int m) {
+static inline __attribute__((always_inline)) int fittings(int m, int top) {
     int mode = FITTINGS[m];
+    if (mode >= CHAIR)
+        return loose(m, mode, top);
     if (mode >= BIKE) {
         static const u8 floor[] __attribute__((section(".data.prop_floor"))) = {0x9e, 0x9e, 0x9e, 0x9f, 0, 0xee, 0x91, 0x91, 0x9f};
         return tex(0x200 + floor[mode - BIKE]) | ((mode - BIKE + 3) << 8);
@@ -59,11 +80,11 @@ static inline __attribute__((always_inline)) int fittings(int m) {
     default: {
         // The top two bits encode the offset to the foot of the object.
         static const u8 profile[] __attribute__((section(".sites_a"))) = {
-            [0] = 31 /* TRIM */, [HOUSING - TRIM] = 25, [TILL - TRIM] = 15,
-            [DESK - TRIM] = 20, [SEAT - TRIM] = 23, [DISPLAY - TRIM] = 19,
-            [CASE - TRIM] = 64 + 25
+            [TRIM - SEAT] = 31, [HOUSING - SEAT] = 25, [TILL - SEAT] = 15,
+            [DESK - SEAT] = 20, [SEAT - SEAT] = 23, [DISPLAY - SEAT] = 19,
+            [CASE - SEAT] = 64 + 25, [REGISTER - SEAT] = 59
         };
-        return tex(m) | (profile[mode - TRIM] << 8);
+        return tex(m) | (profile[mode - SEAT] << 8);
     }
     }
 }
@@ -125,7 +146,7 @@ static __attribute__((section(".tables.code"), noinline)) int furniture(int x, i
         if ((unsigned)offset < 18 && (offset & 7) < 2)
             return offset == 8 ? 128 : offset == 9 ? 127 : tex(0x281);
     }
-    return fittings(m);
+    return fittings(m, top);
 }
 
 // The rest of the common indoor stairs occupy two columns beside a

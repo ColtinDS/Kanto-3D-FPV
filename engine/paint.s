@@ -85,3 +85,5 @@ hot_paint:
     .if (. - hot_paint) != 320
     .error "Update PAINT_WORDS before changing the painter size"
     .endif
+
+.include "engine/surfaces.inc"

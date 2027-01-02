@@ -37,10 +37,12 @@ ray:
     mov r5,r0,lsr #8
     cmp r5,#64
     moveq r4,#9
+    @ Keep the original roof in the grid for the facade, but sample sand under it.
+    cmp r5,#128
+    moveq r4,#209
     ldr r1,[r12,#52]
     add r4,r1,r4,lsl #8
-    and r5,r0,#0x3f00
-    lsrs r5,r5,#8
+    ands r5,r5,#63
     beq .floor
     ldr r1,[r12,#76]
     cmp r5,#15

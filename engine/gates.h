@@ -3,7 +3,7 @@
  * Cycling Road. Only synthetic texture slots change, never the live map. */
 #define PANEL(n) (TILE_N + 1 + (n) + (60 << 8))
 #define BAND(n) sc->tex[TILE_N + (n)]
-static __attribute__((noinline)) void gate_art(void) {
+static __attribute__((noinline, minsize)) void gate_art(void) {
     int id = WORLD->layoutId;
     // 176 is Route 12. 208/209 are the Saffron halls. 220 is the
     // shared lookout, 221 the Route 2 halls, 222 the League, 223 the
@@ -137,7 +137,7 @@ static inline __attribute__((always_inline)) int gate_outside(int x, int y, int 
     return PANEL(0);
 }
 
-static __attribute__((noinline)) int gate_room(int m, int a) {
+static __attribute__((noinline, minsize)) int gate_room(int m, int a) {
     // Keep the gangway horizontal, with a short rail on either side.
     if (sc->gate == 3)
         return tex(m) | ((m == 0x302 || m == 0x303) ? 18 << 8 : 0);

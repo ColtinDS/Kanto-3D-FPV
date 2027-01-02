@@ -12,7 +12,7 @@ static __attribute__((noinline)) int facing(void) {
 }
 static u8 waitForUnlock;
 static u8 alignOnArrival;
-static inline void lens_input(void) {
+__attribute__((minsize)) static inline void lens_input(void) {
     int keys = HELD;
     // 0..15 gives SELECT priority. 16..24 feeds a full native turn
     // and step, 255 consumes the shoulder until release. Only finish a
@@ -414,7 +414,7 @@ struct Window {
     u16 base;
     const u32 *pixels;
 };
-static __attribute__((noinline)) int choices(int stage) {
+static __attribute__((noinline, minsize)) int choices(int stage) {
     int next = 0x228;
     const struct Window *w = (const struct Window *)RAM_gWindows;
     for (int i = 0; i < 32; i++, w++) {

@@ -1,5 +1,24 @@
 # Kanto 3D FPV changelog
 
+## [1.4.3 (final)](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.3)
+
+### Exploring in first person
+
+- **Chairs and stools.** Seats that looked flat or blended into a table now stand upright. You can see the floor around their legs. This covers 283 seats in 73 rooms, including the upstairs lookouts on Routes 11, 12, 15, 16 and 18.
+- **Pokémon Mansion.** An orange strip of roof used to run along the beach behind the Mansion. The roof edge now stays on the building. The sand stays clear as you walk behind the Mansion from Route 21.
+- **Safari Zone plants.** Leaves that appeared on the floor now sit above their pots. I fixed 26 plants across the Fuchsia City office, the entrance, all four rest houses and the Secret House.
+- **Poké Mart registers.** The top of the register was cut off, and a strip of floor showed through its base. All 12 Poké Marts now show the upper casing and a continuous counter underneath, from the aisle and from the side.
+
+### Memory and transfer size
+
+I packed the tile rules more tightly, rewrote the routine that reads them in Thumb assembly and simplified how the renderer finds buildings. Chairs and plants reuse graphics space available in those rooms. The renderer now reads their colors directly from the cartridge.
+
+The main program and read-only data use **12 fewer bytes** together. The drawing loop and scenery data use **5 more bytes**, leaving **13 bytes free** during play, up from 6 in 1.4.2. Those bytes are split across three areas. Both drawing buffers stay the same size.
+
+The packed transfer dropped from 21,664 bytes to **21,648 bytes for FireRed and LeafGreen 1.0** and **21,652 bytes for 1.1**.
+
+[Release notes](docs/releases/v1.4.3.md) · [Compare with 1.4.2](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.4.2...v1.4.3)
+
 ## [1.4.2](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.2)
 
 ### Exploring in first person

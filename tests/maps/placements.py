@@ -25,7 +25,9 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
     # stone counters and the two Trainer Tower sculptures.
     if behavior == 0x80:
         profile = 20
-        if (bank, m) in ((1, 0x29d), (29, 0x31c)) or (gate and bank == 30 and m == 0x29c):
+        if (bank, m) == (1, 0x29d):
+            profile = 59
+        elif (bank, m) == (29, 0x31c) or (gate and bank == 30 and m == 0x29c):
             profile = 15
         elif bank == 5 and m == 0x29f:
             profile = 0
@@ -45,7 +47,21 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
     if overlay == 0x116d:
         expect("terminal floors", 0)
     if m in (0x4b, 0x4e, 0xc6, 0xc7, 0x126, 0x127, 0x167, 0x16f, 0x173):
-        expect("house seats", 23)
+        expect("house seats", 9 + (overlay & 1))
+    if ((bank == 30 and m in (0x2e6, 0x2e7)) or
+            (bank == 36 and m in (0x291, 0x2a0, 0x2c2, 0x2df, 0x2e3)) or
+            (bank == 37 and m in (0x2f0, 0x2f1, 0x35a, 0x35b)) or
+            (bank == 38 and m in (0x2cd, 0x2ce, 0x2e6)) or
+            (bank == 40 and m in (0x307, 0x309, 0x322)) or
+            (bank == 29 and m in (0x334, 0x335)) or (bank == 42 and m == 0x29a)):
+        expect("secondary chairs", 9 + (overlay & 1))
+    if bank == 36:
+        if m in (0x296, 0x297, 0x2bf):
+            expect("Safari pots", 6)
+        if m in (0x28e, 0x28f):
+            expect("Safari wall behind leaves", 60)
+        if m == 0x2b2:
+            expect("Safari floor behind leaves", 0)
     if m in (0x103, 0x136) or (bank == 40 and 0x30e <= m <= 0x310):
         expect("plants", 1)
     if m in (0x102, 0x12e):
@@ -76,14 +92,16 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
         if m == 0x288:
             expect("Bike Shop counter return", 20)
     if bank == 1:
-        if m in (0x290, 0x291, 0x298, 0x299, 0x295, 0x285):
+        if m in (0x290, 0x291, 0x298, 0x299, 0x285):
             expect("Mart walls", 60)
         if m in (0x2a0, 0x2a1, 0x2bd, 0x2be, 0x296, 0x297, 0x2b7, 0x2bc):
             expect("Mart floors", 0)
         if m in (0x2ad, 0x2a5, 0x2b0, 0x2b1, 0x2b2, 0x2c1, 0x2c2):
             expect("Mart counters and cases", 20)
         if m == 0x29d:
-            expect("Mart registers", 15)
+            expect("Mart registers", 59)
+        if m == 0x295:
+            expect("Mart register caps", 31)
     if bank in (1, 29) and overlay in (0x124, 0x525, 0x106, 0x507, 0x126, 0x527, 0x1157, 0x1167):
         expect("aisle positions", 15)
     if bank == 18:
@@ -322,7 +340,11 @@ def all_surfaces(s):
     assert counts["service positions"] == 730 and counts["Center counter ends"] == 41
     assert counts["Center equipment trim"] == 228 and counts["other counter ends"] == 45
     assert counts["terminals"] == counts["terminal floors"] == 45
-    assert counts["Mart registers"] == 12 and counts["Mart counters and cases"] == 84
+    assert counts["Mart registers"] == counts["Mart register caps"] == 12
+    assert counts["Mart counters and cases"] == 84
+    assert counts["secondary chairs"] == 104 and counts["house seats"] == 179
+    assert counts["Safari pots"] == 26
+    assert counts["Safari wall behind leaves"] + counts["Safari floor behind leaves"] == 26
     assert counts["aisle positions"] == 166 and counts["department registers"] == 2
     assert counts["club and house tables"] == 28 and counts["cafe tables"] == 16
     assert counts["lab benches"] == 3 * 6 and counts["1F cabin tables"] == 7 * 6
