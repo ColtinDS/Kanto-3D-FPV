@@ -2,7 +2,13 @@
 // Bank 0 is shared. Only the active secondary bank is applied over it.
 // Shared seats, stair trim and potted plants
 0:
-    008=WALL 175=DOOR
+    // Home computers, including the alternate floor.
+    086=HOUSING 08e=HOUSING
+    // Tabletop quadrants, including variants over wood and carpet.
+    010-011=DESK 018-019=DESK 04c-04d=DESK 054-055=DESK 066-067=DESK
+    0c8-0c9=DESK 0d0-0d1=DESK 128-129=DESK 130-131=DESK
+    165-166=DESK 16d-16e=DESK 172=DESK 17a=DESK
+    008=WALL 163=REAR 16b=REAR 175=DOOR // Stand the original rear threshold below its lintel.
     06f=DESK 077=DESK 07f=DESK 08f=DESK // Cinnabar lab benches
     04b=CHAIR 04e=CHAIR 0c0=TRIM
     0c6-0c7=CHAIR 102=BARE 103=POT
@@ -20,7 +26,11 @@
     2bc-2be=BARE 2c1-2c2=DESK
 // Center and Indigo Plateau
 2:
+    285=TILL
+    29c-29d=DESK 2a4-2a5=DESK
     2a1-2a2=FLOOR
+    // Blue two-piece sofa and the blue and yellow walkable cushions.
+    2a7=SEAT 2af=SEAT 2f5=CUSHION 2fd=CUSHION
     // The flowers sit on the ends of the desk. Only the healing unit
     // and its monitor rise behind it. Indigo's side checkout shares a cap.
     284=TRIM 2fe=TRIM
@@ -29,10 +39,12 @@
     // Upstairs service stations and the end of the cable counter.
     365-367=TRIM 2e7=TRIM 2ef=TRIM
     2b6=FLOOR 2d3=WALL 2d7=WALL
+    2d0-2d1=FLOOR 2db-2dc=FLOOR 2e0-2e1=FLOOR 2eb-2ec=FLOOR
     2da=FLOOR 2df=WALL 320=FLOOR
     326=FLOOR 333=DOOR 33e-33f=WALL
 // Warden's house
 5:
+    2f9-2fc=DESK
     2ef-2f1=DESK
     // Shuttle and glass museum cases. Use a single front and a plain
     // casing on the ends, with the fossil trays horizontal.
@@ -52,9 +64,14 @@
     281=BARE 282=BIKE 283=BARE 284=RED_BIKE 2a2=BARE 28b=TOOLBOX
 // Bedroom
 8:
+    289=HOUSING
     28c=DESK 294=DESK
 // Laboratories
 9:
+    304=TILL
+    2c8-2c9=DESK 2d0-2d1=DESK
+    2ca=CUSHION 2d2=CUSHION
+    2de=SEAT 2e3-2e6=SEAT 2eb=SEAT
     2a8-2aa=DESK 2ab-2ac=CASE 2b3-2b4=HOUSING 2e0-2e2=DESK
     2e8-2ea=DESK 2f0-2f2=DESK 30d-30f=DESK
     300=DESK 308=DESK 311-312=DESK 2d5=DESK
@@ -89,6 +106,9 @@
     2b6=DOOR 2b7=WALL
 // Display cases
 13:
+    2fc=TILL
+    30d-30e=DESK 315-316=DESK
+    30f=SEAT 317=SEAT // Two Island
     29b=DESK 2a3=DESK 2f3=TRIM 303=TRIM
     // Celadon Game Corner. Clear the upper lip painted in the aisle.
     2a8-2a9=BARE 2d8-2d9=BARE
@@ -126,7 +146,7 @@
     28d=COUNTER 28f=TRIM 290=WALL 291=DOOR 292=WALL
     295-296=COUNTER 297=TRIM 2a0-2a1=TRIM 2a4-2a6=COUNTER
     2b0-2b1=TRIM 2cd=WALL 2ce=DOOR 2cf-2d0=WALL 2d3=WALL
-    2d6-2d7=WALL 2d8=DOOR 2db=DOOR 2de-2e0=WALL 2e3=WALL
+    2d6-2d7=DESK 2d8=DOOR 2db=DOOR 2de-2df=DESK 2e0=WALL 2e3=WALL
     2e6-2e7=CHAIR 303-305=WALL 306-307=TRIM 30b-30d=WALL
 // Underground Path entrance counters use the same ends as the
 // gatehouses, with separate layout selection.
@@ -140,6 +160,9 @@
     2b3=TILL
 // Offices
 33:
+    3ef=TILL
+    343-344=DESK 34b-34c=DESK
+    345=CUSHION 34a=CUSHION 362-363=SEAT 36a-36b=SEAT
     // Remove the black cutaway painted over the southern floor edge.
     299-29a=BARE 2b3-2b4=FLOOR 2e0-2e1=FLOOR
     331-332=BARE 339-33a=OFFICE_FLOOR 3a0=OFFICE_FLOOR
@@ -164,6 +187,7 @@
     2a3-2a6=WALL 2a7=WALL
 // Safari Zone and island homes
 36:
+    2cc-2cf=DESK 2eb-2ec=DESK 2f3-2f4=DESK
     // Canopies lie on the north wall or a walkable wooden floor.
     28e-28f=WALL 296-297=PALM 2b2=BARE 2bf=PALM
     291=CHAIR 2a0=CHAIR
@@ -179,6 +203,7 @@
     318-31a=DESK 35a-35b=CHAIR 375-377=DESK
 // Cafe
 38:
+    29f=CUSHION 2b0=SEAT 2b8=SEAT 2c0=SEAT
     292-293=DESK 29a-29b=DESK 2b9-2bb=DESK
     2d8=TRIM 2e1=DESK 2e7=TILL
     2c1-2c3=DESK 2cd-2ce=CHAIR 2e6=CHAIR
@@ -187,6 +212,7 @@
     299-29a=DESK
 // Clubs, Day Care and matching houses
 40:
+    2e0=TILL
     29d-29f=DESK 2a5-2a7=DESK 2b7=DESK
     2c0-2c1=SEAT 2c8-2cb=SEAT 2e9=DESK
     2f9=DESK 2fc=DESK 2ff=DESK
@@ -194,14 +220,20 @@
     30e-310=POT 319-31a=DESK
 // Condominiums
 41:
+    2cb=SEAT 304=SEAT 2d3=SEAT 2e0-2e2=SEAT
     289=WALL 29d-29f=DESK 2a0-2a1=FLOOR
     2c8-2c9=BARE
     2ca=WALL 2cd-2cf=DESK 2d0-2d1=POT
     2d5-2d7=DESK 2dd-2df=DESK 2e5-2e7=DESK
 // Burgled house
 42:
-    28d-28e=TRIM 295-296=TILL 29a=CHAIR
-    29e=BARE 2b0=DESK
+    // Stop the upper shelves at the wall. Start the damaged bookcase
+    // one row forward so both bands meet and the books stay on the floor.
+    283=REAR 28b=REAR 285-286=TRIM 28d-28e=TRIM 295-296=HOUSING
+    287=TRIM 297=DRAWER
+    // Four different overturned chairs and a plant across two floor tiles.
+    29a-29b=FALLEN 2a2-2a3=FALLEN 29e=BARE 2b0=DESK
+    2ac-2af=FALLEN
 // The two statues at the top of Pokemon Tower stand on fluted columns.
 // Their crowns straddle two rows behind the base.
 35:
@@ -210,6 +242,7 @@
 // Trainer Tower splits each figure across two counter tiles.
 // Anchor them at the inner ends, facing the central passage.
 52:
+    2cb=TILL
     28d-28e=COUNTER 2a1-2a2=COUNTER 2a8=COUNTER 2a9-2aa=STATUE
     289-28b=WALL 291-292=TRIM 2b5=TRIM
     2c1=DESK 2b9=TRIM 2c5-2c7=TRIM 2bd-2bf=TRIM

@@ -131,6 +131,7 @@ def check(path, wide):
         run(command)
     run("maps.decoder")
     run("maps.furnishings fixture postgame")
+    run("maps.seating fixture postgame")
     if wide:
         for command in WORLD:
             run(command)

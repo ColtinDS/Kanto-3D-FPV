@@ -1,6 +1,31 @@
 # Kanto 3D FPV changelog
 
-## [1.4.3 (final)](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.3)
+## [1.5.0 (final)](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.5.0)
+
+### Exploring in first person
+
+- **Pokémon Centers and waiting areas.** The two halves of the blue couch upstairs now line up above the floor. Blue and yellow cushions sit slightly below the couch and half as high as the tables. You can still walk across them. The fix covers 228 cushion tiles and 80 sofa sections, including seating at Indigo Plateau, Silph Co., Celadon Hotel and Condominiums, Cinnabar Lab, One Island and Two Island’s Joyful Game Corner.
+- **Pewter Museum of Science.** The front arch used to look squashed because part of it was drawn on the ground. The full arch and both column bases now stand upright, with level steps leading to the entrance.
+- **Three rear exits.** The hole in the wall of Cerulean’s burgled house keeps its broken plaster and rubble. The other Cerulean house and the Fuchsia house each have a single, intact doorframe. You can see daylight and a path through all three openings. The game loads the outside map when you step through.
+- **Bookcase and drawers.** The green bookcase in the burgled house now fits below the ceiling. Its shelves line up and the scattered books stay on the floor. The brown cabinet beside it sits on the floor with its bottom drawer visible. You can still walk past it.
+- **Overturned chairs.** All four chairs lie on their sides around the table. Their seats and legs have different heights, and the blue rug shows between them as you turn.
+- **Fallen plant.** The pot, stem and leaves now lie together across two floor tiles. The plant stays in place when you look at it from the other end of the room.
+
+### Memory and transfer size
+
+I moved repeated checks for tables, home PCs and terminal trim into the room rules. The indoor and outdoor rules now share more short codes, and the renderer stores each surface as it selects it. I grouped escalator tiles by layout and used one color table for both directions.
+
+I shortened the drawing loop by two ARM instructions to make room for the museum arch. The new cushion height fits in existing padding. The three rear exits use the game’s own wall artwork, and the drawers share the routine that assembles computer terminals.
+
+The overturned chairs and fallen plant share one drawing routine that reads the original artwork from the cartridge. To make room for it, I combined three tile lookups, rewrote the furniture code in Thumb assembly and removed the old drawing shortcuts. That freed 168 bytes in the main program. Moving a four-byte color table to read-only memory freed another four. The new code and its alignment used all 172 bytes.
+
+Compared with 1.4.3, the main program uses **8 more bytes**. The other memory regions and both drawing buffers are the same size. **5 bytes remain free during play**, down from 13. Four are in the read-only region and one is in the first scenery bank.
+
+The packed transfer is **21,824 bytes for FireRed 1.0, FireRed 1.1 and LeafGreen 1.1**, and **21,828 bytes for LeafGreen 1.0**.
+
+[Release notes](docs/releases/v1.5.0.md) · [Compare with 1.4.3](https://github.com/ColtinDS/Kanto-3D-FPV/compare/v1.4.3...v1.5.0)
+
+## [1.4.3](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.3)
 
 ### Exploring in first person
 

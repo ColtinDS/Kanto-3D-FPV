@@ -1,6 +1,6 @@
 # Working on Kanto 3D FPV
 
-If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.3/Kanto-3D-FPV-v1.4.3.zip). This guide is for people changing the source. All commands below run from the repository root.
+If you just want to play, use the [ready-to-use ZIP](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.5.0/Kanto-3D-FPV-v1.5.0.zip). This guide is for people changing the source. All commands below run from the repository root.
 
 ## Build and check the sender
 
@@ -41,6 +41,12 @@ The [outdoor definitions](../engine/terrain.def) also select which part of a tre
 The [Thumb decoder](../engine/surfaces.inc) uses the same three gap bits for ordinary runs and long skips. Keep its dictionary and skip lengths in sync with the packer. When editing a chair or plant, check the foreground and the floor separately. The [memory guide](HOW-IT-WORKS.md#chairs-plants-roof-edges-and-registers) describes which rooms can share graphics slots.
 
 For the Cinnabar, Five Island and Seven Island approaches, check each building from both maps. A neighboring map may show only the last few tiles. For service desks, check the decorative ends as well as tiles with behavior `0x80`. Look along the counter and across it, then talk to the clerk.
+
+### Checking seats and rear exits
+
+The [indoor routines](../engine/loose.inc) and [tile readers](../engine/tiles.inc) use the offsets checked in [interiors.h](../engine/interiors.h) and [view.h](../engine/view.h). Keep the rule numbers in [tools/surfaces.py](../tools/surfaces.py) in sync. Profile `0xc0` selects the fallen objects in Cerulean’s burgled house. Ordinary chairs and upright plants still use [props.inc](../engine/props.inc).
+
+Use the [seating and entrance checks](../tests/maps/seating.py) when changing the [height rules or rear openings](HOW-IT-WORKS.md#seating-rear-exits-and-the-museum). Check both sides of the table, the full width of the plant and the space in front of the drawers. Walk out and back through all three rear exits and the main entrance of Pewter Museum. Check the facing direction on return.
 
 ### Checking the ferry canopy
 
@@ -84,7 +90,7 @@ Only the source and reference measurements belong in Git. Keep personal dumps, c
 
 ## What the comparison checks
 
-The reference values in [tests/release/v1.4.3.json](../tests/release/v1.4.3.json) are the expected checksums for [v1.4.3](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.3). The release check verifies nine SHA-256 values for each of the four revisions.
+The reference values in [tests/release/v1.5.0.json](../tests/release/v1.5.0.json) are the expected checksums for [v1.5.0](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.5.0). The release check verifies nine SHA-256 values for each of the four revisions.
 
 | File | What it covers |
 | --- | --- |

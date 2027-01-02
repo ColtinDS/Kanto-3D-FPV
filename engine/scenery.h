@@ -3,34 +3,18 @@
  * texels reveal the actual ground, sky or another object behind them. */
 #define ART(n) ((u8 *)sc->tex + (135 + (n) * 4) * 256)
 #define SKY ((u8 *)sc->tex + 183 * 256)
-// Inside, retain just the prop palette. Outside, remove the grass shades.
-static __attribute__((noinline)) void prop(int id, int bottom, int top, int height) {
-    const u8 *a = texture(bottom), *b = texture(top);
-    // Post edges share palette 12 with the floor. Drop only the three
-    // floor shades so the white highlight stays intact.
-    int palette = id == 8 ? 12 : layers(bottom & 1023)[4] >> 12;
-    for (int x = 0; x < 16; x++) {
-        u8 *col = ART(id) + 64 * x;
-        // Fit a 21px bicycle onto one square, including the five
-        // pixels of wheel and handlebar painted on the next floor tile.
-        int u = sc->inside && (id == 3 || id == 4) ? ((21 * x + 8) >> 4) - 5 : x;
-        const u8 *front = u < 0 ? b : a;
-        for (int h = height - 1; h >= 0; h--) {
-            int c = (h < 16 ? front : b)[((15 - h) & 15) * 16 + (u & 15)];
-            if (sc->inside ? (c >> 4) != palette || (id == 8 && (unsigned)(c - 0xc9) < 3)
-                           : (unsigned)(c - 8) < 8 || (c == 0xbf && height == 32 && id == 8))
-                c = 0;
-            col[h] = c;
-        }
-        col[63] = height;
-    }
+// The Thumb sampler in props.inc shares these offsets with rays.s.
+typedef char prop_offsets[__builtin_offsetof(struct Camera3, tex[135]) == 0x8ca8 &&
+                          __builtin_offsetof(struct Camera3, inside) == 8 ? 1 : -1];
+static __attribute__((naked, noinline)) void prop(int id, int bottom, int top, int height) {
+    __asm__ volatile(".include \"engine/props.inc\"");
 }
 // A room has no sky. Extend the ceiling above the wall rather than
 // projecting the pitch-black off-map tile all the way to the horizon.
 #define ship_room() (sc->secondary == 96 && sc->inside)
 #define room() (sc->room)
 static inline __attribute__((always_inline)) void room_art(void);
-static __attribute__((noinline)) void panorama(void) {
+static __attribute__((noinline, cold)) void panorama(void) {
     struct Camera3 *cam = sc;
     // Use the normal depth cutoff everywhere except rooms where solid,
     // low props would otherwise show items or trainers through their faces.
@@ -192,7 +176,7 @@ __attribute__((minsize)) static void broad_canopy(int safari) {
         }
 }
 // Cut a recessed arch into two bottom-first bands of local cliff rock.
-static __attribute__((noinline)) void arch(u8 *p, int height, int rim, int dark) {
+static __attribute__((noinline, cold)) void arch(u8 *p, int height, int rim, int dark) {
     // At the exit tile the eye is eight pixels from the arch. Keep
     // the stone sides in the field of view even at that distance.
     int start = height == 25 ? 3 : 1;

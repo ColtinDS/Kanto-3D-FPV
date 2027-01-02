@@ -28,8 +28,6 @@ ray:
     add r2,r10,r2,lsl #1
     ldrh r0,[r2]
     cmp r0,#0
-    moveq r0,r9
-    moveq r1,r8
     beq .newcell
 .loaded:
     and r4,r0,#255
@@ -42,6 +40,9 @@ ray:
     moveq r4,#209
     ldr r1,[r12,#52]
     add r4,r1,r4,lsl #8
+    @ Both foot bits with a zero-height profile mark ground relief.
+    cmp r5,#192
+    beq .relief
     ands r5,r5,#63
     beq .floor
     ldr r1,[r12,#76]
@@ -89,10 +90,13 @@ ray:
     add r6,r6,r6,lsr #8
     mov r6,r6,lsr #6
     ldr r7,[r12,#44]
+    @ Pewter museum. Start one tile south and skip the nine rows of
+    @ pavement and steps. Keep the upper seven rows of the arch upright.
+    cmp r2,#0x2c00
+    addeq r7,r7,#9
     mov r7,r7,lsl #12
     sub r10,r10,lr
-    mla r7,r10,r6,r7
-    cmp r7,#0
+    mlas r7,r10,r6,r7
     movlt r7,#0
 .stack:
     cmp r7,#0x20000
@@ -225,9 +229,8 @@ ray:
     mlas r4,r1,r4,r5
     movlt r4,#0
     ldrb r6,[r0,#63]
-    mov r6,r6,lsl #12
 .alpha:
-    cmp r4,r6
+    cmp r4,r6,lsl #12
     bhs .layer
     ldrb r5,[r0,r4,lsr #12]
     cmp r5,#0
@@ -246,6 +249,8 @@ ray:
 @ Same 64x64 grid used by the vertical and horizontal lookups. An empty
 @ entry is populated from the retail map by a Thumb helper once per cell.
 .newcell:
+    mov r0,r9
+    mov r1,r8
     @ lr is the last unpainted row. If even the highest roof projects
     @ below it, every remaining sample is sky. Only check cache misses.
     @ Saved props are still composited at .done.
@@ -602,3 +607,53 @@ ray:
     movhi r0,#4
     add r0,r0,#204
     b .draw_stack
+
+@ The fallen chairs and plant stay aligned to the map. Sample the
+@ original two layers at half-pixel intervals from near to far. Only
+@ palette zero is raised. Palette 3 (rug) and 5 (boards) stay at z=0.
+.relief:
+    push {r6-r9}
+    cmp r7,r6
+    movlt r5,r7
+    movge r5,r6
+    ldr r1,[r12,#76]
+    str r5,[r12,#76]
+    ldm r12,{r6-r9}
+    lsl r6,r6,#10
+    lsl r7,r7,#10
+    ldr r10,[r12,#56]
+    add r1,r1,#512
+.relief_sample:
+    cmp r1,r5
+    bge .ground_end
+    mla r0,r8,r1,r6
+    mla r2,r9,r1,r7
+    and r0,r0,#0xf00000
+    and r2,r2,#0xf00000
+    orr r0,r0,r2,lsl #4
+    ldrb r3,[r4,r0,lsr #20]
+    add r0,r1,#512
+    mov r0,r0,lsr #10
+    add r0,r10,r0,lsl #1
+    ldrh r0,[r0]
+    cmp r3,#12
+    adr r2,.Lrise
+    ldrbls r2,[r2,r3]
+    movhi r2,#11
+    mul r0,r2,r0
+    add r0,r0,#0x2800              @ horizon 40 in Q8
+    add r1,r1,#512
+.relief_fill:
+    cmp lr,r0,lsr #8
+    ble .relief_sample
+    strb r3,[r11],#-1
+    tst lr,#7
+    subeq r11,r11,#56
+    sub lr,lr,#1
+    b .relief_fill
+
+@ Eye (11) minus height by foreground color. Shadows stay flat.
+@ Separated chair legs rise slightly above the tipped seat. The
+@ brightest leaves sit above the stem and the pot.
+.Lrise:
+    .byte 11,10,11,7,5,7,7,11,9,8,11,7,4

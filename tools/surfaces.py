@@ -52,11 +52,12 @@ def pack_surfaces(output):
     # Group the special cases for the Thumb switch. Frequent run lengths
     # share their short codes with outdoor surfaces. The names in the
     # definition files stay independent of these build-time numbers.
-    modes = "NONE BARE COUNTER FLOOR WALL DOOR SHELF OFFICE_FLOOR POT SHUTTER SEAT STATUE HOUSING CASE DESK TRIM DISPLAY TILL REGISTER BIKE RED_BIKE TOOLBOX DRUM RESERVED POST SLOT_LEFT SLOT_RIGHT BOULDER CHAIR PALM".split()
-    # SEAT starts the compact profile array in interiors.h.
-    assert modes[modes.index("SEAT"):modes.index("BIKE")] == ["SEAT", "STATUE", "HOUSING", "CASE", "DESK", "TRIM", "DISPLAY", "TILL", "REGISTER"]
-    # Slot 7 is reserved for the near-camera grass cutoff in rays.s.
-    assert modes[modes.index("BIKE"):modes.index("CHAIR")] == ["BIKE", "RED_BIKE", "TOOLBOX", "DRUM", "RESERVED", "POST", "SLOT_LEFT", "SLOT_RIGHT", "BOULDER"]
+    modes = "NONE COUNTER FLOOR DOOR WALL OFFICE_FLOOR SHELF SHUTTER BARE POT DISPLAY REGISTER CASE HOUSING DESK TRIM TILL SEAT CUSHION BIKE RED_BIKE TOOLBOX DRUM DRAWER POST SLOT_LEFT SLOT_RIGHT BOULDER CHAIR PALM STATUE FALLEN REAR".split()
+    # DISPLAY starts the compact profile array in interiors.h.
+    assert modes[modes.index("DISPLAY"):modes.index("BIKE")] == ["DISPLAY", "REGISTER", "CASE", "HOUSING", "DESK", "TRIM", "TILL", "SEAT", "CUSHION"]
+    # DRAWER is handled before prop lookup. Its number skips slot 7,
+    # reserved for the near-camera grass cutoff in rays.s.
+    assert modes[modes.index("BIKE"):modes.index("CHAIR")] == ["BIKE", "RED_BIKE", "TOOLBOX", "DRUM", "DRAWER", "POST", "SLOT_LEFT", "SLOT_RIGHT", "BOULDER"]
     tables = [read_groups("terrain.def", None), read_groups("rooms.def", modes)]
     streams = {}
     counts = Counter()

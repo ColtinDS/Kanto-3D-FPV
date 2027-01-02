@@ -118,20 +118,35 @@ At the back of Pokémon Mansion, the top row of roof tiles crosses onto Route 21
 
 The [Poké Mart rules](../engine/rooms.def) keep the five rows of pixels at the top of the register together with its lower tile. The [texture routine](../engine/view.h) fills the four rows below the indicator lights with the existing counter trim. These changes leave the original collision and interaction tiles in place.
 
-### Memory use in 1.4.3
+### Seating, rear exits and the museum
+
+The [room rules](../engine/rooms.def) give blue and yellow cushions a height of 4. The couch is 5 units high and tables and counters are 8. These heights affect the first-person view only. The game still decides which seats you can walk across.
+
+In the burgled house, the [drawing loop](../engine/rays.s) samples the two original tile layers at half-pixel intervals. The four chairs and the plant share one rule. A small color table gives the chair legs, fabric, pot and leaves different heights. Shadows, floorboards and the rug stay flat. The extra detail can make turns take a little longer in this room.
+
+The [furniture code](../engine/interiors.h) joins the green bookcase at the wall. It reuses the computer terminal routine to draw the brown cabinet. The bottom part of a terminal uses eight rows of pixels from the tile below it. The drawers use ten, leaving the six rows of floor out of the cabinet face. You can still walk up to it.
+
+For each [rear opening](../engine/loose.inc), the renderer preserves the wall above the threshold and replaces just the dark opening with sky, grass and a path. That keeps both intact doorframes and the ragged hole in the burgled house. The view outside is painted. The game loads the next map when you step through.
+
+At Pewter Museum, the column bases and the lower arch share a tile with the steps. The renderer draws seven rows upright and leaves the other nine rows on the ground.
+
+### Memory use in 1.5.0
 
 | Region | Capacity | Used | Free |
 | --- | ---: | ---: | ---: |
-| Help memory, including 20 bytes of session state | 16,384 B | 16,376 B | 8 B |
+| Help memory, including 20 bytes of session state | 16,384 B | 16,384 B | 0 B |
 | Area headers, shared shapes and other data | 444 B | 443 B | 1 B |
 | Building positions and other scenery data | 748 B | 748 B | 0 B |
 | Read-only data and routines | 2,196 B | 2,192 B | 4 B |
 | Fast drawing loop | 1,656 B | 1,656 B | 0 B |
+| **Total during play** | **21,428 B** | **21,423 B** | **5 B** |
 | One-time setup, cleared before play | 384 B | 344 B | 40 B |
 
-Compared with 1.4.2, the main program uses 8 fewer bytes and the read-only region uses 4 fewer. The fast drawing loop grew by 4 bytes and the first scenery bank grew by 1 byte. That leaves **13 bytes free during play**, up from 6. The [linker](../engine/link.ld) checks each region separately. The largest available space is 8 bytes. The 40 spare setup bytes are temporary.
+Compared with 1.4.3, the main program grew by 8 bytes. The other regions use the same space. The [linker](../engine/link.ld) checks each region separately. The largest remaining space is four bytes. The 40 unused setup bytes are temporary.
 
-The [packaging script](../tools/pack.py) compresses each program for transfer. Each 1.0 image is **21,648 bytes** and each 1.1 image is **21,652 bytes**. These are 16 and 12 bytes smaller, respectively, than the 21,664-byte images in 1.4.2. The 712-byte receiver is unchanged. Compressed transfer size and runtime memory use change independently.
+The [tile readers](../engine/tiles.inc) share the calculation that selects a tileset. The [scenery sampler](../engine/props.inc) and [indoor routines](../engine/loose.inc) use compact Thumb instructions. The renderer now caches each surface as it selects it. Two instructions that prepare a new cell run only when that cell is missing from the cache. The fast drawing loop uses the space for the fallen furniture check.
+
+The [packaging script](../tools/pack.py) compresses the program for transfer. FireRed 1.0, FireRed 1.1 and LeafGreen 1.1 each use **21,824 bytes**. LeafGreen 1.0 uses **21,828 bytes**. The separate receiver is still 712 bytes. Transfer size and memory in use during play can change independently.
 
 ## Four revisions, one download
 

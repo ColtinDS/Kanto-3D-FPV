@@ -53,8 +53,34 @@ def fixture_checks(bank, m, overlay, layers, collision, behavior, gate, expect):
             (bank == 37 and m in (0x2f0, 0x2f1, 0x35a, 0x35b)) or
             (bank == 38 and m in (0x2cd, 0x2ce, 0x2e6)) or
             (bank == 40 and m in (0x307, 0x309, 0x322)) or
-            (bank == 29 and m in (0x334, 0x335)) or (bank == 42 and m == 0x29a)):
+            (bank == 29 and m in (0x334, 0x335))):
         expect("secondary chairs", 9 + (overlay & 1))
+    if overlay in (0x188, 0x318a):
+        expect("blue and yellow cushions", 45)
+    if (overlay in (0x1182, 0x11a2, 0x1583, 0x15a3, 0x1190, 0x1191, 0x1192, 0x1593, 0x15b1)
+            or layers[6] in (0x1583, 0x1182) or layers[0] == 0x11b0):
+        expect("sofa sections", 23)
+    if m == 0x163 or (bank == 42 and m == 0x283):
+        expect("north lintel", 31)
+    if m == 0x16b or (bank == 42 and m == 0x28b):
+        assert not collision and behavior == 0x60
+        expect("walkable north threshold", 31)
+    if bank == 42:
+        if m in (0x29a, 0x29b, 0x2a2, 0x2a3):
+            expect("overturned chairs", 192)
+        if m in (0x2ac, 0x2ad, 0x2ae, 0x2af):
+            expect("fallen plant", 192)
+        if m == 0x28f:
+            expect("drawer face", 24)
+        if m in (0x285, 0x286, 0x287, 0x28d, 0x28e):
+            expect("cabinet and drawer trim", 31)
+        if m in (0x295, 0x296):
+            expect("bookcase", 25)
+        if m == 0x297:
+            assert not collision
+            expect("drawer floor", 0)
+    if layers[6] == 0x113d and overlay != 0x833c:
+        expect("terminal trim", 15)
     if bank == 36:
         if m in (0x296, 0x297, 0x2bf):
             expect("Safari pots", 6)
@@ -342,7 +368,13 @@ def all_surfaces(s):
     assert counts["terminals"] == counts["terminal floors"] == 45
     assert counts["Mart registers"] == counts["Mart register caps"] == 12
     assert counts["Mart counters and cases"] == 84
-    assert counts["secondary chairs"] == 104 and counts["house seats"] == 179
+    assert counts["secondary chairs"] == 103 and counts["house seats"] == 179
+    assert counts["blue and yellow cushions"] == 228 and counts["sofa sections"] == 80
+    assert counts["north lintel"] == counts["walkable north threshold"] == 3
+    assert counts["cabinet and drawer trim"] == 5 and counts["bookcase"] == 2
+    assert counts["drawer face"] == 1 and counts["fallen plant"] == 4
+    assert counts["overturned chairs"] == 4 and counts["drawer floor"] == 1
+    assert counts["terminal trim"] == 26
     assert counts["Safari pots"] == 26
     assert counts["Safari wall behind leaves"] + counts["Safari floor behind leaves"] == 26
     assert counts["aisle positions"] == 166 and counts["department registers"] == 2

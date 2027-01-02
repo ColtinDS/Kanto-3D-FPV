@@ -4,20 +4,20 @@ Explore **Kanto and the Sevii Islands in first person** on a Game Boy Advance wi
 
 **Tested and verified on English releases only.** The sender supports FireRed 1.0, FireRed 1.1, LeafGreen 1.0 and LeafGreen 1.1. [Cartridge compatibility](#cartridge-compatibility) includes the tested flashcarts.
 
-**[Download version 1.4.3 (final)](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.4.3/Kanto-3D-FPV-v1.4.3.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.4.3) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
+**[Download version 1.5.0 (final)](https://github.com/ColtinDS/Kanto-3D-FPV/releases/download/v1.5.0/Kanto-3D-FPV-v1.5.0.zip)** · [Release notes](https://github.com/ColtinDS/Kanto-3D-FPV/releases/tag/v1.5.0) · [Changelog](CHANGELOG.md) · [Setup help](docs/TROUBLESHOOTING.md) · [Test results](docs/TESTING.md)
 
-Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.4.3** at the top of the page and send FPV again. Keep using your existing save.
+Extract the release ZIP and open **`Kanto-3D-FPV.html`** in desktop Chrome or Edge. The sender runs locally and includes all four versions. If you're updating, check for **v1.5.0** at the top of the page and send FPV again. Keep using your existing save.
 
-## What's new in 1.4.3
+## What's new in 1.5.0
 
-**1.4.3 is the final release of Kanto 3D FPV.**
+**1.5.0 is the final release of Kanto 3D FPV.**
 
-- Chairs and stools now stand upright in 73 rooms, including the rooms upstairs at route gates.
-- The roof behind Pokémon Mansion stays on the building, leaving the sand clear along Route 21.
-- Potted plants in the Safari Zone office, entrance, rest houses and Secret House have their leaves back.
-- Registers in all 12 Poké Marts have their full casing and a continuous counter underneath.
+- The blue couch upstairs in Pokémon Centers now sits above the floor. Blue and yellow cushions sit just below couch height in waiting areas across Kanto and the Sevii Islands.
+- The full arch and the bases of both columns stand above the steps at Pewter Museum.
+- Look through the broken wall of Cerulean’s burgled house or the intact back doors in Cerulean and Fuchsia to see daylight and a path outside.
+- Inside the burgled house, four chairs lie on the rug and the fallen plant stretches across the floor. The bookcase fits below the ceiling and the brown drawers reach the floor.
 
-I also reduced the transfer size for all four game revisions. There are now **13 bytes free** during play, up from 6. See the [full changelog](CHANGELOG.md) and [memory breakdown](docs/HOW-IT-WORKS.md#memory-use-in-143).
+The renderer has **5 bytes free** during play. See the [full changelog](CHANGELOG.md) and [memory breakdown](docs/HOW-IT-WORKS.md#memory-use-in-150).
 
 ## Why I made this
 
@@ -41,9 +41,9 @@ On a flashcart, launch your own unmodified copy of the game and use Mystery Gift
 
 FPV is single-player only. Trying to trade, battle or link with another player results in a communication error.
 
-The sender identifies the game and revision automatically. I tested **FPV v1.4.3** on all four English cartridge revisions on real hardware. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
+The sender identifies the game and revision automatically. I tested **FPV v1.5.0** on all four English cartridge revisions on real hardware. The version at the top of the sender identifies FPV. The connection log also shows your game revision.
 
-| English cartridge | Game code | Revision | Cartridge tested with FPV 1.4.3 |
+| English cartridge | Game code | Revision | Cartridge tested with FPV 1.5.0 |
 | --- | --- | --- | --- |
 | FireRed 1.0 | BPRE | 0 | Working |
 | FireRed 1.1 | BPRE | 1 | Working |

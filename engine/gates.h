@@ -83,7 +83,7 @@ static __attribute__((noinline, minsize)) void gate_art(void) {
     // Recessed portal and threshold, matching the wall and floor palette.
     for (int i = 0; i < 512; i++) {
         int x = i & 15, h = (i & 256 ? 31 : 15) - ((i >> 4) & 15);
-        int edge = x < 8 ? x : 15 - x;
+        int edge = x ^ ((x >> 3) * 15);
         if (h < 25) {
             int pair = portal[h][edge >> 1];
             ((u8 *)sc->tex)[(TILE_N + 3) * 256 + i] = color[indoors && panel != 6][edge & 1 ? pair & 15 : pair >> 4];
@@ -96,7 +96,7 @@ static __attribute__((noinline, minsize)) void gate_art(void) {
             // Vertical risers on 1F. On the landing, treads recede west.
             static const u8 step[] = {0xc2, 0xce, 0xc4, 0xc1};
             ((u8 *)sc->tex)[119 * 256 + i] = step[h & 3] ^ recolor;
-            static const u8 landing[] __attribute__((section(".data.landing"))) = {
+            static const u8 landing[] = {
                 0xc1, 0xc2, 0xc2, 0xc1, 0xc1, 0xc2, 0xc3, 0xc1, 0xc1, 0xc3, 0xce, 0xc1, 0xc1, 0xce, 0xc4, 0xc2};
             ((u8 *)sc->tex)[125 * 256 + i] = landing[(i >> 8) * 8 + (x >> 1)] ^ recolor;
             // On the flanks follow the tread outline instead of wrapping

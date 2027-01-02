@@ -82,22 +82,16 @@ static inline __attribute__((always_inline)) int abs_i(int v) {
 static inline __attribute__((always_inline)) int clamp(int v, int low, int high) {
     return v < low ? low : v > high ? high : v;
 }
-static __attribute__((noinline)) const struct Tileset *bank(int m) {
-    // All metatile IDs are ten bits. The secondary bank starts at 640.
-    return sc->layout->tilesets[(m + 384) >> 10];
-}
-static __attribute__((noinline)) int index_of(int m) {
-    return m >= 640 ? m - 640 : m;
-}
-static inline __attribute__((always_inline)) u32 attributes(int m) { return bank(m)->attributes[index_of(m)]; }
-
-static __attribute__((noinline)) int behavior(int m) {
-    return attributes(m) & 255;
-}
-
-static const u16 *layers(int m) {
-    return bank(m)->metatiles + index_of(m) * 8;
-}
+// tiles.inc reads both banks through one shared index calculation.
+typedef char tile_offsets[__builtin_offsetof(struct Camera3, layout) == 0 &&
+                          __builtin_offsetof(struct Layout, tilesets) == 16 &&
+                          __builtin_offsetof(struct Tileset, metatiles) == 12 &&
+                          __builtin_offsetof(struct Tileset, attributes) == 20 &&
+                          PRIMARY_TILES == 640 ? 1 : -1];
+__asm__(".include \"engine/tiles.inc\"");
+extern __attribute__((pure)) u32 attributes(int m);
+extern __attribute__((pure)) int behavior(int m);
+extern __attribute__((pure)) const u16 *layers(int m);
 #define BACKGROUND_ONLY 1024
 #define FOREGROUND_ONLY 2048
 /* Lazily expand a metatile to a linear texture using the live VRAM tiles,
@@ -150,7 +144,7 @@ static __attribute__((noinline)) int tex(u32 m) {
         }
     return n + 1;
 }
-static __attribute__((noinline)) u8 *texture(int m) {
+static __attribute__((noinline, used)) u8 *texture(int m) {
     return sc->tex[tex(m) - 1];
 }
 /* The placement table describes visual surfaces only.
@@ -174,14 +168,15 @@ static const struct MapHeader *neighbor(const struct Connection *c) {
     return groups[c->group][c->map];
 }
 #include "sites.h"
-static __attribute__((noinline)) void buildings(void) {
+static __attribute__((noinline, cold)) void buildings(void) {
     fill32(FORMS, 0, 1024);
     for (int n = 15 * 16; n < 1024; n++)
         FORMS[n] = n >> 4;
     static const u8 heights[][2] __attribute__((section(".data.heights"))) = {
-        {27, 55}, {23, 5}, {18, 8}, {20, 8}, {24, 32}, {25, 31}, {26, 31}, {28, 144}, {29, 87}, {30, 20}, {44, 103}, {59, 21}};
+        {27, 55}, {23, 5}, {18, 8}, {20, 8}, {24, 32}, {25, 31}, {26, 31}, {28, 144}, {29, 87}, {30, 20}, {44, 110}, {45, 4}, {59, 21}};
     for (u32 i = 0; i < sizeof heights / 2; i++)
-        fill32(FORMS + 16 * heights[i][0], heights[i][1] * 0x01010101u, 16);
+        for (int j = 0; j < 16; j++)
+            FORMS[16 * heights[i][0] + j] = heights[i][1];
     sc->count = 0;
     sc->pierX = sc->pierY = -100;
     if (WORLD->type > 3)
@@ -209,8 +204,8 @@ static __attribute__((noinline)) void buildings(void) {
             }
             const u8 *b = shapes + 3 * index;
             int h = b[1];
-            // 44 belongs to the museum and 47 to terrain.
-            int code = k + 32 + (k >= 12) * 2 + (k >= 13);
+            // 44 is the museum, 45 is the cushion and 47 is terrain.
+            int code = k < 12 ? 32 + k : k == 12 ? 46 : k + 35;
             sc->house[k] = (struct House){x, y, b[0] & 15, (h + 15) >> 4, code, h == 70};
             FORMS[code] = x + (b[2] & 15);
             FORMS[64 + code] = y;
@@ -327,7 +322,7 @@ static int cell(int x, int y) {
 }
 #define league() (sc->secondary == 30)
 #include "features.h"
-static __attribute__((noinline, minsize)) int solid(int a) {
+static __attribute__((noinline, cold)) int solid(int a) {
     if (!(a & 0xc00))
         return 0;
     int m = a & 1023;
@@ -374,7 +369,7 @@ static __attribute__((noinline, minsize)) int cave(int y, int a, int m) {
 }
 /* Heightfield for the live map. Each tile carries a texture number, a
  * height in map pixels and the offset of its lowest front tile. */
-static __attribute__((noinline)) int describe(int x, int y) {
+static inline __attribute__((always_inline)) int surface_at(int x, int y) {
     int a = cell(x, y), m = a & 1023;
     int height = 0, foot = y;
     if ((FEATURES[m] & 254) == 22 && sc->secondary == 18)
@@ -452,7 +447,8 @@ static __attribute__((noinline)) int describe(int x, int y) {
             if ((unsigned)(y - 7) < 6)
                 return tex(m) | (29 << 8);
             if (y == 13 && (unsigned)(x - 23) < 3)
-                return tex(m) | (44 << 8);
+                // The lower seven rows of the arch share the step tile.
+                return tex(m) | ((64 + 44) << 8);
         }
         // The tower crosses the Route 10 / Lavender seam. Both field
         // buffers include the front steps (x=18, y=6 in town) with
@@ -543,8 +539,8 @@ static __attribute__((noinline)) int describe(int x, int y) {
     }
     return tex(m) | (height << 8) | ((foot - y) << 14);
 }
-static int cache_cell(int x, int y) {
-    int value = describe(x, y);
+static int describe(int x, int y) {
+    int value = surface_at(x, y);
     unsigned slot = (value & 255) - 1;
     if (slot < CACHE_N)
         SHOT->usedRows[slot] |= 1u << (y & 31);
@@ -651,7 +647,7 @@ static __attribute__((noinline)) void column(int c) {
                     s->inv,
                     (u8 *)SHOT->pixels + DOT(c, 79),
                     0x7fffffff,
-                    cache_cell,
+                    describe,
                     face & 1 ? 0 : 4,
                     0,
                     0,
